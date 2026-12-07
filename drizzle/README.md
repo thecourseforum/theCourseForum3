@@ -37,6 +37,11 @@ inserts records into `__drizzle_migrations` so drizzle-kit's state is consistent
 After bootstrap, any future migrations created by `drizzle-kit generate` will be applied
 normally via `pnpm run db:migrate` (which runs `drizzle-kit migrate`).
 
+`scripts/compose-init.sh` applies migrations by hand rather than through drizzle-kit, so
+add each new migration's tag to `LATER_MIGRATIONS` in that script. It applies any listed
+migration not yet recorded in `__drizzle_migrations`, on fresh and already-initialized
+databases alike.
+
 ## Schema Ownership
 
 - `schema.ts` reflects the **final** migrated state (post-0003 idiomatic cleanup).
