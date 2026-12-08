@@ -35,14 +35,66 @@ export interface CreatedReview {
 }
 
 /**
+ * Thrown by createReview when the user already has a visible review for the
+ * course-instructor pair.
+ */
+export class DuplicateReviewError extends Error {
+    constructor() {
+        super("You have already reviewed this course-instructor pair");
+        this.name = "DuplicateReviewError";
+    }
+}
+
+/**
  * Insert a new review and return the created review with context for cache purge.
+ *
+ * Throws DuplicateReviewError if the user already has a visible review for
+ * this course-instructor pair. The existence check and the insert are one
+ * statement, and the partial unique index REVIEW_UNIQUE_INDEX (migration 0004)
+ * rejects the second of two concurrent submissions, so a quick double submit
+ * cannot store two reviews. Any other database error is rethrown as is.
+ *
+ * created/modified use the database clock: the index only covers rows created
+ * after its cutoff, which is also database time.
  */
 export async function createReview(
     input: CreateReviewInput,
 ): Promise<CreatedReview> {
-    const now = new Date().toISOString();
+    let rows;
+    try {
+        rows = await insertReview(input);
+    } catch (err) {
+        if (isUniqueViolationOf(err, REVIEW_UNIQUE_INDEX)) {
+            throw new DuplicateReviewError();
+        }
+        throw err;
+    }
 
-    const [row] = await db.execute<{
+    const [row] = rows;
+    if (!row) throw new DuplicateReviewError();
+
+    return {
+        id: row.id,
+        courseId: row.course_id,
+        instructorId: row.instructor_id,
+        subdeptMnemonic: row.subdept_mnemonic,
+        deptId: row.dept_id,
+    };
+}
+
+const REVIEW_UNIQUE_INDEX = "review_user_course_instructor_new_uniq";
+
+/** True if err (or the error it wraps) is a unique violation of this index. */
+function isUniqueViolationOf(err: unknown, index: string): boolean {
+    for (let e = err; e instanceof Error; e = e.cause) {
+        const pg = e as Error & { code?: string; constraint_name?: string };
+        if (pg.code === "23505" && pg.constraint_name === index) return true;
+    }
+    return false;
+}
+
+function insertReview(input: CreateReviewInput) {
+    return db.execute<{
         id: number;
         course_id: number;
         instructor_id: number;
@@ -55,13 +107,20 @@ export async function createReview(
                 hours_per_week, amount_reading, amount_writing, amount_group, amount_homework,
                 course_id, instructor_id, semester_id, user_id,
                 hidden, created, modified
-            ) VALUES (
-                ${input.text}, ${input.instructorRating}, ${input.difficulty},
-                ${input.recommendability}, ${input.enjoyability},
-                ${input.hoursPerWeek}, ${input.amountReading}, ${input.amountWriting},
-                ${input.amountGroup}, ${input.amountHomework},
-                ${input.courseId}, ${input.instructorId}, ${input.semesterId}, ${input.userId},
-                false, ${now}, ${now}
+            )
+            SELECT
+                ${input.text}::text, ${input.instructorRating}::integer, ${input.difficulty}::integer,
+                ${input.recommendability}::integer, ${input.enjoyability}::integer,
+                ${input.hoursPerWeek}::integer, ${input.amountReading}::integer, ${input.amountWriting}::integer,
+                ${input.amountGroup}::integer, ${input.amountHomework}::integer,
+                ${input.courseId}::integer, ${input.instructorId}::integer, ${input.semesterId}::integer, ${input.userId}::integer,
+                false, now(), now()
+            WHERE NOT EXISTS (
+                SELECT 1 FROM review
+                WHERE user_id = ${input.userId}
+                  AND course_id = ${input.courseId}
+                  AND instructor_id = ${input.instructorId}
+                  AND hidden = false
             )
             RETURNING id, course_id, instructor_id
         )
@@ -75,14 +134,6 @@ export async function createReview(
         JOIN course c ON c.id = inserted.course_id
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
     `);
-
-    return {
-        id: row.id,
-        courseId: row.course_id,
-        instructorId: row.instructor_id,
-        subdeptMnemonic: row.subdept_mnemonic,
-        deptId: row.dept_id,
-    };
 }
 
 // =============================================================================

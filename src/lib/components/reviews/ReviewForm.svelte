@@ -322,7 +322,7 @@
             const dupData = await dupRes.json();
             if (dupData.duplicate) {
                 duplicateWarning =
-                    "You have already reviewed this course/instructor for this semester.";
+                    "You have already reviewed this course-instructor pair";
                 showDuplicateModal = true;
                 isSubmitting = false;
                 return;

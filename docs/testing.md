@@ -178,7 +178,7 @@ re-seeds the database. The seed is deterministic so test assertions use exact va
 
 ### How it works
 
-- `scripts/test-db.sh` starts a Postgres container, applies migrations 0000-0003
+- `scripts/test-db.sh` starts a Postgres container, applies migrations 0000-0004
   via `docker exec psql`, runs the base seed, then loads test-only recency fixtures.
 - The integration vitest project aliases `$env/dynamic/private` to a mock that reads
   `DATABASE_URL` from `process.env`, allowing the real query modules to execute.

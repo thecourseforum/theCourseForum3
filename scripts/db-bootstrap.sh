@@ -50,6 +50,14 @@ echo "[5/5] Applying 0003_idiomatic_cleanup.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0003_idiomatic_cleanup.sql" --quiet
 echo "      Done."
 
+# Adds the one-review-per-course-instructor index for reviews created from
+# now on. It changes no existing rows. ON_ERROR_STOP stops the script before
+# the migration is recorded if the index cannot be built.
+echo "[6/6] Applying 0004_review_one_per_course_instructor.sql..."
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction --quiet \
+    -f "$DRIZZLE_DIR/0004_review_one_per_course_instructor.sql"
+echo "      Done."
+
 # Step 6: Record migrations in drizzle's journal table so drizzle-kit knows they're applied
 echo ""
 echo "=== Recording migrations in __drizzle_migrations ==="
@@ -64,7 +72,8 @@ INSERT INTO "__drizzle_migrations" (hash, created_at) VALUES
     ('0000_old_schema', extract(epoch from now()) * 1000),
     ('0001_drop_django_infra', extract(epoch from now()) * 1000),
     ('0002_rename_tables', extract(epoch from now()) * 1000),
-    ('0003_idiomatic_cleanup', extract(epoch from now()) * 1000);
+    ('0003_idiomatic_cleanup', extract(epoch from now()) * 1000),
+    ('0004_review_one_per_course_instructor', extract(epoch from now()) * 1000);
 SQL
 echo "      Done."
 

@@ -91,7 +91,7 @@ On `docker compose up`:
 
 1. `db` starts and becomes healthy (pg_isready).
 2. `migrate` runs `scripts/compose-init.sh`:
-    - Applies migrations 0000–0003 (schema-only, no production dump).
+    - Applies migrations 0000–0004 (schema-only, no production dump).
     - Seeds with synthetic dev data (~25 courses, ~130 reviews).
     - Idempotent — skips if already initialized.
 3. `varnish` and `cognito-local` start independently.
