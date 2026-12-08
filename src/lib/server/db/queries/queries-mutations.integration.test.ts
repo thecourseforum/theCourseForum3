@@ -2,13 +2,15 @@
  * Integration tests for mutation queries (review create/vote/delete).
  * Uses transactions or cleanup to keep the seeded DB consistent for other tests.
  */
-import { describe, it, expect, afterAll } from "vitest";
+import { readFileSync } from "node:fs";
+import { describe, it, expect, afterAll, afterEach, beforeAll } from "vitest";
 import {
     createReview,
     checkDuplicateReview,
     deleteReview,
     upsertVote,
     clearVote,
+    DuplicateReviewError,
 } from "./mutations";
 import { getReviewsForCourseInstructor } from "./reviews";
 import { client, db } from "../test-client";
@@ -154,6 +156,182 @@ describe("checkDuplicateReview", () => {
         `);
         const isDuplicate = await checkDuplicateReview(eve.id, sys2010.id, 6);
         expect(isDuplicate).toBe(false);
+    });
+});
+
+describe("createReview: one visible review per user per course-instructor", () => {
+    const TEXT = "Duplicate-protection integration test review";
+    let testIds: Awaited<ReturnType<typeof getTestIds>>;
+
+    function review(
+        overrides: Partial<Parameters<typeof createReview>[0]> = {},
+    ) {
+        return {
+            text: TEXT,
+            instructorRating: 3,
+            difficulty: 3,
+            recommendability: 3,
+            enjoyability: 3,
+            hoursPerWeek: 5,
+            amountReading: 1,
+            amountWriting: 1,
+            amountGroup: 1,
+            amountHomework: 2,
+            courseId: testIds.courseId,
+            instructorId: testIds.instructorId,
+            semesterId: testIds.semesterId,
+            userId: testIds.userId,
+            ...overrides,
+        };
+    }
+
+    async function cleanup() {
+        await db.execute(sql`DELETE FROM review WHERE text = ${TEXT}`);
+    }
+
+    beforeAll(async () => {
+        testIds = await getTestIds();
+        await cleanup();
+    });
+
+    afterEach(cleanup);
+
+    it("throws DuplicateReviewError for a second review of the same pair", async () => {
+        await createReview(review());
+        await expect(createReview(review())).rejects.toBeInstanceOf(
+            DuplicateReviewError,
+        );
+    });
+
+    it("lets exactly one of two concurrent submissions through", async () => {
+        const results = await Promise.allSettled([
+            createReview(review()),
+            createReview(review()),
+        ]);
+        const rejected = results.filter(
+            (r): r is PromiseRejectedResult => r.status === "rejected",
+        );
+        expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+        expect(rejected).toHaveLength(1);
+        expect(rejected[0].reason).toBeInstanceOf(DuplicateReviewError);
+
+        const [{ count }] = await db.execute<{ count: string }>(
+            sql`SELECT COUNT(*)::text AS count FROM review WHERE text = ${TEXT}`,
+        );
+        expect(count).toBe("1");
+    });
+
+    it("has the database reject a second new review even without the app check", async () => {
+        const insert = () =>
+            db.execute(sql`
+                INSERT INTO review (
+                    text, instructor_rating, difficulty, recommendability, enjoyability,
+                    hours_per_week, amount_reading, amount_writing, amount_group, amount_homework,
+                    course_id, instructor_id, semester_id, user_id, hidden, created, modified
+                ) VALUES (
+                    ${TEXT}, 3, 3, 3, 3, 5, 1, 1, 1, 2,
+                    ${testIds.courseId}, ${testIds.instructorId}, ${testIds.semesterId},
+                    ${testIds.userId}, false, now(), now()
+                )
+            `);
+        await insert();
+        await expect(insert()).rejects.toThrow();
+    });
+
+    it("rejects a new review when an existing review covers the pair", async () => {
+        // Alice reviewed CS 2100 with Wilson (instructor_id=1) in the seed.
+        const [alice] = await db.execute<{ id: number }>(sql`
+            SELECT id FROM users WHERE username = 'abc1de' LIMIT 1
+        `);
+        const [cs2100] = await db.execute<{ id: number }>(sql`
+            SELECT id FROM course WHERE combined_mnemonic_number = 'CS 2100' LIMIT 1
+        `);
+        await expect(
+            createReview(
+                review({
+                    userId: alice.id,
+                    courseId: cs2100.id,
+                    instructorId: 1,
+                }),
+            ),
+        ).rejects.toBeInstanceOf(DuplicateReviewError);
+    });
+
+    it("allows a new review once the earlier one is hidden", async () => {
+        const first = await createReview(review());
+        await db.execute(
+            sql`UPDATE review SET hidden = true WHERE id = ${first.id}`,
+        );
+        const second = await createReview(review());
+        expect(second.id).not.toBe(first.id);
+    });
+
+    it("leaves duplicate reviews that predate the rule in place", async () => {
+        // The seed, like the legacy data, has users with more than one
+        // visible review of the same course-instructor pair.
+        const [{ count }] = await db.execute<{ count: string }>(sql`
+            SELECT COUNT(*)::text AS count FROM (
+                SELECT 1 FROM review
+                WHERE hidden = false
+                GROUP BY user_id, course_id, instructor_id
+                HAVING COUNT(*) > 1
+            ) AS dup
+        `);
+        expect(Number(count)).toBeGreaterThan(0);
+    });
+
+    it("reports other unique violations instead of calling them duplicates", async () => {
+        // A second user reviewing the same pair is not a duplicate; a
+        // temporary index on the text makes their insert fail for another reason.
+        const [other] = await db.execute<{ id: number }>(sql`
+            SELECT u.id FROM users u
+            WHERE u.id <> ${testIds.userId}
+              AND NOT EXISTS (
+                  SELECT 1 FROM review r
+                  WHERE r.user_id = u.id
+                    AND r.course_id = ${testIds.courseId}
+                    AND r.instructor_id = ${testIds.instructorId}
+              )
+            ORDER BY u.id LIMIT 1
+        `);
+        expect(other).toBeDefined();
+        await db.execute(sql`
+            CREATE UNIQUE INDEX review_test_text_uniq ON review (text)
+            WHERE text = 'Duplicate-protection integration test review'
+        `);
+        try {
+            await createReview(review());
+            const error = await createReview(
+                review({ userId: other.id }),
+            ).catch((e: unknown) => e);
+            expect(error).toBeInstanceOf(Error);
+            expect(error).not.toBeInstanceOf(DuplicateReviewError);
+        } finally {
+            await db.execute(sql`DROP INDEX IF EXISTS review_test_text_uniq`);
+        }
+    });
+
+    it("can rerun migration 0004 without moving its cutoff", async () => {
+        const indexdef = async () => {
+            const [row] = await db.execute<{ indexdef: string }>(sql`
+                SELECT indexdef FROM pg_indexes
+                WHERE indexname = 'review_user_course_instructor_new_uniq'
+            `);
+            return row?.indexdef;
+        };
+        const before = await indexdef();
+        expect(before).toBeDefined();
+
+        const migration = readFileSync(
+            new URL(
+                "../../../../../drizzle/0004_review_one_per_course_instructor.sql",
+                import.meta.url,
+            ),
+            "utf8",
+        );
+        await client.unsafe(migration);
+
+        expect(await indexdef()).toBe(before);
     });
 });
 

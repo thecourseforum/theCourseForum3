@@ -8,6 +8,7 @@
 | `0001_drop_django_infra.sql` | Drops pure-Django infrastructure tables (silk_*, django_admin_log, django_content_type, django_migrations, django_session, auth_group/permission, social_auth_*, user_groups/permissions M2M). |
 | `0002_rename_tables.sql` | Renames all `tcf_website_*` tables to idiomatic names (no prefix), renames sequences, PKs, unique constraints, and GIN trigram indexes. |
 | `0003_idiomatic_cleanup.sql` | Drops `review.toxicity_category`/`toxicity_rating`, replaces all Django-named FK/CHECK constraints with drizzle-default names, drops ALL inherited Django indexes and rebuilds a minimal justified set. |
+| `0004_review_one_per_course_instructor.sql` | Adds a partial unique index so a user can have only one visible review per course-instructor. It covers only reviews created after the migration runs, so existing reviews (including legacy duplicates) are left unchanged. Not expressed in `schema.ts`: the cutoff is fixed when the migration runs. |
 
 ## Bootstrap Procedure
 
@@ -26,7 +27,8 @@ DATABASE_URL=postgres://user:pass@host:port/dbname ./scripts/db-bootstrap.sh /pa
 3. **Applies `0001_drop_django_infra.sql`** via `psql` — removes Django-only tables.
 4. **Applies `0002_rename_tables.sql`** via `psql` — renames tables to idiomatic names.
 5. **Applies `0003_idiomatic_cleanup.sql`** via `psql` — drops toxicity columns, renames FK/CHECK constraints to drizzle-default, rebuilds indexes.
-6. **Records all migrations** in `__drizzle_migrations` so `drizzle-kit` considers them applied.
+6. **Applies `0004_review_one_per_course_instructor.sql`** via `psql` — adds the review uniqueness index for new reviews.
+7. **Records all migrations** in `__drizzle_migrations` so `drizzle-kit` considers them applied.
 
 ### Why not `drizzle-kit migrate`?
 

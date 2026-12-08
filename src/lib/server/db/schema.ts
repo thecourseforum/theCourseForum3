@@ -258,6 +258,10 @@ export const reviews = pgTable(
             table.instructorId,
         ),
         index("review_user_created_idx").on(table.userId, table.created.desc()),
+        // review_user_course_instructor_new_uniq (one visible review per user
+        // per course-instructor) lives only in migration 0004: its predicate
+        // holds a cutoff timestamp fixed when the migration runs, so it is not
+        // declared here.
         check("review_amount_group_check", sql`amount_group >= 0`),
         check("review_amount_homework_check", sql`amount_homework >= 0`),
         check("review_amount_reading_check", sql`amount_reading >= 0`),
