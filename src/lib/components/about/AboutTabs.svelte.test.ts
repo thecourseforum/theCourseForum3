@@ -11,9 +11,11 @@ describe("AboutTabs", () => {
         });
 
         await expect.element(page.getByText("History")).toBeInTheDocument();
-        await expect.element(page.getByText("Team")).toBeInTheDocument();
         await expect
-            .element(page.getByText("Contributors"))
+            .element(page.getByText("Current Team"))
+            .toBeInTheDocument();
+        await expect
+            .element(page.getByText("Past Contributors"))
             .toBeInTheDocument();
         await expect.element(page.getByText("Sponsors")).toBeInTheDocument();
     });

@@ -67,6 +67,20 @@ jobs:
             - name: Build Storybook
               run: pnpm build-storybook
 
+    component-tests:
+        name: Browser component tests
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Set up project
+              uses: $/.github/actions/setup-project
+
+            - name: Install Playwright Chromium
+              run: pnpm exec playwright install --with-deps chromium
+
+            - name: Run component tests
+              run: pnpm test:components
+
     integration:
         name: PostgreSQL integration tests
         runs-on: ubuntu-latest
