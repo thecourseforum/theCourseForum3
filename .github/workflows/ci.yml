@@ -50,6 +50,23 @@ jobs:
             - name: Run unit tests
               run: pnpm test:unit
 
+    build:
+        name: Production and Storybook builds
+        runs-on: ubuntu-latest
+        env:
+            # Build-time module evaluation needs a URL but must not connect to production.
+            DATABASE_URL: postgres://build:build@127.0.0.1:5432/build
+
+        steps:
+            - name: Set up project
+              uses: $/.github/actions/setup-project
+
+            - name: Build production application
+              run: pnpm build
+
+            - name: Build Storybook
+              run: pnpm build-storybook
+
     integration:
         name: PostgreSQL integration tests
         runs-on: ubuntu-latest
