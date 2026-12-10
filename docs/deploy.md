@@ -81,7 +81,7 @@ pnpm dev --host
 | Service         | Image                   | Port | Purpose                         |
 | --------------- | ----------------------- | ---- | ------------------------------- |
 | `db`            | postgres:18.1           | 5432 | PostgreSQL database             |
-| `migrate`       | node:22-slim            | —    | One-shot: migrations + seed     |
+| `migrate`       | node:24.23.0-slim       | —    | One-shot: migrations + seed     |
 | `cognito-local` | jagregory/cognito-local | 9229 | Cognito emulator for local auth |
 | `varnish`       | varnish:7.6             | 8080 | Cache layer with xkey purging   |
 
