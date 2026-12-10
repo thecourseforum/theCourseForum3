@@ -1,0 +1,14 @@
+{
+    "extends": "./tsconfig.json",
+    "include": [
+        ".svelte-kit/**/*.d.ts",
+        "src/**/*.d.ts",
+        "src/**/*.ts",
+        "vite.config.ts"
+    ],
+    "exclude": [
+        "src/service-worker",
+        "src/**/*.svelte.test.ts",
+        "sst.config.ts"
+    ]
+}
