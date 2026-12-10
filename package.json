@@ -39,7 +39,7 @@
         "aws-jwt-verify": "^5.2.1",
         "drizzle-orm": "^0.45.4",
         "postgres": "^4.3.0",
-        "sst": "^4.17.2",
+        "sst": "npm:@sst-community/sst@4.28.0",
         "zod": "^4.6.7"
     },
     "devDependencies": {
@@ -70,7 +70,7 @@
         "storybook": "^10.6.10",
         "svelte": "^5.55.1",
         "svelte-check": "^4.4.6",
-        "svelte-kit-sst": "^2.43.5",
+        "svelte-kit-sst": "npm:@sst-community/svelte-kit-sst@3.2.0",
         "tailwindcss": "^4.3.5",
         "typescript": "^6.0.2",
         "typescript-eslint": "^8.74.0",
