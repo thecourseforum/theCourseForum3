@@ -2,8 +2,10 @@ name: CI
 
 on:
     pull_request:
+        types: [opened, synchronize, reopened, ready_for_review]
     merge_group:
         types: [checks_requested]
+    workflow_dispatch:
 
 permissions:
     contents: read
@@ -20,8 +22,8 @@ jobs:
             - name: Run Oxfmt
               run: pnpm format:check
 
-    svelte-check:
-        name: SvelteKit and TypeScript checks
+    lint:
+        name: SvelteKit, TypeScript, and ESLint checks
         runs-on: ubuntu-latest
 
         steps:
@@ -31,18 +33,7 @@ jobs:
             - name: Run SvelteKit and TypeScript checks
               run: pnpm check
 
-    lint:
-        name: Lint
-        runs-on: ubuntu-latest
-
-        steps:
-            - name: Set up project
-              uses: $/.github/actions/setup-project
-
-            - name: Sync generated SvelteKit files
-              run: pnpm exec svelte-kit sync
-
-            - name: Run lint
+            - name: Run ESLint
               run: pnpm lint
 
     unit-tests:
