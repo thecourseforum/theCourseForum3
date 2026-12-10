@@ -13,7 +13,7 @@
 </script>
 
 <div
-    class="grid grid-cols-3 gap-4 mb-4"
+    class="mb-4 grid grid-cols-3 gap-4"
     role="group"
     aria-label="Course statistics"
 >

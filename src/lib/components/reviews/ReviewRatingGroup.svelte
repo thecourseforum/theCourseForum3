@@ -28,7 +28,7 @@
     aria-label="{label} rating"
     {disabled}
 >
-    <legend class="text-sm font-medium text-[var(--fg)] shrink-0 w-28">
+    <legend class="w-28 shrink-0 text-sm font-medium text-[var(--fg)]">
         {label}
     </legend>
     <div
@@ -45,12 +45,12 @@
                 class="
                     size-9 rounded-full text-sm font-medium
                     transition-colors duration-150
-                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+                    focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none
                     {selected === rating
                     ? 'bg-[var(--primary)] text-white dark:bg-blue-600 dark:text-white'
                     : 'bg-[var(--bg-muted)] text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)]'}
                     {disabled
-                    ? 'opacity-50 cursor-not-allowed'
+                    ? 'cursor-not-allowed opacity-50'
                     : 'cursor-pointer'}
                 "
                 onclick={() => handleSelect(rating)}

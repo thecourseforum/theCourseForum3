@@ -90,7 +90,7 @@
 
 {#if visible}
     <ul
-        class="absolute left-0 right-0 top-full z-50 mt-1 min-w-48 overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--bg-elevated)] p-1 text-sm shadow-lg"
+        class="absolute top-full right-0 left-0 z-50 mt-1 min-w-48 overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--bg-elevated)] p-1 text-sm shadow-lg"
         role="listbox"
         aria-label="Search suggestions"
         onkeydown={handleKeydown}
@@ -108,13 +108,13 @@
             {#each effectiveGroups as group, gi (gi)}
                 {#if group.items.length > 0}
                     <li
-                        class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-subtle)]"
+                        class="px-3 py-2 text-xs font-semibold tracking-wide text-[var(--fg-subtle)] uppercase"
                         role="presentation"
                     >
                         {group.label}
                         {#if group.hint}
                             <span
-                                class="ml-2 normal-case text-[var(--fg-subtle)]"
+                                class="ml-2 text-[var(--fg-subtle)] normal-case"
                                 >{group.hint}</span
                             >
                         {/if}
@@ -131,7 +131,7 @@
                         >
                             <a
                                 href={item.href}
-                                class="flex flex-col gap-0.5 rounded-md px-3 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+                                class="flex flex-col gap-0.5 rounded-md px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none
                                     {activeIndex === flatIndex
                                     ? 'bg-[var(--bg-muted)] text-[var(--fg)]'
                                     : 'text-[var(--fg)] hover:bg-[var(--bg-muted)]'}"

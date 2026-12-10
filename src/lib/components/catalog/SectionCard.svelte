@@ -51,7 +51,7 @@
     aria-label="Section {number} — {type}{times
         ? `, ${times}`
         : ''} — opens in SIS"
-    class="flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 mb-3 last:mb-0 text-inherit no-underline transition-[border-color] duration-150 hover:border-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+    class="mb-3 flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 text-inherit no-underline transition-[border-color] duration-150 last:mb-0 hover:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
 >
     <!-- Header: section number + type/units (tcf2 section-card__header) -->
     <div class="flex items-center justify-between">

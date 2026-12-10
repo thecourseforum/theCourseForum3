@@ -134,7 +134,7 @@
 </script>
 
 <article
-    class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl shadow-sm p-6 mb-4 flex flex-col gap-4"
+    class="mb-4 flex flex-col gap-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-sm"
     aria-label="Review by {review.authorName}"
 >
     <!-- Header: semester, grade, average badge -->
@@ -144,7 +144,7 @@
         {#if subjectLink}
             <a
                 href={subjectLink.href}
-                class="text-[var(--primary)] hover:underline font-medium"
+                class="font-medium text-[var(--primary)] hover:underline"
             >
                 {subjectLink.label}
             </a>
@@ -157,25 +157,25 @@
                 <span class="font-semibold text-[var(--fg)]"
                     >{averageRating}</span
                 >
-                <span class="text-[var(--fg-muted)] text-xs">Average</span>
+                <span class="text-xs text-[var(--fg-muted)]">Average</span>
             </div>
         {/if}
     </header>
 
     <!-- Body text -->
     {#if review.text}
-        <p class="text-sm text-[var(--fg)] leading-relaxed whitespace-pre-line">
+        <p class="text-sm leading-relaxed whitespace-pre-line text-[var(--fg)]">
             {review.text}
         </p>
     {/if}
 
     <!-- Category ratings grid: Instructor, Enjoyability, Recommend, Difficulty, Hours/Week -->
     {#if categories.length > 0}
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-y-2 gap-x-4 mb-4">
+        <div class="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 lg:grid-cols-5">
             {#each categories as cat, i (i)}
                 <div class="flex items-baseline justify-between gap-2">
                     <span
-                        class="text-[var(--fg-muted)] text-xs uppercase tracking-wide"
+                        class="text-xs tracking-wide text-[var(--fg-muted)] uppercase"
                         >{cat.label}</span
                     >
                     <span
@@ -193,7 +193,7 @@
 
     <!-- Footer: votes + date + owned actions -->
     <footer
-        class="flex items-center justify-between pt-4 border-t border-[var(--border)]"
+        class="flex items-center justify-between border-t border-[var(--border)] pt-4"
     >
         <VoteButtons
             reviewId={review.id}
@@ -206,8 +206,8 @@
             {#if isOwned && onDelete}
                 <button
                     type="button"
-                    class="inline-flex items-center gap-1.5 text-sm text-[var(--danger)] hover:bg-red-500/10 rounded px-2 py-1 transition-colors duration-150
-                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                    class="inline-flex items-center gap-1.5 rounded px-2 py-1 text-sm text-[var(--danger)] transition-colors duration-150 hover:bg-red-500/10
+                        focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
                     aria-label="Delete review"
                     onclick={handleDelete}
                 >
@@ -216,7 +216,7 @@
                 </button>
             {/if}
             <time
-                class="text-[var(--fg-subtle)] text-xs"
+                class="text-xs text-[var(--fg-subtle)]"
                 datetime={review.createdAt}
             >
                 {formattedDate}

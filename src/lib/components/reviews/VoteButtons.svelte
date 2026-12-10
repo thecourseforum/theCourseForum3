@@ -32,11 +32,11 @@
 >
     <button
         type="button"
-        class="inline-flex items-center justify-center gap-1 h-8 rounded px-2 transition-colors duration-150
-            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+        class="inline-flex h-8 items-center justify-center gap-1 rounded px-2 transition-colors duration-150
+            focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none
             {isUpvoted
-            ? 'text-[var(--success)] bg-green-500/10'
-            : 'text-[var(--fg-muted)] hover:text-[var(--success)] hover:bg-[var(--bg-muted)]'}"
+            ? 'bg-green-500/10 text-[var(--success)]'
+            : 'text-[var(--fg-muted)] hover:bg-[var(--bg-muted)] hover:text-[var(--success)]'}"
         aria-label="Upvote review"
         aria-pressed={isUpvoted}
         onclick={handleUpvote}
@@ -57,11 +57,11 @@
 
     <button
         type="button"
-        class="inline-flex items-center justify-center h-8 w-8 rounded transition-colors duration-150
-            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+        class="inline-flex h-8 w-8 items-center justify-center rounded transition-colors duration-150
+            focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none
             {isDownvoted
-            ? 'text-[var(--danger)] bg-red-500/10'
-            : 'text-[var(--fg-muted)] hover:text-[var(--danger)] hover:bg-[var(--bg-muted)]'}"
+            ? 'bg-red-500/10 text-[var(--danger)]'
+            : 'text-[var(--fg-muted)] hover:bg-[var(--bg-muted)] hover:text-[var(--danger)]'}"
         aria-label="Downvote review"
         aria-pressed={isDownvoted}
         onclick={handleDownvote}

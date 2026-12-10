@@ -30,7 +30,7 @@
      (top border on mobile, left border on md). -->
 <a
     {href}
-    class="group flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 text-inherit no-underline transition-[border-color,box-shadow] duration-150 hover:border-[var(--fg-subtle)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 md:flex-row md:items-center md:gap-6"
+    class="group flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 text-inherit no-underline transition-[border-color,box-shadow] duration-150 hover:border-[var(--fg-subtle)] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none md:flex-row md:items-center md:gap-6"
     aria-label="{courseCode} — {title}"
 >
     <div class="min-w-0 flex-1">

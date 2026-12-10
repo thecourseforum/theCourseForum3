@@ -1,22 +1,21 @@
 # treefmt-nix configuration for sv-tcf3
-# Formats web files with the project-local prettier (which loads plugins from node_modules)
-# and *.nix files with nixfmt (RFC-style).
+# Formats web files with the project-local oxfmt and *.nix files with nixfmt.
 { pkgs, ... }:
 let
-  # Wrapper that calls the project-local prettier so that prettier-plugin-svelte
-  # and prettier-plugin-tailwindcss are available (they live in node_modules).
-  prettier-with-plugins = pkgs.writeShellScriptBin "prettier" ''
+  # Wrapper that calls the project-local oxfmt so its Svelte and Tailwind support
+  # use the repository configuration from node_modules.
+  oxfmt = pkgs.writeShellScriptBin "oxfmt" ''
     # treefmt invokes formatters from the repo root, so node_modules is at ./node_modules.
-    exec ./node_modules/.bin/prettier "$@"
+    exec ./node_modules/.bin/oxfmt "$@"
   '';
 in
 {
   projectRootFile = "flake.nix";
 
-  programs.nixfmt.enable = true; # nixfmt-rfc-style
+  programs.nixfmt.enable = true;
 
-  settings.formatter.prettier = {
-    command = "${prettier-with-plugins}/bin/prettier";
+  settings.formatter.oxfmt = {
+    command = "${oxfmt}/bin/oxfmt";
     options = [
       "--write"
     ];

@@ -17,7 +17,7 @@
     args={{ name: "instructor_rating", label: "Instructor Rating", value: 3 }}
 >
     {#snippet template(args: Props)}
-        <div class="p-6 bg-[var(--bg-elevated)] rounded-xl max-w-md">
+        <div class="max-w-md rounded-xl bg-[var(--bg-elevated)] p-6">
             <ReviewRatingGroup {...args} />
         </div>
     {/snippet}
@@ -28,7 +28,7 @@
     args={{ name: "enjoyability", label: "Enjoyability", value: 1 }}
 >
     {#snippet template(args: Props)}
-        <div class="p-6 bg-[var(--bg-elevated)] rounded-xl max-w-md">
+        <div class="max-w-md rounded-xl bg-[var(--bg-elevated)] p-6">
             <ReviewRatingGroup {...args} />
         </div>
     {/snippet}
@@ -39,7 +39,7 @@
     args={{ name: "difficulty", label: "Difficulty", value: 5 }}
 >
     {#snippet template(args: Props)}
-        <div class="p-6 bg-[var(--bg-elevated)] rounded-xl max-w-md">
+        <div class="max-w-md rounded-xl bg-[var(--bg-elevated)] p-6">
             <ReviewRatingGroup {...args} />
         </div>
     {/snippet}
@@ -55,7 +55,7 @@
     }}
 >
     {#snippet template(args: Props)}
-        <div class="p-6 bg-[var(--bg-elevated)] rounded-xl max-w-md">
+        <div class="max-w-md rounded-xl bg-[var(--bg-elevated)] p-6">
             <ReviewRatingGroup {...args} />
         </div>
     {/snippet}

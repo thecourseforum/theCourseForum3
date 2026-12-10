@@ -168,7 +168,7 @@
                     step="0.1"
                     aria-invalid={fieldProps.invalid}
                     aria-describedby={fieldProps.describedBy}
-                    class="h-9 w-full rounded border border-[var(--border)] bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/15"
+                    class="h-9 w-full rounded border border-[var(--border)] bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--ring)]/15 focus:outline-none"
                 />
             {/snippet}
         </Field>
@@ -212,7 +212,7 @@
     <div>
         <button
             type="button"
-            class="inline-flex items-center gap-1 rounded text-sm font-medium text-[var(--primary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+            class="inline-flex items-center gap-1 rounded text-sm font-medium text-[var(--primary)] hover:underline focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
             aria-expanded={advancedOpen}
             aria-controls="advanced-filters"
             onclick={() => (advancedOpen = !advancedOpen)}
@@ -282,7 +282,7 @@
                             name="units_min"
                             bind:value={unitsMin}
                             placeholder="Min"
-                            class="h-9 w-full rounded border border-[var(--border)] bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/15"
+                            class="h-9 w-full rounded border border-[var(--border)] bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--ring)]/15 focus:outline-none"
                         />
                         <span class="text-sm text-[var(--fg-muted)]"
                             >&ndash;</span
@@ -292,7 +292,7 @@
                             name="units_max"
                             bind:value={unitsMax}
                             placeholder="Max"
-                            class="h-9 w-full rounded border border-[var(--border)] bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/15"
+                            class="h-9 w-full rounded border border-[var(--border)] bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--ring)]/15 focus:outline-none"
                         />
                     </div>
                 </Field>
@@ -395,7 +395,7 @@
     <div class="flex items-center gap-3 pt-2">
         <button
             type="submit"
-            class="rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--primary)]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+            class="rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--primary)]/90 focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
         >
             Search Classes
         </button>

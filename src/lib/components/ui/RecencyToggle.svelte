@@ -30,7 +30,7 @@
                 role="radio"
                 aria-checked={selected === option.value}
                 class="rounded-md px-3 py-2 text-sm font-medium no-underline transition-colors duration-150
-                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1
+                    focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1 focus-visible:outline-none
                     {selected === option.value
                     ? 'bg-[var(--bg-elevated)] text-[var(--fg)] shadow-sm'
                     : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'}"
@@ -43,7 +43,7 @@
                 role="radio"
                 aria-checked={selected === option.value}
                 class="rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150
-                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1
+                    focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1 focus-visible:outline-none
                     {selected === option.value
                     ? 'bg-[var(--bg-elevated)] text-[var(--fg)] shadow-sm'
                     : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'}"

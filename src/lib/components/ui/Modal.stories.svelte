@@ -24,7 +24,7 @@
                 This modal is closed and should not be visible.
             </p>
         </Modal>
-        <p class="text-[var(--fg-muted)] text-sm">
+        <p class="text-sm text-[var(--fg-muted)]">
             The modal is closed. Nothing is rendered.
         </p>
     {/snippet}
@@ -55,18 +55,18 @@
 >
     {#snippet template(args)}
         <Modal {...args}>
-            <p class="text-[var(--fg)] text-sm">
+            <p class="text-sm text-[var(--fg)]">
                 Are you sure you want to delete this item? This action cannot be
                 undone.
             </p>
             {#snippet footer()}
                 <div class="flex justify-end gap-3">
                     <button
-                        class="px-4 py-2 text-sm font-medium rounded text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] transition-colors"
+                        class="rounded px-4 py-2 text-sm font-medium text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-hover)]"
                         >Cancel</button
                     >
                     <button
-                        class="px-4 py-2 text-sm font-medium rounded bg-red-600 text-white hover:bg-red-500 transition-colors"
+                        class="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-500"
                         >Delete</button
                     >
                 </div>
@@ -85,50 +85,49 @@
                 <div>
                     <label
                         for="name"
-                        class="block text-sm font-medium text-[var(--fg)] mb-1"
+                        class="mb-1 block text-sm font-medium text-[var(--fg)]"
                         >Name</label
                     >
                     <input
                         id="name"
                         type="text"
-                        class="w-full h-10 px-3 text-sm bg-[var(--bg-elevated)] border border-[var(--border)] rounded focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15 outline-none"
+                        class="h-10 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm outline-none focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15"
                         placeholder="Your name"
                     />
                 </div>
                 <div>
                     <label
                         for="email"
-                        class="block text-sm font-medium text-[var(--fg)] mb-1"
+                        class="mb-1 block text-sm font-medium text-[var(--fg)]"
                         >Email</label
                     >
                     <input
                         id="email"
                         type="email"
-                        class="w-full h-10 px-3 text-sm bg-[var(--bg-elevated)] border border-[var(--border)] rounded focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15 outline-none"
+                        class="h-10 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm outline-none focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15"
                         placeholder="you@example.com"
                     />
                 </div>
                 <div>
                     <label
                         for="bio"
-                        class="block text-sm font-medium text-[var(--fg)] mb-1"
+                        class="mb-1 block text-sm font-medium text-[var(--fg)]"
                         >Bio</label
                     >
                     <textarea
                         id="bio"
-                        class="w-full min-h-24 px-3 py-2 text-sm bg-[var(--bg-elevated)] border border-[var(--border)] rounded focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15 outline-none"
-                        placeholder="Tell us about yourself"
-                    ></textarea>
+                        class="min-h-24 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm outline-none focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15"
+                        placeholder="Tell us about yourself"></textarea>
                 </div>
             </form>
             {#snippet footer()}
                 <div class="flex justify-end gap-3">
                     <button
-                        class="px-4 py-2 text-sm font-medium rounded text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] transition-colors"
+                        class="rounded px-4 py-2 text-sm font-medium text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-hover)]"
                         >Cancel</button
                     >
                     <button
-                        class="px-4 py-2 text-sm font-medium rounded bg-blue-500 text-white hover:bg-blue-600 transition-colors"
+                        class="rounded bg-blue-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600"
                         >Save Changes</button
                     >
                 </div>
@@ -143,8 +142,8 @@
 >
     {#snippet template(args)}
         <Modal {...args}>
-            <div class="flex items-center justify-center h-64">
-                <p class="text-[var(--fg-muted)] text-lg">
+            <div class="flex h-64 items-center justify-center">
+                <p class="text-lg text-[var(--fg-muted)]">
                     Full-screen modal content area
                 </p>
             </div>
@@ -210,7 +209,7 @@
             {#snippet footer()}
                 <div class="flex justify-end">
                     <button
-                        class="px-4 py-2 text-sm font-medium rounded bg-blue-500 text-white hover:bg-blue-600 transition-colors"
+                        class="rounded bg-blue-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600"
                         >I Agree</button
                     >
                 </div>
@@ -225,12 +224,12 @@
 >
     {#snippet template(args)}
         <Modal {...args}>
-            <div class="flex flex-col items-center text-center py-4">
+            <div class="flex flex-col items-center py-4 text-center">
                 <div
-                    class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-4"
+                    class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30"
                 >
                     <svg
-                        class="w-6 h-6 text-green-600 dark:text-green-400"
+                        class="h-6 w-6 text-green-600 dark:text-green-400"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -243,7 +242,7 @@
                         />
                     </svg>
                 </div>
-                <h3 class="text-lg font-semibold text-[var(--fg)] mb-2">
+                <h3 class="mb-2 text-lg font-semibold text-[var(--fg)]">
                     Success!
                 </h3>
                 <p class="text-sm text-[var(--fg-muted)]">
@@ -253,7 +252,7 @@
             {#snippet footer()}
                 <div class="flex justify-center">
                     <button
-                        class="px-6 py-2 text-sm font-medium rounded bg-blue-500 text-white hover:bg-blue-600 transition-colors"
+                        class="rounded bg-blue-500 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600"
                         >Done</button
                     >
                 </div>

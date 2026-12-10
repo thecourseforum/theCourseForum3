@@ -120,7 +120,7 @@
     }}
 >
     {#snippet template(args)}
-        <div data-theme="dark" class="bg-[var(--bg)] min-h-screen p-4">
+        <div data-theme="dark" class="min-h-screen bg-[var(--bg)] p-4">
             <LegalPage {...args}>
                 {#snippet contentSlot()}
                     <h2>Information We Collect</h2>

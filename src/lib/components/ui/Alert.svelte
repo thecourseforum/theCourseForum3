@@ -49,11 +49,11 @@
 </script>
 
 {#if !dismissed}
-    <div role="alert" class="flex gap-3 p-4 rounded-lg {styles.container}">
+    <div role="alert" class="flex gap-3 rounded-lg p-4 {styles.container}">
         <div class="shrink-0 {styles.icon}">
             <Icon name={styles.iconName} size={20} />
         </div>
-        <div class="flex-1 min-w-0">
+        <div class="min-w-0 flex-1">
             {#if title}
                 <p class="text-sm font-semibold">{title}</p>
             {/if}
@@ -62,7 +62,7 @@
         {#if dismissible}
             <button
                 type="button"
-                class="shrink-0 p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                class="shrink-0 rounded p-0.5 hover:bg-black/10 focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none dark:hover:bg-white/10"
                 aria-label="Dismiss alert"
                 onclick={() => (dismissed = true)}
             >

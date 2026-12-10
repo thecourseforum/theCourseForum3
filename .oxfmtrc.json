@@ -1,0 +1,14 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "printWidth": 80,
+    "tabWidth": 4,
+    "useTabs": false,
+    "singleQuote": false,
+    "semi": true,
+    "trailingComma": "all",
+    "svelte": true,
+    "sortTailwindcss": {
+        "stylesheet": "./src/app.css"
+    },
+    "ignorePatterns": ["/static/**", "/drizzle/**", "/sst-env.d.ts"]
+}

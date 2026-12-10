@@ -72,7 +72,7 @@
             <em>student</em> reflections is the best way to understand a class and
             its professor without actually experiencing it.
         </p>
-        <p class="mt-4 text-sm italic text-[var(--fg-muted)]">
+        <p class="mt-4 text-sm text-[var(--fg-muted)] italic">
             Of the students, by the students, for the students...
         </p>
     </div>
@@ -96,7 +96,7 @@
                     class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
                 >
                     <div
-                        class="h-40 bg-gradient-to-br from-blue-500/20 to-blue-700/20 flex items-center justify-center"
+                        class="flex h-40 items-center justify-center bg-gradient-to-br from-blue-500/20 to-blue-700/20"
                     >
                         <span
                             class="text-4xl font-bold text-[var(--fg-subtle)]"
@@ -118,7 +118,7 @@
                     class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
                 >
                     <div
-                        class="h-40 bg-gradient-to-br from-green-500/20 to-green-700/20 flex items-center justify-center"
+                        class="flex h-40 items-center justify-center bg-gradient-to-br from-green-500/20 to-green-700/20"
                     >
                         <span
                             class="text-4xl font-bold text-[var(--fg-subtle)]"
@@ -140,7 +140,7 @@
                     class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
                 >
                     <div
-                        class="h-40 bg-gradient-to-br from-purple-500/20 to-purple-700/20 flex items-center justify-center"
+                        class="flex h-40 items-center justify-center bg-gradient-to-br from-purple-500/20 to-purple-700/20"
                     >
                         <span
                             class="text-4xl font-bold text-[var(--fg-subtle)]"
@@ -161,7 +161,7 @@
                     class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
                 >
                     <div
-                        class="h-40 bg-gradient-to-br from-orange-500/20 to-orange-700/20 flex items-center justify-center"
+                        class="flex h-40 items-center justify-center bg-gradient-to-br from-orange-500/20 to-orange-700/20"
                     >
                         <span
                             class="text-4xl font-bold text-[var(--fg-subtle)]"

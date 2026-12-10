@@ -9,7 +9,7 @@
 </script>
 
 <nav aria-label="Breadcrumb" class="text-sm">
-    <ol class="flex flex-wrap items-center gap-1 list-none p-0 m-0">
+    <ol class="m-0 flex list-none flex-wrap items-center gap-1 p-0">
         {#each items as item, index (index)}
             <li class="flex items-center gap-1">
                 {#if index === items.length - 1}
@@ -22,12 +22,12 @@
                 {:else}
                     <a
                         href={item.href}
-                        class="text-[var(--fg-muted)] no-underline transition-colors hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 rounded"
+                        class="rounded text-[var(--fg-muted)] no-underline transition-colors hover:text-[var(--fg)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
                     >
                         {item.label}
                     </a>
                     <ChevronRight
-                        class="w-4 h-4 text-[var(--fg-subtle)] shrink-0"
+                        class="h-4 w-4 shrink-0 text-[var(--fg-subtle)]"
                         aria-hidden="true"
                     />
                 {/if}

@@ -95,13 +95,13 @@
     <!-- Delete confirmation overlay -->
     {#if confirmingDelete}
         <div
-            class="absolute inset-0 bg-[var(--bg-elevated)]/95 backdrop-blur-sm rounded-2xl flex items-center justify-center p-5"
+            class="absolute inset-0 flex items-center justify-center rounded-2xl bg-[var(--bg-elevated)]/95 p-5 backdrop-blur-sm"
             role="alertdialog"
             aria-label="Confirm review deletion"
         >
             <div class="flex flex-col items-center gap-4 text-center">
                 <div
-                    class="h-10 w-10 rounded-full bg-red-500/10 flex items-center justify-center"
+                    class="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/10"
                 >
                     <Icon
                         name="AlertTriangle"
@@ -109,14 +109,14 @@
                         class="text-[var(--danger)]"
                     />
                 </div>
-                <p class="text-sm text-[var(--fg)] font-medium">
+                <p class="text-sm font-medium text-[var(--fg)]">
                     Delete this review? This cannot be undone.
                 </p>
                 <div class="flex items-center gap-3">
                     <button
                         type="button"
-                        class="h-9 px-4 text-sm font-medium rounded border border-[var(--border)] text-[var(--fg)] bg-transparent hover:bg-[var(--bg-hover)] transition-colors duration-150
-                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                        class="h-9 rounded border border-[var(--border)] bg-transparent px-4 text-sm font-medium text-[var(--fg)] transition-colors duration-150 hover:bg-[var(--bg-hover)]
+                            focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
                         onclick={handleCancelDelete}
                     >
                         Cancel
@@ -134,8 +134,8 @@
                         />
                         <button
                             type="submit"
-                            class="h-9 px-4 text-sm font-medium rounded bg-red-600 text-white hover:bg-red-500 transition-colors duration-150
-                                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                            class="h-9 rounded bg-red-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-red-500
+                                focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
                         >
                             Delete
                         </button>

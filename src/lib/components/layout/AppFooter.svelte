@@ -60,7 +60,7 @@
     ];
 </script>
 
-<footer class="bg-stone-900 dark:bg-stone-950 text-stone-200 py-12 sm:py-16">
+<footer class="bg-stone-900 py-12 text-stone-200 sm:py-16 dark:bg-stone-950">
     <PageContainer class="">
         <div class="grid gap-8 md:grid-cols-[2fr_1fr_1fr_1fr]">
             <!-- Brand column -->
@@ -77,7 +77,7 @@
                         theCourseForum
                     </span>
                 </a>
-                <p class="text-sm text-stone-400 max-w-xs">
+                <p class="max-w-xs text-sm text-stone-400">
                     Connecting you to the courses you love since 2005. A
                     student-run nonprofit CIO at the University of Virginia.
                 </p>
@@ -88,7 +88,7 @@
                             aria-label={social.ariaLabel}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="flex h-9 w-9 items-center justify-center rounded bg-stone-800 text-stone-400 transition-colors hover:text-white hover:bg-stone-700"
+                            class="flex h-9 w-9 items-center justify-center rounded bg-stone-800 text-stone-400 transition-colors hover:bg-stone-700 hover:text-white"
                         >
                             <svg
                                 viewBox="0 0 24 24"
@@ -107,7 +107,7 @@
             {#each navColumns as column (column.title)}
                 <nav aria-label={column.title}>
                     <h3
-                        class="text-sm font-semibold uppercase tracking-wide text-white mb-4"
+                        class="mb-4 text-sm font-semibold tracking-wide text-white uppercase"
                     >
                         {column.title}
                     </h3>

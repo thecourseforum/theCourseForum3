@@ -106,7 +106,7 @@
     <!-- Total Hours Section -->
     <section class="flex flex-col gap-3" aria-label="Total hours per week">
         <h3
-            class="text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+            class="text-xs font-semibold tracking-wide text-[var(--fg-muted)] uppercase"
         >
             Total Hours / Week
         </h3>

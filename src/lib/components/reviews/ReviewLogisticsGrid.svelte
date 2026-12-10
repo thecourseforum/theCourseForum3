@@ -56,7 +56,7 @@
         </label>
         <select
             id="logistics-semester"
-            class="h-10 w-full appearance-none rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 pr-8 text-sm text-[var(--fg)] transition focus:border-[var(--ring)] focus:outline-none focus:ring-3 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+            class="h-10 w-full appearance-none rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 pr-8 text-sm text-[var(--fg)] transition focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             value={selectedSemester}
             onchange={handleSemesterChange}
             disabled={disabled || loading}
@@ -86,7 +86,7 @@
             <div class="relative">
                 <select
                     id="logistics-instructor"
-                    class="h-10 w-full appearance-none rounded border text-sm transition focus:border-[var(--ring)] focus:outline-none focus:ring-3 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50 px-3 pr-8 {error
+                    class="h-10 w-full appearance-none rounded border px-3 pr-8 text-sm transition focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 {error
                         ? 'border-[var(--danger)] bg-red-50 dark:bg-red-950/20'
                         : 'border-[var(--border)] bg-[var(--bg-elevated)]'} {instructorDisabled
                         ? 'text-[var(--fg-subtle)]'
@@ -117,7 +117,7 @@
                 </select>
                 {#if !instructors && selectedSemester}
                     <span
-                        class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+                        class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
                         aria-hidden="true"
                     >
                         <span

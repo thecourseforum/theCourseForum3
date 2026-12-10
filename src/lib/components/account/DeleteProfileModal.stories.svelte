@@ -56,7 +56,7 @@
     }}
 >
     {#snippet template(args: Args)}
-        <div class="text-xs text-[var(--fg-muted)] p-2">
+        <div class="p-2 text-xs text-[var(--fg-muted)]">
             Click the backdrop to trigger onClose (shows alert)
         </div>
         <DeleteProfileModal {...args} />

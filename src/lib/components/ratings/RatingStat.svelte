@@ -43,7 +43,7 @@
 </script>
 
 <div
-    class="text-center px-3 py-2"
+    class="px-3 py-2 text-center"
     role="group"
     aria-label="{label}: {formattedValue}"
 >

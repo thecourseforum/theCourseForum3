@@ -9,7 +9,7 @@
 </script>
 
 <div
-    class="flex flex-col items-center gap-2 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border)] shadow-sm p-5 text-center"
+    class="flex flex-col items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 text-center shadow-sm"
 >
     <span class="text-2xl font-semibold text-[var(--fg)]" aria-hidden="true">
         {value}

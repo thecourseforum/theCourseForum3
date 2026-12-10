@@ -31,7 +31,7 @@
         aria-expanded={open}
         aria-controls="school-{id}-content"
         onclick={toggle}
-        class="group flex w-full cursor-pointer items-center gap-3 border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-3 text-left transition-[border-color] duration-150 hover:border-[var(--fg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+        class="group flex w-full cursor-pointer items-center gap-3 border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-3 text-left transition-[border-color] duration-150 hover:border-[var(--fg-subtle)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none
             {open ? 'rounded-t-xl border-b-transparent' : 'rounded-xl'}"
     >
         <span

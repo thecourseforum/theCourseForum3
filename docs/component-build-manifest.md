@@ -272,12 +272,7 @@ Each component uses Svelte 5 `$props()` rune with an inline type:
         children,
     }: {
         variant?:
-            | "primary"
-            | "secondary"
-            | "ghost"
-            | "accent"
-            | "danger"
-            | "link";
+            "primary" | "secondary" | "ghost" | "accent" | "danger" | "link";
         size?: "sm" | "md" | "lg" | "xl";
         disabled?: boolean;
         children?: Snippet;

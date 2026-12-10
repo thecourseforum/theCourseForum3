@@ -45,15 +45,15 @@
 >
     <span
         class="shrink-0 text-[var(--fg-muted)] {compact
-            ? 'text-xs w-[88px]'
-            : 'text-sm w-[100px]'} truncate"
+            ? 'w-[88px] text-xs'
+            : 'w-[100px] text-sm'} truncate"
     >
         {label}
     </span>
 
     {#if showBar}
         <div
-            class="relative flex-1 h-2 rounded-full bg-[var(--bg-muted)]"
+            class="relative h-2 flex-1 rounded-full bg-[var(--bg-muted)]"
             role="progressbar"
             aria-valuenow={value ?? undefined}
             aria-valuemin={0}
@@ -72,9 +72,9 @@
     {/if}
 
     <span
-        class="shrink-0 tabular-nums text-right {compact
-            ? 'text-sm font-bold w-10'
-            : 'text-lg font-bold w-10'} {textColorClass}"
+        class="shrink-0 text-right tabular-nums {compact
+            ? 'w-10 text-sm font-bold'
+            : 'w-10 text-lg font-bold'} {textColorClass}"
     >
         {#if value !== null}
             {value.toFixed(1)}

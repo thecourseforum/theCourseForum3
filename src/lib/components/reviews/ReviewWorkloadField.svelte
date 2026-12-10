@@ -41,12 +41,12 @@
             {step}
             placeholder="0"
             oninput={handleInput}
-            class="h-10 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 pr-16 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15 disabled:cursor-not-allowed disabled:opacity-50"
+            class="h-10 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 pr-16 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             aria-describedby="workload-{name}-hint"
         />
         <span
             id="workload-{name}-hint"
-            class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[var(--fg-muted)]"
+            class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-[var(--fg-muted)]"
         >
             hrs
         </span>

@@ -1,9 +1,9 @@
 repos:
     - repo: local
       hooks:
-          - id: prettier
-            name: Check formatting with Prettier
-            entry: pnpm exec prettier --check --ignore-unknown --
+          - id: oxfmt
+            name: Check formatting with Oxfmt
+            entry: pnpm exec oxfmt --check --no-error-on-unmatched-pattern --
             language: system
           - id: eslint
             name: Lint source files with ESLint

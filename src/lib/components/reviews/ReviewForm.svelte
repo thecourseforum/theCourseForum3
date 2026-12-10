@@ -447,13 +447,13 @@
                         handleCourseSearch(
                             (e.target as HTMLInputElement).value,
                         )}
-                    class="h-10 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15"
+                    class="h-10 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15 focus-visible:outline-none"
                     aria-label="Search for a course"
                     autocomplete="off"
                 />
                 {#if courseSearchLoading}
                     <span
-                        class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+                        class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
                     >
                         <span
                             class="block h-4 w-4 animate-spin rounded-full border-2 border-[var(--fg-subtle)] border-t-transparent"
@@ -491,7 +491,7 @@
     <!-- Logistics (semester + instructor cascade) -->
     <section class="flex flex-col gap-3">
         <h3
-            class="text-sm font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+            class="text-sm font-semibold tracking-wide text-[var(--fg-muted)] uppercase"
         >
             Logistics
         </h3>
@@ -518,7 +518,7 @@
         >
             <label
                 for="review-text"
-                class="text-sm font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                class="text-sm font-semibold tracking-wide text-[var(--fg-muted)] uppercase"
             >
                 Your Review
             </label>
@@ -532,7 +532,7 @@
                 maxlength={5000}
                 rows={6}
                 aria-describedby="review-character-count"
-                class="min-h-24 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15 disabled:cursor-not-allowed disabled:opacity-50"
+                class="min-h-24 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             ></textarea>
             <span
                 id="review-character-count"
@@ -556,7 +556,7 @@
                 : 'pointer-events-none opacity-40'}"
         >
             <h3
-                class="text-sm font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                class="text-sm font-semibold tracking-wide text-[var(--fg-muted)] uppercase"
             >
                 Ratings
             </h3>
@@ -599,7 +599,7 @@
                 : 'pointer-events-none opacity-40'}"
         >
             <h3
-                class="text-sm font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                class="text-sm font-semibold tracking-wide text-[var(--fg-muted)] uppercase"
             >
                 Weekly Hours
             </h3>

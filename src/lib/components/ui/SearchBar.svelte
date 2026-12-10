@@ -195,20 +195,20 @@
             aria-label={placeholder}
             aria-autocomplete="list"
             class="{isHero
-                ? 'h-14 pl-11 pr-14 text-base rounded-xl shadow-lg'
+                ? 'h-14 rounded-xl pr-14 pl-11 text-base shadow-lg'
                 : inline
-                  ? 'h-9 pl-9 pr-3 text-sm rounded'
-                  : 'h-9 pl-9 pr-3 text-sm rounded'}
-                w-full border bg-[var(--bg-muted)] border-transparent
+                  ? 'h-9 rounded pr-3 pl-9 text-sm'
+                  : 'h-9 rounded pr-3 pl-9 text-sm'}
+                w-full border border-transparent bg-[var(--bg-muted)]
                 text-[var(--fg)] placeholder-[var(--fg-subtle)]
                 transition-colors duration-150
-                focus:border-[var(--primary)] focus:bg-[var(--bg)] focus:outline-none focus:ring-3 focus:ring-[var(--ring)]/15"
+                focus:border-[var(--primary)] focus:bg-[var(--bg)] focus:ring-3 focus:ring-[var(--ring)]/15 focus:outline-none"
         />
 
         {#if isHero}
             <button
                 type="submit"
-                class="absolute right-3 flex h-8 w-8 items-center justify-center rounded bg-[var(--primary)] text-white transition-colors hover:bg-[var(--primary)]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                class="absolute right-3 flex h-8 w-8 items-center justify-center rounded bg-[var(--primary)] text-white transition-colors hover:bg-[var(--primary)]/90 focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
                 aria-label="Submit search"
             >
                 <Icon name="ArrowRight" size="sm" />

@@ -35,7 +35,7 @@
         onkeydown={handleKeydown}
     >
         <div
-            class="w-full max-w-sm mx-4 bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl shadow-xl"
+            class="mx-4 w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-xl"
         >
             <!-- Header -->
             <div class="p-6 pb-2 text-center">
@@ -76,7 +76,7 @@
             <div class="flex gap-3 p-6 pt-4">
                 <button
                     type="button"
-                    class="flex-1 h-10 px-4 text-sm font-medium rounded border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="h-10 flex-1 rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-4 text-sm font-medium text-[var(--fg)] transition-colors duration-150 hover:bg-[var(--bg-hover)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     onclick={onClose}
                     disabled={isDeleting}
                 >
@@ -84,7 +84,7 @@
                 </button>
                 <button
                     type="button"
-                    class="flex-1 h-10 px-4 text-sm font-medium rounded bg-red-600 text-white hover:bg-red-500 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="h-10 flex-1 rounded bg-red-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-red-500 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     onclick={onConfirm}
                     disabled={isDeleting}
                 >

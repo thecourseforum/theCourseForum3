@@ -14,7 +14,7 @@
 
 {#snippet template(args: RatingsPanelProps)}
     <div
-        class="max-w-md p-6 bg-[var(--bg-elevated)] rounded-xl border border-[var(--border)]"
+        class="max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6"
     >
         <RatingsPanel {...args} />
     </div>

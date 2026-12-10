@@ -92,32 +92,32 @@
         <!-- First Page -->
         <a
             href={hasPrevious ? buildHref(1) : undefined}
-            class="flex min-w-8 h-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+            class="flex h-8 min-w-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none
                 {hasPrevious
-                ? 'text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] cursor-pointer'
-                : 'text-[var(--fg-subtle)] pointer-events-none opacity-50'}"
+                ? 'cursor-pointer text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)]'
+                : 'pointer-events-none text-[var(--fg-subtle)] opacity-50'}"
             aria-label="Go to first page"
             aria-disabled={!hasPrevious}
             onclick={(e: MouseEvent) => handlePageClick(e, 1)}
             tabindex={hasPrevious ? 0 : -1}
         >
-            <ChevronsLeft class="w-4 h-4" />
+            <ChevronsLeft class="h-4 w-4" />
             <span class="hidden sm:inline">First</span>
         </a>
 
         <!-- Previous Page -->
         <a
             href={hasPrevious ? buildHref(currentPage - 1) : undefined}
-            class="flex min-w-8 h-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+            class="flex h-8 min-w-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none
                 {hasPrevious
-                ? 'text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] cursor-pointer'
-                : 'text-[var(--fg-subtle)] pointer-events-none opacity-50'}"
+                ? 'cursor-pointer text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)]'
+                : 'pointer-events-none text-[var(--fg-subtle)] opacity-50'}"
             aria-label="Go to previous page"
             aria-disabled={!hasPrevious}
             onclick={(e: MouseEvent) => handlePageClick(e, currentPage - 1)}
             tabindex={hasPrevious ? 0 : -1}
         >
-            <ChevronLeft class="w-4 h-4" />
+            <ChevronLeft class="h-4 w-4" />
             <span class="hidden sm:inline">Prev</span>
         </a>
 
@@ -125,12 +125,12 @@
         {#each pageNumbers as pageNum (pageNum)}
             {#if pageNum === "ellipsis-start" || pageNum === "ellipsis-end"}
                 <span
-                    class="flex min-w-8 h-8 items-center justify-center px-1 text-sm text-[var(--fg-subtle)]"
+                    class="flex h-8 min-w-8 items-center justify-center px-1 text-sm text-[var(--fg-subtle)]"
                     aria-hidden="true">&hellip;</span
                 >
             {:else if pageNum === currentPage}
                 <span
-                    class="flex min-w-8 h-8 items-center justify-center rounded bg-[var(--primary)] px-2 text-sm font-medium text-white"
+                    class="flex h-8 min-w-8 items-center justify-center rounded bg-[var(--primary)] px-2 text-sm font-medium text-white"
                     aria-current="page"
                 >
                     {pageNum}
@@ -138,7 +138,7 @@
             {:else}
                 <a
                     href={buildHref(pageNum)}
-                    class="flex min-w-8 h-8 items-center justify-center rounded px-2 text-sm font-medium text-[var(--primary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                    class="flex h-8 min-w-8 items-center justify-center rounded px-2 text-sm font-medium text-[var(--primary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
                     aria-label="Go to page {pageNum}"
                     onclick={(e: MouseEvent) => handlePageClick(e, pageNum)}
                 >
@@ -150,33 +150,33 @@
         <!-- Next Page -->
         <a
             href={hasNext ? buildHref(currentPage + 1) : undefined}
-            class="flex min-w-8 h-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+            class="flex h-8 min-w-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none
                 {hasNext
-                ? 'text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] cursor-pointer'
-                : 'text-[var(--fg-subtle)] pointer-events-none opacity-50'}"
+                ? 'cursor-pointer text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)]'
+                : 'pointer-events-none text-[var(--fg-subtle)] opacity-50'}"
             aria-label="Go to next page"
             aria-disabled={!hasNext}
             onclick={(e: MouseEvent) => handlePageClick(e, currentPage + 1)}
             tabindex={hasNext ? 0 : -1}
         >
             <span class="hidden sm:inline">Next</span>
-            <ChevronRight class="w-4 h-4" />
+            <ChevronRight class="h-4 w-4" />
         </a>
 
         <!-- Last Page -->
         <a
             href={hasNext ? buildHref(totalPages) : undefined}
-            class="flex min-w-8 h-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+            class="flex h-8 min-w-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none
                 {hasNext
-                ? 'text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] cursor-pointer'
-                : 'text-[var(--fg-subtle)] pointer-events-none opacity-50'}"
+                ? 'cursor-pointer text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)]'
+                : 'pointer-events-none text-[var(--fg-subtle)] opacity-50'}"
             aria-label="Go to last page"
             aria-disabled={!hasNext}
             onclick={(e: MouseEvent) => handlePageClick(e, totalPages)}
             tabindex={hasNext ? 0 : -1}
         >
             <span class="hidden sm:inline">Last</span>
-            <ChevronsRight class="w-4 h-4" />
+            <ChevronsRight class="h-4 w-4" />
         </a>
     </nav>
 {/if}
