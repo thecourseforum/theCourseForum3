@@ -20,7 +20,7 @@
       let
         pkgs = import nixpkgs { inherit system; };
 
-        nodejs = pkgs.nodejs_24;
+        nodejs = pkgs.nodejs_26;
         # pnpm pinned to the node's corepack-compatible major; nixpkgs `pnpm` tracks 10/11.
         pnpm = pkgs.pnpm_11;
 

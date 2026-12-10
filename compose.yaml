@@ -25,7 +25,7 @@ services:
 
     # ─── DB migration + seed (one-shot init) ────────────────────────────────
     migrate:
-        image: node:24.23.0-slim
+        image: node:26.14.0-slim
         depends_on:
             db:
                 condition: service_healthy

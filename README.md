@@ -6,7 +6,7 @@ Storybook · optional **Nix dev shell** · production deployed to AWS with **SST
 
 ## Quick start
 
-Requires Node 24 and Docker. pnpm is pinned via `packageManager` in `package.json`.
+Requires Node 26 and Docker. pnpm is pinned via `packageManager` in `package.json`.
 
 ```bash
 corepack enable             # provides the pinned pnpm
@@ -23,7 +23,7 @@ pnpm run storybook          # component library, http://localhost:6006
 
 ### Nix users
 
-`nix develop` provides node 24, pnpm 11, the Postgres client, docker-compose, and Nix-built Playwright browsers
+`nix develop` provides node 26, pnpm 11, the Postgres client, docker-compose, and Nix-built Playwright browsers
 (skip `corepack enable` and `playwright install`). `nix fmt` also runs nixfmt via treefmt; `jj fix` runs the same
 formatters on changed files.
 
