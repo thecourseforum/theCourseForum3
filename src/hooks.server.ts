@@ -1,4 +1,5 @@
-import { redirect, type Handle } from "@sveltejs/kit";
+import { redirect } from "@sveltejs/kit";
+import type { Handle } from "@sveltejs/kit/hooks";
 import { getSessionUser } from "$lib/server/auth";
 import { resolveLegacyRedirect } from "$lib/server/redirects";
 

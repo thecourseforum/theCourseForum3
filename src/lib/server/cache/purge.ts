@@ -15,7 +15,7 @@ import {
     CloudFrontClient,
     CreateInvalidationCommand,
 } from "@aws-sdk/client-cloudfront";
-import { env } from "$env/dynamic/private";
+const env = process.env;
 
 // ─── Interface ─────────────────────────────────────────────────────────────
 
