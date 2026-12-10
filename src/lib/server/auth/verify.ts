@@ -13,8 +13,7 @@ import type {
     CognitoAccessTokenPayload,
     JwtPayload,
 } from "aws-jwt-verify/jwt-model";
-import type { JsonFetcher } from "aws-jwt-verify/https";
-import type { Json } from "aws-jwt-verify/safe-json-parse";
+import type { Fetcher } from "aws-jwt-verify/https";
 import { getAuthConfig } from "./config.js";
 
 // Re-export payload types for consumers
@@ -24,15 +23,15 @@ export type { CognitoIdTokenPayload, CognitoAccessTokenPayload };
 // HTTP fetcher for cognito-local (which uses http://, not https://)
 // ---------------------------------------------------------------------------
 
-class HttpJsonFetcher implements JsonFetcher {
-    async fetch<ResultType extends Json>(uri: string): Promise<ResultType> {
+class HttpFetcher implements Fetcher {
+    async fetch(uri: string): Promise<ArrayBuffer> {
         const res = await fetch(uri);
         if (!res.ok) {
             throw new Error(
                 `Failed to fetch ${uri}: ${res.status} ${res.statusText}`,
             );
         }
-        return (await res.json()) as ResultType;
+        return res.arrayBuffer();
     }
 }
 
@@ -72,7 +71,7 @@ function getIdVerifier(): Verifier {
 
             // Custom JWKS cache with HTTP fetcher (aws-jwt-verify defaults to HTTPS only)
             const jwksCache = new SimpleJwksCache({
-                fetcher: new HttpJsonFetcher(),
+                fetcher: new HttpFetcher(),
             });
 
             _idVerifier = JwtRsaVerifier.create(
@@ -117,7 +116,7 @@ function getAccessVerifier(): Verifier {
             const jwksUri = `${config.endpoint}/${config.userPoolId}/.well-known/jwks.json`;
 
             const jwksCache = new SimpleJwksCache({
-                fetcher: new HttpJsonFetcher(),
+                fetcher: new HttpFetcher(),
             });
 
             _accessVerifier = JwtRsaVerifier.create(
