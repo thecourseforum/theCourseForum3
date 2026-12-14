@@ -82,7 +82,7 @@ export async function createReview(
     };
 }
 
-const REVIEW_UNIQUE_INDEX = "review_user_course_instructor_new_uniq";
+const REVIEW_UNIQUE_INDEX = "review_user_course_instructor_uniq";
 
 /** True if err (or the error it wraps) is a unique violation of this index. */
 function isUniqueViolationOf(err: unknown, index: string): boolean {

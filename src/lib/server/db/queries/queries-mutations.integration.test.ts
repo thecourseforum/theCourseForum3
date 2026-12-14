@@ -266,20 +266,6 @@ describe("createReview: one visible review per user per course-instructor", () =
         expect(second.id).not.toBe(first.id);
     });
 
-    it("leaves duplicate reviews that predate the rule in place", async () => {
-        // The seed, like the legacy data, has users with more than one
-        // visible review of the same course-instructor pair.
-        const [{ count }] = await db.execute<{ count: string }>(sql`
-            SELECT COUNT(*)::text AS count FROM (
-                SELECT 1 FROM review
-                WHERE hidden = false
-                GROUP BY user_id, course_id, instructor_id
-                HAVING COUNT(*) > 1
-            ) AS dup
-        `);
-        expect(Number(count)).toBeGreaterThan(0);
-    });
-
     it("reports other unique violations instead of calling them duplicates", async () => {
         // A second user reviewing the same pair is not a duplicate; a
         // temporary index on the text makes their insert fail for another reason.
@@ -311,27 +297,64 @@ describe("createReview: one visible review per user per course-instructor", () =
         }
     });
 
-    it("can rerun migration 0004 without moving its cutoff", async () => {
-        const indexdef = async () => {
-            const [row] = await db.execute<{ indexdef: string }>(sql`
-                SELECT indexdef FROM pg_indexes
-                WHERE indexname = 'review_user_course_instructor_new_uniq'
-            `);
-            return row?.indexdef;
-        };
-        const before = await indexdef();
-        expect(before).toBeDefined();
-
+    it("migration 0004 hides older duplicates and keeps the newest", async () => {
         const migration = readFileSync(
             new URL(
-                "../../../../../drizzle/0004_review_one_per_course_instructor.sql",
+                "../../../../../drizzle/0004_hide_duplicate_reviews.sql",
                 import.meta.url,
             ),
             "utf8",
         );
-        await client.unsafe(migration);
+        const rollback = new Error("rollback");
+        const result = await client
+            .begin(async (tx) => {
+                // Drop the index inside the transaction so a legacy-style
+                // duplicate can exist; the rollback restores it.
+                await tx`DROP INDEX review_user_course_instructor_uniq`;
+                const [newest] = await tx<{ id: number }[]>`
+                    SELECT id FROM review
+                    WHERE hidden = false AND user_id IS NOT NULL
+                      AND course_id IS NOT NULL AND instructor_id IS NOT NULL
+                    ORDER BY id LIMIT 1
+                `;
+                await tx`CREATE TEMP TABLE review_dup ON COMMIT DROP AS
+                    SELECT * FROM review WHERE id = ${newest.id}`;
+                const [older] = await tx<{ id: number }[]>`
+                    UPDATE review_dup SET
+                        id = nextval(pg_get_serial_sequence('review', 'id')),
+                        created = created - interval '1 day'
+                    RETURNING id
+                `;
+                await tx`INSERT INTO review SELECT * FROM review_dup`;
+                await tx.unsafe(migration);
+                const rows = await tx<{ id: number; hidden: boolean }[]>`
+                    SELECT id, hidden FROM review WHERE id IN (${newest.id}, ${older.id})
+                `;
+                const hidden = Object.fromEntries(
+                    rows.map((r) => [r.id, r.hidden]),
+                );
+                throw Object.assign(rollback, {
+                    hidden: {
+                        newest: hidden[newest.id],
+                        older: hidden[older.id],
+                    },
+                });
+            })
+            .catch((e: unknown) => e);
+        expect(result).toBe(rollback);
+        expect((result as Error & { hidden: unknown }).hidden).toEqual({
+            newest: false,
+            older: true,
+        });
+    });
 
-        expect(await indexdef()).toBe(before);
+    it("declares the unique index on visible reviews", async () => {
+        const [row] = await db.execute<{ indexdef: string }>(sql`
+            SELECT indexdef FROM pg_indexes
+            WHERE indexname = 'review_user_course_instructor_uniq'
+        `);
+        expect(row?.indexdef).toContain("(user_id, course_id, instructor_id)");
+        expect(row?.indexdef).toContain("WHERE (hidden = false)");
     });
 });
 
