@@ -2,7 +2,7 @@
 # =============================================================================
 # compose-init.sh — Initialize DB schema + seed data for docker-compose
 #
-# Applies drizzle migrations (0000-0003 schema-only, no dump) then seeds
+# Applies drizzle migrations (0000-0005 schema-only, no dump) then seeds
 # with synthetic dev data. Idempotent — safe to re-run.
 #
 # Expects:
