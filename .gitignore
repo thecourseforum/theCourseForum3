@@ -43,7 +43,6 @@ playwright-report/
 .playwright/
 
 .direnv/
-.envrc
 
 # SST
 .sst

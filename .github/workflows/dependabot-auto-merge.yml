@@ -5,7 +5,9 @@ on:
         branches: [main]
         types: [opened, reopened, synchronize, ready_for_review]
 
-permissions: {}
+permissions:
+    contents: read
+    pull-requests: read
 
 jobs:
     auto-merge:
@@ -13,7 +15,14 @@ jobs:
         if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
         runs-on: ubuntu-latest
         steps:
+            - name: Read Dependabot metadata
+              id: metadata
+              uses: dependabot/fetch-metadata@v3.1.0
+
             - name: Create GitHub App token
+              if: >-
+                  steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+                  steps.metadata.outputs.update-type == 'version-update:semver-patch'
               id: app-token
               uses: actions/create-github-app-token@v3.4.0
               with:
@@ -21,6 +30,7 @@ jobs:
                   private-key: ${{ secrets.DEPENDABOT_MERGE_APP_PRIVATE_KEY }}
 
             - name: Enable auto-merge
+              if: steps.app-token.outputs.token != ''
               run: gh pr merge --auto "$PR_URL"
               env:
                   PR_URL: ${{ github.event.pull_request.html_url }}

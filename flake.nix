@@ -52,7 +52,7 @@
             pkgs.jq
             # Formatting tools available directly in the devShell
             treefmtEval.config.build.wrapper
-            pkgs.nixfmt-rfc-style
+            pkgs.nixfmt
             # Playwright browsers (Nix-built, pinned to playwright-driver version)
             pkgs.playwright-driver.browsers
           ];
