@@ -160,6 +160,34 @@ async function seed() {
                 computingId: "uvw5xy",
                 graduationYear: 2027,
             },
+            // Frank and Grace write only the 6th and 7th reviews of the
+            // 7-review courses (see the review step).
+            {
+                password: "pbkdf2_sha256$fake$hash6",
+                isSuperuser: false,
+                username: "zab6cd",
+                firstName: "Frank",
+                lastName: "Garcia",
+                email: "zab6cd@virginia.edu",
+                isStaff: false,
+                isActive: true,
+                dateJoined: timestamp("2023-09-01T12:00:00Z"),
+                computingId: "zab6cd",
+                graduationYear: 2027,
+            },
+            {
+                password: "pbkdf2_sha256$fake$hash7",
+                isSuperuser: false,
+                username: "efg7hi",
+                firstName: "Grace",
+                lastName: "Hill",
+                email: "efg7hi@virginia.edu",
+                isStaff: false,
+                isActive: true,
+                dateJoined: timestamp("2023-09-02T12:00:00Z"),
+                computingId: "efg7hi",
+                graduationYear: 2027,
+            },
         ])
         .returning({ id: users.id });
     const userIds = userRows.map((r) => r.id);
@@ -846,7 +874,10 @@ async function seed() {
         for (let r = 0; r < numReviews; r++) {
             const pattern =
                 ratingPatterns[(reviewIdx * 7 + r * 3) % ratingPatterns.length];
-            const userIdx = (reviewIdx + r) % 5;
+            // The first 5 users cover r = 0-4 once each. A 6th or 7th review
+            // would repeat one of them on this course-instructor, which the
+            // unique index forbids, so Frank (5) and Grace (6) write those.
+            const userIdx = r < 5 ? (reviewIdx + r) % 5 : r;
             const semIdx = Math.min((ci + r) % 5, 5); // pick a semester for the review
             reviewDefs.push({
                 courseIdx: ci,
