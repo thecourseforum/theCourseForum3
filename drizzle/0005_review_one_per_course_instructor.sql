@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "review_user_course_instructor_uniq" ON "review" USING btree ("user_id","course_id","instructor_id") WHERE hidden = false;
