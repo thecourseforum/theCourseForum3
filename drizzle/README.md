@@ -47,7 +47,7 @@ databases alike.
 
 ## Schema Ownership
 
-- `schema.ts` reflects the **final** migrated state (post-0003 idiomatic cleanup).
+- `schema.ts` reflects the **final** migrated state (post-0005).
 - Use `pnpm run db:generate` to check for drift between schema.ts and the live DB.
 - The `casing: "snake_case"` option in `drizzle.config.ts` means camelCase TS field names
   map to snake_case DB column names automatically.

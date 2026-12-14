@@ -50,12 +50,10 @@ export class DuplicateReviewError extends Error {
  *
  * Throws DuplicateReviewError if the user already has a visible review for
  * this course-instructor pair. The existence check and the insert are one
- * statement, and the partial unique index REVIEW_UNIQUE_INDEX (migration 0004)
- * rejects the second of two concurrent submissions, so a quick double submit
- * cannot store two reviews. Any other database error is rethrown as is.
- *
- * created/modified use the database clock: the index only covers rows created
- * after its cutoff, which is also database time.
+ * statement, and the partial unique index REVIEW_UNIQUE_INDEX (schema.ts,
+ * migration 0005) rejects the second of two concurrent submissions, so a quick
+ * double submit cannot store two reviews. Any other database error is rethrown
+ * as is.
  */
 export async function createReview(
     input: CreateReviewInput,
