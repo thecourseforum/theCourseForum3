@@ -5,7 +5,7 @@ Faithful to theCourseForum's Django design system. **Inter** font, **blue** prim
 no explicit `data-theme="light"`). These exact values live in `src/app.css`. Components consume the **semantic**
 vars (`--bg`, `--fg`, `--primary`, …) — NOT the raw scales — so dark mode works automatically.
 
-## Tailwind v4 `@theme` + semantic layer
+## Tailwind `@theme` + semantic layer
 
 This is authored into `src/app.css`. Key facts for component authors:
 
