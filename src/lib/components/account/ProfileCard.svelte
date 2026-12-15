@@ -109,7 +109,7 @@
         <div class="flex items-center justify-between pt-2">
             <button
                 type="button"
-                class="rounded text-sm font-medium text-[var(--danger)] transition-colors duration-150 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+                class="rounded text-sm font-medium text-[var(--danger)] transition-colors duration-150 hover:underline focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:outline-none"
                 onclick={onDeleteClick}
             >
                 Delete Account
@@ -117,7 +117,7 @@
             <button
                 type="submit"
                 disabled={submitting}
-                class="h-10 rounded bg-[var(--primary)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-blue-700"
+                class="h-10 rounded bg-[var(--primary)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-blue-700"
             >
                 {#if submitting}
                     Saving...

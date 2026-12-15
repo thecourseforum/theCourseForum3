@@ -32,7 +32,7 @@
         treefmtEval = treefmt-nix.lib.evalModule pkgs ./treefmt.nix;
       in
       {
-        # `nix fmt` — runs treefmt (prettier + nixfmt) over the whole repo.
+        # `nix fmt` — runs treefmt (oxfmt + nixfmt) over the whole repo.
         formatter = treefmtEval.config.build.wrapper;
 
         # Expose the full treefmt check as a flake check (useful for CI).

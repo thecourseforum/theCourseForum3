@@ -40,7 +40,7 @@
                 {#each items as item, i (i)}
                     <a
                         href={item.href}
-                        class="group flex w-72 shrink-0 flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                        class="group flex w-72 shrink-0 flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
                     >
                         <p class="line-clamp-3 text-sm text-[var(--fg)]">
                             "{item.text}"

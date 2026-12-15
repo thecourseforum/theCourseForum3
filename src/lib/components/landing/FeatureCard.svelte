@@ -28,7 +28,7 @@
 
 <a
     {href}
-    class="group relative flex flex-col items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-6 py-10 text-center no-underline transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--fg-subtle)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+    class="group relative flex flex-col items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-6 py-10 text-center no-underline transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--fg-subtle)] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
     aria-label={title}
 >
     <div

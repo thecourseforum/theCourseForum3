@@ -63,16 +63,16 @@
         onkeydown={handleKeydown}
     >
         <div
-            class="relative flex flex-col bg-[var(--bg-elevated)] rounded-2xl shadow-xl w-full {dialogSize} max-h-[calc(100vh-4rem)] animate-modal-in"
+            class="relative flex w-full flex-col rounded-2xl bg-[var(--bg-elevated)] shadow-xl {dialogSize} animate-modal-in max-h-[calc(100vh-4rem)]"
         >
             {#if header}
                 <div
-                    class="flex items-center justify-between p-6 border-b border-[var(--border)]"
+                    class="flex items-center justify-between border-b border-[var(--border)] p-6"
                 >
                     {@render header()}
                     <button
                         type="button"
-                        class="p-1 rounded text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 transition-colors"
+                        class="rounded p-1 text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
                         aria-label="Close dialog"
                         onclick={() => onclose?.()}
                     >
@@ -81,7 +81,7 @@
                 </div>
             {:else if title}
                 <div
-                    class="flex items-center justify-between p-6 border-b border-[var(--border)]"
+                    class="flex items-center justify-between border-b border-[var(--border)] p-6"
                 >
                     <h2
                         id={titleId}
@@ -91,7 +91,7 @@
                     </h2>
                     <button
                         type="button"
-                        class="p-1 rounded text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 transition-colors"
+                        class="rounded p-1 text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
                         aria-label="Close dialog"
                         onclick={() => onclose?.()}
                     >
@@ -101,7 +101,7 @@
             {:else}
                 <button
                     type="button"
-                    class="absolute top-4 right-4 p-1 rounded text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 transition-colors z-10"
+                    class="absolute top-4 right-4 z-10 rounded p-1 text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
                     aria-label="Close dialog"
                     onclick={() => onclose?.()}
                 >
@@ -110,14 +110,14 @@
             {/if}
 
             {#if children}
-                <div class="p-6 overflow-y-auto flex-1">
+                <div class="flex-1 overflow-y-auto p-6">
                     {@render children()}
                 </div>
             {/if}
 
             {#if footer}
                 <div
-                    class="p-4 sm:p-6 bg-[var(--bg-muted)] border-t border-[var(--border)] rounded-b-2xl"
+                    class="rounded-b-2xl border-t border-[var(--border)] bg-[var(--bg-muted)] p-4 sm:p-6"
                 >
                     {@render footer()}
                 </div>

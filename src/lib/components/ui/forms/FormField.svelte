@@ -114,8 +114,7 @@
                 aria-invalid={fieldProps.invalid}
                 aria-describedby={fieldProps.describedBy}
                 class={resolvedInputClass}
-                {value}
-            ></textarea>
+                {value}></textarea>
         {:else if as === "select"}
             <select
                 id={fieldProps.id}

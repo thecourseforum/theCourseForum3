@@ -50,14 +50,14 @@
 </script>
 
 {#snippet template(args: Props)}
-    <div class="max-w-2xl mx-auto p-4">
+    <div class="mx-auto max-w-2xl p-4">
         <MyReviewsListItem {...args} />
     </div>
 {/snippet}
 
 {#snippet confirmDeleteTemplate(args: Props)}
-    <div class="max-w-2xl mx-auto p-4">
-        <p class="text-sm text-[var(--fg-muted)] mb-3 italic">
+    <div class="mx-auto max-w-2xl p-4">
+        <p class="mb-3 text-sm text-[var(--fg-muted)] italic">
             Click the Delete button on the card to see the confirmation overlay.
         </p>
         <MyReviewsListItem {...args} />

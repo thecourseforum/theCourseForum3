@@ -122,7 +122,7 @@
             style="min-height: 200px;"
         >
             <svg
-                class="mb-2 h-12 w-12 opacity-50 text-[var(--fg-muted)]"
+                class="mb-2 h-12 w-12 text-[var(--fg-muted)] opacity-50"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -161,7 +161,7 @@
                         ></div>
                     </div>
                     <span
-                        class="w-8 text-right text-xs tabular-nums text-[var(--fg-muted)]"
+                        class="w-8 text-right text-xs text-[var(--fg-muted)] tabular-nums"
                         >{entry.value}</span
                     >
                 </div>
@@ -201,7 +201,7 @@
         class="mt-4 grid grid-cols-2 gap-4 border-t border-[var(--border)] pt-4"
     >
         <div class="flex flex-col gap-1">
-            <span class="text-xs uppercase tracking-wide text-[var(--fg-muted)]"
+            <span class="text-xs tracking-wide text-[var(--fg-muted)] uppercase"
                 >Average GPA</span
             >
             <span class="text-xl font-semibold {gpaColorClass}">
@@ -213,7 +213,7 @@
             </span>
         </div>
         <div class="flex flex-col gap-1">
-            <span class="text-xs uppercase tracking-wide text-[var(--fg-muted)]"
+            <span class="text-xs tracking-wide text-[var(--fg-muted)] uppercase"
                 >Students Measured</span
             >
             <span class="text-xl font-semibold text-[var(--fg)]">

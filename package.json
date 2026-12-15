@@ -1,12 +1,8 @@
 {
     "name": "sv-tcf3",
-    "private": true,
     "version": "0.0.1",
+    "private": true,
     "type": "module",
-    "packageManager": "pnpm@11.21.0",
-    "engines": {
-        "node": ">=24 <25"
-    },
     "scripts": {
         "dev": "vite dev",
         "sst:dev": "sst dev",
@@ -16,8 +12,9 @@
         "prepare": "svelte-kit sync || echo ''",
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-        "format": "prettier --write .",
-        "lint": "prettier --check . && eslint .",
+        "format": "oxfmt .",
+        "format:check": "oxfmt --check .",
+        "lint": "eslint .",
         "test": "vitest run --project unit --project components",
         "test:unit": "vitest run --project unit",
         "test:components": "vitest run --project components",
@@ -34,6 +31,17 @@
         "test:e2e": "playwright test",
         "test:e2e:ui": "playwright test --ui"
     },
+    "dependencies": {
+        "@aws-sdk/client-cloudfront": "^3.1185.0",
+        "@aws-sdk/client-cognito-identity-provider": "^3.1186.0",
+        "@fontsource/inter": "^5.3.1",
+        "@lucide/svelte": "^1.88.0",
+        "aws-jwt-verify": "^4.0.0",
+        "drizzle-orm": "^0.45.4",
+        "postgres": "^3.4.10",
+        "sst": "^4.17.2",
+        "zod": "^3.23.0"
+    },
     "devDependencies": {
         "@eslint/compat": "^2.1.1",
         "@eslint/js": "^10.0.1",
@@ -44,7 +52,6 @@
         "@storybook/addon-svelte-csf": "^5.1.6",
         "@storybook/sveltekit": "^10.6.10",
         "@sveltejs/adapter-auto": "^7.0.0",
-        "svelte-kit-sst": "^2.43.5",
         "@sveltejs/enhanced-img": "^0.10.4",
         "@sveltejs/kit": "^2.56.1",
         "@sveltejs/vite-plugin-svelte": "^7.0.0",
@@ -58,13 +65,12 @@
         "eslint-plugin-storybook": "^10.6.10",
         "eslint-plugin-svelte": "^3.17.0",
         "globals": "^17.15.0",
+        "oxfmt": "0.82.0",
         "playwright": "1.65.2",
-        "prettier": "^3.8.1",
-        "prettier-plugin-svelte": "^3.5.1",
-        "prettier-plugin-tailwindcss": "^0.7.2",
         "storybook": "^10.6.10",
         "svelte": "^5.55.1",
         "svelte-check": "^4.4.6",
+        "svelte-kit-sst": "^2.43.5",
         "tailwindcss": "^4.3.5",
         "typescript": "^6.0.2",
         "typescript-eslint": "^8.74.0",
@@ -72,15 +78,8 @@
         "vitest": "4.1.9",
         "vitest-browser-svelte": "2.2.1"
     },
-    "dependencies": {
-        "@aws-sdk/client-cloudfront": "^3.1185.0",
-        "@aws-sdk/client-cognito-identity-provider": "^3.1186.0",
-        "@fontsource/inter": "^5.3.1",
-        "@lucide/svelte": "^1.88.0",
-        "aws-jwt-verify": "^4.0.0",
-        "drizzle-orm": "^0.45.4",
-        "postgres": "^3.4.10",
-        "zod": "^3.23.0",
-        "sst": "^4.17.2"
-    }
+    "engines": {
+        "node": ">=24 <25"
+    },
+    "packageManager": "pnpm@11.21.0"
 }

@@ -80,7 +80,7 @@
 >
     {#snippet template(args: Args, _context: unknown)}
         <div class="min-h-screen bg-[var(--bg)]">
-            <p class="text-xs text-[var(--fg-muted)] text-center pt-4">
+            <p class="pt-4 text-center text-xs text-[var(--fg-muted)]">
                 Edit the form fields to simulate a dirty state
             </p>
             <ProfilePage {...args} />
@@ -116,7 +116,7 @@
 >
     {#snippet template(args: Args, _context: unknown)}
         <div class="min-h-screen bg-[var(--bg)]">
-            <p class="text-xs text-[var(--fg-muted)] text-center pt-4">
+            <p class="pt-4 text-center text-xs text-[var(--fg-muted)]">
                 Click "Delete Account" to open the modal
             </p>
             <ProfilePage {...args} />

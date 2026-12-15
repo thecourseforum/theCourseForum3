@@ -60,7 +60,7 @@
         aria-controls="dropdown-menu-{id}"
         aria-label={triggerAriaLabel}
         onclick={toggle}
-        class="inline-flex items-center justify-center rounded p-2 text-[var(--fg-muted)] hover:bg-[var(--bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 transition-colors duration-150"
+        class="inline-flex items-center justify-center rounded p-2 text-[var(--fg-muted)] transition-colors duration-150 hover:bg-[var(--bg-muted)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
     >
         {#if trigger}
             {@render trigger()}
@@ -73,7 +73,7 @@
         <div
             id="dropdown-menu-{id}"
             role="menu"
-            class="absolute top-full mt-1 min-w-48 p-1 bg-[var(--bg-elevated)] border border-[var(--border)] rounded shadow-lg z-100 {align ===
+            class="absolute top-full z-100 mt-1 min-w-48 rounded border border-[var(--border)] bg-[var(--bg-elevated)] p-1 shadow-lg {align ===
             'right'
                 ? 'right-0'
                 : 'left-0'}"

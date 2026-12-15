@@ -9,6 +9,17 @@ permissions:
     contents: read
 
 jobs:
+    format:
+        name: Formatting
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Set up project
+              uses: $/.github/actions/setup-project
+
+            - name: Run Oxfmt
+              run: pnpm format:check
+
     svelte-check:
         name: SvelteKit and TypeScript checks
         runs-on: ubuntu-latest

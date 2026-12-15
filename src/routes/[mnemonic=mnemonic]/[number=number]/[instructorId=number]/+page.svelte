@@ -230,7 +230,7 @@
                 {#if lectureSections.length > 0}
                     <div>
                         <h3
-                            class="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                            class="mb-2 text-xs font-semibold tracking-wide text-[var(--fg-muted)] uppercase"
                         >
                             Lecture ({lectureSections.length})
                         </h3>
@@ -255,7 +255,7 @@
                 {#if otherSections.length > 0}
                     <div class={lectureSections.length > 0 ? "mt-4" : ""}>
                         <h3
-                            class="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                            class="mb-2 text-xs font-semibold tracking-wide text-[var(--fg-muted)] uppercase"
                         >
                             Other Sections ({otherSections.length})
                         </h3>
@@ -287,7 +287,7 @@
             <Card class="p-0">
                 <div class="mb-3 flex items-center justify-between">
                     <span
-                        class="text-sm font-semibold uppercase tracking-wide text-[var(--primary)]"
+                        class="text-sm font-semibold tracking-wide text-[var(--primary)] uppercase"
                         >Review Summary</span
                     >
                     <span class="text-sm text-[var(--fg-muted)]">

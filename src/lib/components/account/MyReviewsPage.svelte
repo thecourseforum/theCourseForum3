@@ -60,18 +60,18 @@
 
 <section class="mx-auto max-w-4xl px-4 py-8" aria-label="My Reviews">
     {#if !isAuthenticated}
-        <div class="text-center py-16">
+        <div class="py-16 text-center">
             <h1 class="text-2xl font-semibold text-[var(--fg)]">My Reviews</h1>
             <p class="mt-2 text-sm text-[var(--fg-muted)]">
                 Sign in to view your reviews.
             </p>
         </div>
     {:else}
-        <div class="flex items-center justify-between mb-6">
+        <div class="mb-6 flex items-center justify-between">
             <h1 class="text-2xl font-semibold text-[var(--fg)]">My Reviews</h1>
             <a
                 href="/reviews/new"
-                class="inline-flex items-center gap-2 rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                class="inline-flex items-center gap-2 rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none dark:hover:bg-blue-700"
             >
                 <svg
                     viewBox="0 0 24 24"
@@ -89,7 +89,7 @@
         </div>
 
         <!-- Stats row -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <ReviewStatCard label="Total Reviews" value={totalReviewsWritten} />
             <ReviewStatCard
                 label="Upvotes Received"
@@ -101,7 +101,7 @@
         <!-- Reviews list -->
         {#if reviews.items.length === 0}
             <div
-                class="text-center py-12 bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl"
+                class="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] py-12 text-center"
             >
                 <svg
                     class="mx-auto h-12 w-12 text-[var(--fg-subtle)]"
@@ -123,7 +123,7 @@
                 </p>
                 <a
                     href="/reviews/new"
-                    class="mt-4 inline-flex items-center gap-2 rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                    class="mt-4 inline-flex items-center gap-2 rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none dark:hover:bg-blue-700"
                 >
                     Write a Review
                 </a>

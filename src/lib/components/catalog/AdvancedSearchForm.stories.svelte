@@ -146,7 +146,7 @@
 </Story>
 
 <Story name="Loading">
-    <div class="max-w-4xl p-4 opacity-50 pointer-events-none" aria-busy="true">
+    <div class="pointer-events-none max-w-4xl p-4 opacity-50" aria-busy="true">
         <p class="mb-2 text-xs text-[var(--fg-muted)]">
             Simulated loading state (reduced opacity, no interaction).
         </p>

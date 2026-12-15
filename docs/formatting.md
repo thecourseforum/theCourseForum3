@@ -4,7 +4,7 @@
 
 - **4-space indent** (no tabs)
 - **Double quotes** for strings
-- Enforced by prettier (web files) and nixfmt-rfc-style (Nix files)
+- Enforced by Oxfmt (web files) and nixfmt (Nix files)
 
 ## How to format
 
@@ -14,33 +14,32 @@
 pnpm run format
 ```
 
-Equivalent to `prettier --write .` using the project-local prettier with plugins.
+This runs the project-local Oxfmt with the repository configuration.
 
-### Whole repo, including \*.nix (Nix users)
+### Whole repo, including `*.nix` (Nix users)
 
 ```sh
 nix fmt
 ```
 
-This invokes treefmt which runs prettier (for JS/TS/Svelte/CSS/JSON/MD/HTML/YAML) and nixfmt (for \*.nix). It picks up `.prettierrc` including the svelte and tailwind plugins from `node_modules`.
+This invokes treefmt, which runs Oxfmt for web files and nixfmt for `*.nix`.
 
 ### Check without writing
 
 ```sh
-pnpm run lint        # prettier --check + eslint (what CI runs)
+pnpm run lint        # oxfmt --check + eslint (what CI runs)
 nix flake check      # treefmt idempotency check (Nix users)
 ```
 
 ## Local checks with prek
 
-`pnpm install` includes prek as a dev dependency. It uses the project's existing
-Prettier and ESLint versions to check files without rewriting them.
+`pnpm install` includes prek as a dev dependency. It uses the project's Oxfmt and ESLint versions to check files without rewriting them.
 
 - **Git:** Run `pnpm exec prek install` once per checkout to check staged files on commit.
 - **Jujutsu:** Git hooks don't run for `jj` commands. Keep using `jj fix` to format
   and run `pnpm exec prek run --all-files` manually to check the checkout.
 
-CI still runs `pnpm run lint` over the whole repo.
+CI runs `pnpm run lint` over the whole repo.
 
 ## treefmt setup
 
@@ -51,10 +50,10 @@ The formatting pipeline is defined in `treefmt.nix` and wired into `flake.nix` v
 
 ### Covered file types
 
-| Formatter                              | File patterns                                                                      |
-| -------------------------------------- | ---------------------------------------------------------------------------------- |
-| prettier (project-local, with plugins) | `*.js`, `*.ts`, `*.svelte`, `*.css`, `*.json`, `*.md`, `*.html`, `*.yaml`, `*.yml` |
-| nixfmt (RFC-style)                     | `*.nix`                                                                            |
+| Formatter | File patterns                                                                      |
+| --------- | ---------------------------------------------------------------------------------- |
+| oxfmt     | `*.js`, `*.ts`, `*.svelte`, `*.css`, `*.json`, `*.md`, `*.html`, `*.yaml`, `*.yml` |
+| nixfmt    | `*.nix`                                                                            |
 
 ### Excluded paths
 
@@ -63,13 +62,13 @@ The formatting pipeline is defined in `treefmt.nix` and wired into `flake.nix` v
 
 ## jj fix
 
-`jj fix` is wired to run prettier and nixfmt on changed files. It operates on stdin/stdout (as jj requires) and assumes you are inside the Nix devshell.
+`jj fix` is wired to run Oxfmt and nixfmt on changed files. It operates on stdin/stdout (as jj requires) and assumes you are inside the Nix devshell.
 
 Configuration lives in the repo-local jj config (migrated to `~/.config/jj/repos/<hash>/config.toml` by jj 0.42+). The tools:
 
 ```toml
-[fix.tools.prettier]
-command = ["node_modules/.bin/prettier", "--stdin-filepath", "$path"]
+[fix.tools.oxfmt]
+command = ["node_modules/.bin/oxfmt", "--stdin-filepath", "$path"]
 patterns = [
     "glob:**/*.ts",
     "glob:**/*.js",
@@ -97,4 +96,4 @@ jj fix -s @-        # also fix the parent commit
 
 ### Prerequisite
 
-`jj fix` requires `node_modules/.bin/prettier` (from `pnpm install`) and `nixfmt` on PATH. `nixfmt` comes from `nix develop`. Without Nix, use `pnpm run format` instead.
+`jj fix` requires `node_modules/.bin/oxfmt` (from `pnpm install`) and `nixfmt` on PATH. `nixfmt` comes from `nix develop`. Without Nix, use `pnpm run format` instead.

@@ -23,7 +23,7 @@
 </script>
 
 <article
-    class="flex flex-col items-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-sm p-6 text-center transition-shadow hover:shadow-md"
+    class="flex flex-col items-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 text-center shadow-sm transition-shadow hover:shadow-md"
 >
     <div
         class="mb-4 flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[var(--primary)] to-blue-700"
@@ -38,7 +38,7 @@
             />
         {:else}
             <span
-                class="select-none text-5xl font-bold text-white"
+                class="text-5xl font-bold text-white select-none"
                 aria-hidden="true"
             >
                 {initials}
@@ -64,7 +64,7 @@
             target="_blank"
             rel="noopener noreferrer"
             aria-label="{name} on GitHub"
-            class="mt-2 inline-flex items-center text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 rounded"
+            class="mt-2 inline-flex items-center rounded text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
         >
             <svg
                 xmlns="http://www.w3.org/2000/svg"

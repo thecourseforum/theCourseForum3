@@ -15,7 +15,7 @@
 
 <a
     {href}
-    class="group flex items-center gap-3 rounded-lg px-4 py-3 text-inherit no-underline transition-colors duration-150 hover:bg-[var(--bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+    class="group flex items-center gap-3 rounded-lg px-4 py-3 text-inherit no-underline transition-colors duration-150 hover:bg-[var(--bg-muted)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
 >
     {#if code}
         <span

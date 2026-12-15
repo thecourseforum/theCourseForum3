@@ -26,7 +26,7 @@
 
 <Story name="DefaultAuthenticated">
     <AppLayout me={authenticatedMe}>
-        <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mx-auto max-w-[80rem] px-4 py-8 sm:px-6 lg:px-8">
             <h1 class="text-2xl font-semibold text-[var(--fg)]">
                 Page Content
             </h1>
@@ -48,7 +48,7 @@
             },
         ]}
     >
-        <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mx-auto max-w-[80rem] px-4 py-8 sm:px-6 lg:px-8">
             <h1 class="text-2xl font-semibold text-[var(--fg)]">Welcome</h1>
             <p class="mt-2 text-[var(--fg-muted)]">
                 Anonymous visitor with an informational flash message.
@@ -59,7 +59,7 @@
 
 <Story name="WithLeaderboardAd">
     <AppLayout me={authenticatedMe} showAd={true}>
-        <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mx-auto max-w-[80rem] px-4 py-8 sm:px-6 lg:px-8">
             <h1 class="text-2xl font-semibold text-[var(--fg)]">
                 Browse Courses
             </h1>
@@ -68,7 +68,7 @@
             </p>
         </div>
         {#snippet ad()}
-            <span class="text-xs uppercase tracking-wide">Ad Placeholder</span>
+            <span class="text-xs tracking-wide uppercase">Ad Placeholder</span>
         {/snippet}
     </AppLayout>
 </Story>
@@ -81,7 +81,7 @@
         currentRoute="/"
     >
         <div
-            class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-16 text-center"
+            class="mx-auto max-w-[80rem] px-4 py-16 text-center sm:px-6 lg:px-8"
         >
             <h1 class="text-4xl font-bold text-[var(--fg)]">theCourseForum</h1>
             <p class="mt-4 text-lg text-[var(--fg-muted)]">
@@ -98,7 +98,7 @@
         modalId="example-modal"
         modalTitle="Confirm Action"
     >
-        <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mx-auto max-w-[80rem] px-4 py-8 sm:px-6 lg:px-8">
             <h1 class="text-2xl font-semibold text-[var(--fg)]">
                 Page Behind Modal
             </h1>
@@ -135,7 +135,7 @@
             },
         ]}
     >
-        <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mx-auto max-w-[80rem] px-4 py-8 sm:px-6 lg:px-8">
             <h1 class="text-2xl font-semibold text-[var(--fg)]">
                 Multiple Alerts
             </h1>

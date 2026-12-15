@@ -35,8 +35,8 @@
             class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150
                 {activeTab === tab.id
                 ? 'bg-[var(--bg-elevated)] text-[var(--fg)] shadow-sm'
-                : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'}
-                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                : 'text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)]'}
+                focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
             onclick={() => onTabChange(tab.id)}
         >
             <Icon name={tab.icon} size="sm" ariaHidden={true} />

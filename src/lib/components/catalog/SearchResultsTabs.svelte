@@ -44,7 +44,7 @@
     <div
         role="tablist"
         aria-label="Search results"
-        class="flex flex-nowrap gap-2 overflow-x-auto mb-6"
+        class="mb-6 flex flex-nowrap gap-2 overflow-x-auto"
     >
         {#each tabs as tab, i (tab.id)}
             <button
@@ -55,15 +55,15 @@
                 tabindex={tab.id === activeTab ? 0 : -1}
                 class="inline-flex shrink-0 items-center gap-2 rounded-lg border bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium whitespace-nowrap transition-[color,border-color,background-color] duration-150
                     {tab.id === activeTab
-                    ? 'border-[var(--primary)] text-[var(--primary)] bg-blue-50 dark:bg-blue-900/10'
-                    : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--fg-subtle)]'}
-                    cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                    ? 'border-[var(--primary)] bg-blue-50 text-[var(--primary)] dark:bg-blue-900/10'
+                    : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--fg-subtle)] hover:text-[var(--fg)]'}
+                    cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:outline-none"
                 onclick={() => handleClick(tab.id)}
                 onkeydown={(e) => handleKeydown(e, i)}
             >
                 <span>{tab.label}</span>
                 <span
-                    class="inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 text-xs font-semibold rounded-full bg-[var(--bg-muted)] text-[var(--fg)]"
+                    class="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[var(--bg-muted)] px-1.5 text-xs font-semibold text-[var(--fg)]"
                     aria-label="{tab.count} results"
                 >
                     {tab.count.toLocaleString()}

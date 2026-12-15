@@ -54,7 +54,7 @@
 
     {#if messages.length > 0}
         <div
-            class="mx-auto w-full max-w-[80rem] px-4 sm:px-6 lg:px-8 pt-4 space-y-3"
+            class="mx-auto w-full max-w-[80rem] space-y-3 px-4 pt-4 sm:px-6 lg:px-8"
         >
             {#each messages as message, i (i)}
                 <Alert
@@ -68,7 +68,7 @@
     {/if}
 
     {#if showAd}
-        <div class="mx-auto w-full max-w-[80rem] px-4 sm:px-6 lg:px-8 pt-4">
+        <div class="mx-auto w-full max-w-[80rem] px-4 pt-4 sm:px-6 lg:px-8">
             <div
                 class="flex items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-muted)] p-4 text-sm text-[var(--fg-subtle)]"
                 role="complementary"

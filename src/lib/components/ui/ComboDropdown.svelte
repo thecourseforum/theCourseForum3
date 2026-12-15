@@ -153,7 +153,7 @@
 <div bind:this={root} class="relative">
     <input
         type="text"
-        class="h-10 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] transition focus:border-[var(--ring)] focus:outline-none focus:ring-3 focus:ring-blue-500/15"
+        class="h-10 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--fg)] transition placeholder:text-[var(--fg-subtle)] focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15 focus:outline-none"
         {placeholder}
         autocomplete="off"
         id={inputId}

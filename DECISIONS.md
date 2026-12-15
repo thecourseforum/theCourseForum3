@@ -70,17 +70,16 @@ _is_ the Rust Vite. The `rolldown-vite` npm package tops out at 7.3.1 and is a *
 overriding to it would _downgrade_ us. So we satisfy "use the rust version of vite" via Vite 8 directly, no override.
 (Also: pnpm 11.5 reads `overrides` from `pnpm-workspace.yaml`, not `package.json`.) No further action.
 
-### D6 — Formatting: prettier (4-space, double quotes) + treefmt + `nix fmt` + `jj fix` (owner-requested)
+### D6 — Formatting: Oxfmt (4-space, double quotes) + treefmt + `nix fmt` + `jj fix` (owner-requested)
 
-- **Prettier** config: `"tabWidth": 4`, `"useTabs": false`, double quotes (prettier default `singleQuote:false`),
-  keep prettier-plugin-svelte + prettier-plugin-tailwindcss (`tailwindStylesheet: ./src/app.css`). This is the JS/TS/Svelte/CSS/MD formatter.
+- **Oxfmt** config: 4-space indentation, double quotes, Svelte support, and built-in Tailwind sorting. This is the JS/TS/Svelte/CSS/MD formatter.
 - **eslint** stays for linting (not formatting) — `eslint-config-prettier` already disables stylistic rules.
-- **treefmt** (`treefmt.nix`) is the umbrella formatter: prettier for web files, `nixfmt`/`nixfmt-rfc-style` for `*.nix`.
+- **treefmt** (`treefmt.nix`) is the umbrella formatter: Oxfmt for web files and nixfmt for `*.nix`.
   Exposed as **`nix fmt`** via flake `formatter` output (treefmt-nix `wrapper`). One command formats the whole repo reproducibly.
-- **`jj fix`**: configure `[fix.tools]` in repo `.jj/repo/config.toml` (or `jj config set --repo`) to run the treefmt/`nix fmt`
-  wrapper over changed files. **Fallback (per owner):** if `jj fix` is too slow/awkward to wire to nix fmt, document it and
+- **`jj fix`**: configure `[fix.tools]` in repo `.jj/repo/config.toml` (or `jj config set --repo`) to run Oxfmt and nixfmt
+  over changed files. **Fallback (per owner):** if `jj fix` is too slow/awkward to wire to nix fmt, document it and
   fall back to assuming a devshell + plain `pnpm run format` / `nix fmt`. Either way `nix fmt` must work.
-- **Ordering:** this is owned by a dedicated agent that runs AFTER Phase A (shares `.prettierrc`/working tree), and is
+- **Ordering:** this is owned by a dedicated agent that runs AFTER Phase A (shares `.oxfmtrc.json`/working tree), and is
   authoritative for final style — it reformats the whole repo to 4-space and re-verifies lint/build green.
 
 ### D7 — DB migration chain (RESOLVED) + Phase B deviations

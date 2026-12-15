@@ -56,7 +56,7 @@
 
 <Story name="HoverState">
     <div class="p-4">
-        <p class="text-sm text-[var(--fg-muted)] mb-3">
+        <p class="mb-3 text-sm text-[var(--fg-muted)]">
             Hover over the links to see the hover state transition.
         </p>
         <Breadcrumb
