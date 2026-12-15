@@ -19,7 +19,7 @@ pnpm run dev                # http://localhost:5173
 pnpm run storybook          # component library, http://localhost:6006
 ```
 
-`pnpm run format` formats the repo (prettier 4-space/double-quote).
+`pnpm run format` formats the repo (Oxfmt, 4-space/double-quote).
 
 ### Nix users
 
