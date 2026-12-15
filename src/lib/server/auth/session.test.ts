@@ -22,7 +22,11 @@ const verifyIdToken = vi.hoisted(() => vi.fn());
 vi.mock("./verify.js", () => ({ verifyIdToken }));
 vi.mock("./config.js", () => ({ getAuthConfig: () => ({}) }));
 
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("./cognito.js", () => ({ refresh }));
+
 const { syncUserFromClaims, getSessionUser } = await import("./session.js");
+const { AuthUnavailableError } = await import("./errors.js");
 
 const existingRow = {
     id: 7,
@@ -154,6 +158,93 @@ describe("getSessionUser", () => {
             path: "/",
         });
         expect(cookies.delete).toHaveBeenCalledWith("logged_in", {
+            path: "/",
+        });
+    });
+
+    function expiredSessionJar() {
+        const payload = Buffer.from(
+            JSON.stringify({ email: "abc1de@virginia.edu" }),
+        ).toString("base64url");
+        const values: Record<string, string> = {
+            tcf_id_token: `header.${payload}.signature`,
+            tcf_refresh_token: "refresh-token",
+        };
+        return {
+            get: vi.fn((name: string) => values[name]),
+            set: vi.fn(),
+            delete: vi.fn(),
+        } as unknown as import("@sveltejs/kit").Cookies & {
+            set: ReturnType<typeof vi.fn>;
+            delete: ReturnType<typeof vi.fn>;
+        };
+    }
+
+    it("keeps the cookies when the token cannot be checked", async () => {
+        const error = new AuthUnavailableError("keys unavailable");
+        verifyIdToken.mockRejectedValue(error);
+        const cookies = expiredSessionJar();
+        await expect(getSessionUser(cookies)).rejects.toBe(error);
+        expect(refresh).not.toHaveBeenCalled();
+        expect(cookies.delete).not.toHaveBeenCalled();
+    });
+
+    it("keeps the new cookies when the refreshed token cannot be checked", async () => {
+        verifyIdToken
+            .mockResolvedValueOnce(null)
+            .mockRejectedValueOnce(new AuthUnavailableError("unavailable"));
+        refresh.mockResolvedValue({
+            ok: true,
+            tokens: {
+                idToken: "new-id",
+                accessToken: "new-access",
+                refreshToken: "refresh-token",
+                expiresIn: 3600,
+            },
+        });
+        const cookies = expiredSessionJar();
+        await expect(getSessionUser(cookies)).rejects.toBeInstanceOf(
+            AuthUnavailableError,
+        );
+        expect(cookies.set).toHaveBeenCalledWith(
+            "tcf_id_token",
+            "new-id",
+            expect.anything(),
+        );
+        expect(cookies.delete).not.toHaveBeenCalled();
+    });
+
+    it.each(["UNKNOWN", "LIMIT_EXCEEDED"])(
+        "keeps the cookies when the refresh fails with %s",
+        async (code) => {
+            const cause = new Error("network down");
+            verifyIdToken.mockResolvedValue(null);
+            refresh.mockResolvedValue({
+                ok: false,
+                code,
+                message: "failed",
+                cause,
+            });
+            const cookies = expiredSessionJar();
+            await expect(getSessionUser(cookies)).rejects.toMatchObject({
+                name: "AuthUnavailableError",
+                cause,
+            });
+            expect(cookies.delete).not.toHaveBeenCalled();
+        },
+    );
+
+    it("clears the cookies when Cognito rejects the refresh token", async () => {
+        verifyIdToken.mockResolvedValue(null);
+        refresh.mockResolvedValue({
+            ok: false,
+            code: "INVALID_CREDENTIALS",
+            message: "rejected",
+            cause: new Error("NotAuthorizedException"),
+        });
+        const cookies = expiredSessionJar();
+        expect(await getSessionUser(cookies)).toBeNull();
+        expect(cookies.delete).toHaveBeenCalledWith("tcf_refresh_token", {
             path: "/",
         });
     });

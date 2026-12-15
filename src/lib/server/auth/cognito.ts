@@ -50,7 +50,7 @@ export type ConfirmResult =
 
 export type RefreshResult =
     | { ok: true; tokens: AuthTokens }
-    | { ok: false; code: AuthErrorCode; message: string };
+    | { ok: false; code: AuthErrorCode; message: string; cause: unknown };
 
 export type GenericAuthResult =
     | { ok: true }
@@ -393,7 +393,7 @@ export async function refresh(
             },
         };
     } catch (err) {
-        return { ok: false, ...mapCognitoError(err) };
+        return { ok: false, ...mapCognitoError(err), cause: err };
     }
 }
 

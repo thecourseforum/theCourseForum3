@@ -23,6 +23,7 @@ import {
 } from "$lib/server/db/queries/users.js";
 import type { AppUser } from "$lib/types/index.js";
 import { getAuthConfig } from "./config.js";
+import { AuthUnavailableError } from "./errors.js";
 import { parseUvaEmail } from "./email.js";
 import { verifyIdToken, type CognitoIdTokenPayload } from "./verify.js";
 import { refresh as refreshTokens } from "./cognito.js";
@@ -147,6 +148,14 @@ export async function getSessionUser(
                 // Re-set cookies with new tokens
                 setSession(cookies, result.tokens);
                 claims = await verifyIdToken(result.tokens.idToken);
+            } else if (
+                result.code === "UNKNOWN" ||
+                result.code === "LIMIT_EXCEEDED"
+            ) {
+                throw new AuthUnavailableError(
+                    "Could not refresh the session",
+                    { cause: result.cause },
+                );
             }
         }
     }

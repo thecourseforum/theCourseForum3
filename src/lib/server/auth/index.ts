@@ -57,6 +57,8 @@ export {
     type CognitoAccessTokenPayload,
 } from "./verify.js";
 
+export { AuthUnavailableError } from "./errors.js";
+
 // Session/cookie management (for routes + hooks)
 export {
     setSession,

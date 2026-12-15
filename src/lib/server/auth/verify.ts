@@ -7,6 +7,20 @@
  * and the default aws-jwt-verify fetcher only supports HTTPS.
  */
 import { CognitoJwtVerifier, JwtRsaVerifier } from "aws-jwt-verify";
+import {
+    CognitoJwtInvalidClientIdError,
+    CognitoJwtInvalidTokenUseError,
+    JwtExpiredError,
+    JwtInvalidAudienceError,
+    JwtInvalidClaimError,
+    JwtInvalidIssuerError,
+    JwtInvalidSignatureAlgorithmError,
+    JwtInvalidSignatureError,
+    JwtParseError,
+    JwtWithoutValidKidError,
+    KidNotFoundInJwksError,
+    ParameterValidationError,
+} from "aws-jwt-verify/error";
 import { SimpleJwksCache } from "aws-jwt-verify/jwk";
 import type {
     CognitoIdTokenPayload,
@@ -15,6 +29,7 @@ import type {
 } from "aws-jwt-verify/jwt-model";
 import type { Fetcher } from "aws-jwt-verify/https";
 import { getAuthConfig } from "./config.js";
+import { AuthUnavailableError } from "./errors.js";
 
 // Re-export payload types for consumers
 export type { CognitoIdTokenPayload, CognitoAccessTokenPayload };
@@ -143,30 +158,64 @@ function getAccessVerifier(): Verifier {
 // Public verification functions
 // ---------------------------------------------------------------------------
 
-/**
- * Verify a Cognito ID token. Returns decoded claims or null if invalid/expired.
- */
-export async function verifyIdToken(
+const TOKEN_REJECTIONS = [
+    [JwtParseError, "malformed token"],
+    [JwtWithoutValidKidError, "missing key ID"],
+    [KidNotFoundInJwksError, "unknown signing key"],
+    [JwtInvalidSignatureError, "invalid signature"],
+    [JwtInvalidSignatureAlgorithmError, "invalid signature algorithm"],
+    [JwtInvalidIssuerError, "invalid issuer"],
+    [ParameterValidationError, "unrecognized issuer"],
+    [JwtInvalidAudienceError, "invalid audience"],
+    [CognitoJwtInvalidClientIdError, "invalid client ID"],
+    [CognitoJwtInvalidTokenUseError, "invalid token use"],
+    [JwtInvalidClaimError, "invalid claim"],
+] as const;
+
+async function verifyToken(
+    kind: "ID" | "access",
+    getVerifier: () => Verifier,
     token: string,
-): Promise<CognitoIdTokenPayload | null> {
+): Promise<JwtPayload | null> {
+    let verifier: Verifier;
     try {
-        const payload = await getIdVerifier().verify(token);
-        return payload as unknown as CognitoIdTokenPayload;
-    } catch {
-        return null;
+        verifier = getVerifier();
+    } catch (error) {
+        throw new AuthUnavailableError(
+            `Could not set up the ${kind} token verifier`,
+            { cause: error },
+        );
+    }
+
+    try {
+        return await verifier.verify(token);
+    } catch (error) {
+        if (error instanceof JwtExpiredError) return null;
+
+        const rejection = TOKEN_REJECTIONS.find(
+            ([errorClass]) => error instanceof errorClass,
+        );
+        if (rejection) {
+            console.warn(`[auth] rejected ${kind} token: ${rejection[1]}`);
+            return null;
+        }
+
+        throw new AuthUnavailableError(`Could not verify the ${kind} token`, {
+            cause: error,
+        });
     }
 }
 
-/**
- * Verify a Cognito access token. Returns decoded claims or null if invalid/expired.
- */
+export async function verifyIdToken(
+    token: string,
+): Promise<CognitoIdTokenPayload | null> {
+    const payload = await verifyToken("ID", getIdVerifier, token);
+    return payload as unknown as CognitoIdTokenPayload | null;
+}
+
 export async function verifyAccessToken(
     token: string,
 ): Promise<CognitoAccessTokenPayload | null> {
-    try {
-        const payload = await getAccessVerifier().verify(token);
-        return payload as unknown as CognitoAccessTokenPayload;
-    } catch {
-        return null;
-    }
+    const payload = await verifyToken("access", getAccessVerifier, token);
+    return payload as unknown as CognitoAccessTokenPayload | null;
 }
