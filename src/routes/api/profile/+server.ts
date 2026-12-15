@@ -54,7 +54,7 @@ export const POST: RequestHandler = async ({ locals, request, setHeaders }) => {
     const parsed = updateProfileSchema.safeParse(body);
     if (!parsed.success) {
         return json(
-            { ok: false, errors: parsed.error.flatten().fieldErrors },
+            { ok: false, errors: z.flattenError(parsed.error).fieldErrors },
             { status: 400 },
         );
     }
