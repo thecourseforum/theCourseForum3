@@ -5,7 +5,7 @@
  * and JWT verifier at cognito-local for local dev. When unset, uses real AWS.
  */
 import { z } from "zod";
-import { env } from "$env/dynamic/private";
+const env = process.env;
 
 const configSchema = z.object({
     /** AWS Cognito User Pool ID (e.g. us-east-1_Abc123) */

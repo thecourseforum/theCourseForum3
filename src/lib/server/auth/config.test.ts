@@ -1,42 +1,36 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// Mock the SvelteKit $env/dynamic/private virtual module
-const mockEnv: Record<string, string | undefined> = {};
-vi.mock("$env/dynamic/private", () => ({
-    env: mockEnv,
-}));
-
-// The module caches config via a singleton. We need to re-import for each test
-// to reset the lazy-loaded _config. We'll use dynamic import + resetModules.
+// The module caches config via a singleton. We re-import it for each test
+// so the lazy-loaded configuration is reset.
 
 describe("getAuthConfig", () => {
     beforeEach(() => {
-        // Clear all mock env keys
-        for (const key of Object.keys(mockEnv)) {
-            delete mockEnv[key];
+        for (const key of Object.keys(process.env)) {
+            if (
+                key.startsWith("COGNITO_") ||
+                key.startsWith("SESSION_COOKIE_")
+            ) {
+                delete process.env[key];
+            }
         }
         // Reset the module registry so _config is re-evaluated
         vi.resetModules();
     });
 
     async function loadConfig() {
-        // Re-mock after resetModules
-        vi.doMock("$env/dynamic/private", () => ({
-            env: mockEnv,
-        }));
         const mod = await import("./config.js");
         return mod.getAuthConfig();
     }
 
     it("parses valid env into an AuthConfig", async () => {
-        mockEnv.COGNITO_USER_POOL_ID = "us-east-1_Abc123";
-        mockEnv.COGNITO_CLIENT_ID = "client-id-xyz";
-        mockEnv.COGNITO_CLIENT_SECRET = "super-secret";
-        mockEnv.COGNITO_REGION = "us-east-1";
-        mockEnv.COGNITO_ENDPOINT = "http://localhost:9229";
-        mockEnv.SESSION_COOKIE_NAME = "my_session";
-        mockEnv.SESSION_COOKIE_DOMAIN = ".example.com";
-        mockEnv.SESSION_COOKIE_SECURE = "true";
+        process.env.COGNITO_USER_POOL_ID = "us-east-1_Abc123";
+        process.env.COGNITO_CLIENT_ID = "client-id-xyz";
+        process.env.COGNITO_CLIENT_SECRET = "super-secret";
+        process.env.COGNITO_REGION = "us-east-1";
+        process.env.COGNITO_ENDPOINT = "http://localhost:9229";
+        process.env.SESSION_COOKIE_NAME = "my_session";
+        process.env.SESSION_COOKIE_DOMAIN = ".example.com";
+        process.env.SESSION_COOKIE_SECURE = "true";
 
         const config = await loadConfig();
 
@@ -51,8 +45,8 @@ describe("getAuthConfig", () => {
     });
 
     it("applies defaults: region='us-east-1', sessionCookieName='tcf_session', cookieSecure=true", async () => {
-        mockEnv.COGNITO_USER_POOL_ID = "us-east-1_Pool";
-        mockEnv.COGNITO_CLIENT_ID = "test-client";
+        process.env.COGNITO_USER_POOL_ID = "us-east-1_Pool";
+        process.env.COGNITO_CLIENT_ID = "test-client";
 
         const config = await loadConfig();
 
@@ -62,8 +56,8 @@ describe("getAuthConfig", () => {
     });
 
     it("endpoint is undefined when COGNITO_ENDPOINT is unset", async () => {
-        mockEnv.COGNITO_USER_POOL_ID = "us-east-1_Pool";
-        mockEnv.COGNITO_CLIENT_ID = "test-client";
+        process.env.COGNITO_USER_POOL_ID = "us-east-1_Pool";
+        process.env.COGNITO_CLIENT_ID = "test-client";
 
         const config = await loadConfig();
 
@@ -71,9 +65,9 @@ describe("getAuthConfig", () => {
     });
 
     it("endpoint is undefined when COGNITO_ENDPOINT is empty string", async () => {
-        mockEnv.COGNITO_USER_POOL_ID = "us-east-1_Pool";
-        mockEnv.COGNITO_CLIENT_ID = "test-client";
-        mockEnv.COGNITO_ENDPOINT = "";
+        process.env.COGNITO_USER_POOL_ID = "us-east-1_Pool";
+        process.env.COGNITO_CLIENT_ID = "test-client";
+        process.env.COGNITO_ENDPOINT = "";
 
         const config = await loadConfig();
 
@@ -81,9 +75,9 @@ describe("getAuthConfig", () => {
     });
 
     it("clientSecret is undefined when COGNITO_CLIENT_SECRET is empty", async () => {
-        mockEnv.COGNITO_USER_POOL_ID = "us-east-1_Pool";
-        mockEnv.COGNITO_CLIENT_ID = "test-client";
-        mockEnv.COGNITO_CLIENT_SECRET = "";
+        process.env.COGNITO_USER_POOL_ID = "us-east-1_Pool";
+        process.env.COGNITO_CLIENT_ID = "test-client";
+        process.env.COGNITO_CLIENT_SECRET = "";
 
         const config = await loadConfig();
 
@@ -91,9 +85,9 @@ describe("getAuthConfig", () => {
     });
 
     it("cookieSecure is false when SESSION_COOKIE_SECURE='false'", async () => {
-        mockEnv.COGNITO_USER_POOL_ID = "us-east-1_Pool";
-        mockEnv.COGNITO_CLIENT_ID = "test-client";
-        mockEnv.SESSION_COOKIE_SECURE = "false";
+        process.env.COGNITO_USER_POOL_ID = "us-east-1_Pool";
+        process.env.COGNITO_CLIENT_ID = "test-client";
+        process.env.SESSION_COOKIE_SECURE = "false";
 
         const config = await loadConfig();
 
@@ -101,21 +95,21 @@ describe("getAuthConfig", () => {
     });
 
     it("throws ZodError when COGNITO_USER_POOL_ID is missing", async () => {
-        mockEnv.COGNITO_CLIENT_ID = "test-client";
+        process.env.COGNITO_CLIENT_ID = "test-client";
 
         await expect(loadConfig()).rejects.toThrow();
     });
 
     it("throws ZodError when COGNITO_CLIENT_ID is missing", async () => {
-        mockEnv.COGNITO_USER_POOL_ID = "us-east-1_Pool";
+        process.env.COGNITO_USER_POOL_ID = "us-east-1_Pool";
 
         await expect(loadConfig()).rejects.toThrow();
     });
 
     it("throws ZodError when COGNITO_ENDPOINT is not a valid URL", async () => {
-        mockEnv.COGNITO_USER_POOL_ID = "us-east-1_Pool";
-        mockEnv.COGNITO_CLIENT_ID = "test-client";
-        mockEnv.COGNITO_ENDPOINT = "not-a-url";
+        process.env.COGNITO_USER_POOL_ID = "us-east-1_Pool";
+        process.env.COGNITO_CLIENT_ID = "test-client";
+        process.env.COGNITO_ENDPOINT = "not-a-url";
 
         await expect(loadConfig()).rejects.toThrow();
     });
