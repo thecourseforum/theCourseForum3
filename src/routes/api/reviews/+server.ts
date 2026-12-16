@@ -48,7 +48,10 @@ export const POST: RequestHandler = async ({ request, locals, setHeaders }) => {
     const parsed = createReviewSchema.safeParse(body);
     if (!parsed.success) {
         return json(
-            { error: "Validation failed", details: parsed.error.flatten() },
+            {
+                error: "Validation failed",
+                details: z.flattenError(parsed.error),
+            },
             { status: 400 },
         );
     }

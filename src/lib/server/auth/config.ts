@@ -21,7 +21,7 @@ const configSchema = z.object({
      * Set to http://localhost:9229 for cognito-local in dev.
      * Leave unset for real AWS.
      */
-    endpoint: z.string().url().optional(),
+    endpoint: z.url().optional(),
     /** Name of the session cookie */
     sessionCookieName: z.string().default("tcf_session"),
     /** Cookie domain (unset = current domain) */
