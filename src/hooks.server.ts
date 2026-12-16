@@ -1,11 +1,21 @@
 import { redirect } from "@sveltejs/kit";
 import type { Handle } from "@sveltejs/kit/hooks";
-import { getSessionUser } from "$lib/server/auth";
+import { AuthUnavailableError, getSessionUser } from "$lib/server/auth";
+import type { AppUser } from "$lib/types";
 import { resolveLegacyRedirect } from "$lib/server/redirects";
 
 export const handle: Handle = async ({ event, resolve }) => {
     // ─── 1. AUTH: populate locals.user from session cookies ─────────────────
-    const user = await getSessionUser(event.cookies);
+    let user: AppUser | null = null;
+    try {
+        user = await getSessionUser(event.cookies);
+    } catch (error) {
+        if (!(error instanceof AuthUnavailableError)) throw error;
+        console.error(
+            "[auth] session check failed, continuing signed out:",
+            error,
+        );
+    }
     event.locals.user = user;
 
     // ─── 2. LEGACY 301 REDIRECTS ───────────────────────────────────────────
