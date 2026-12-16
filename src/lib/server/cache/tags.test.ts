@@ -91,6 +91,26 @@ describe("tagsForReviewWrite", () => {
         ]);
     });
 
+    it("leaves out the user-reviews tag when the review has no author", () => {
+        const tags = tagsForReviewWrite({
+            courseId: 101,
+            instructorId: 42,
+            subdeptMnemonic: "CS",
+            deptId: 7,
+            userId: null,
+        });
+
+        expect(tags).toEqual([
+            "course:101",
+            "instructor:42",
+            "course-instructor:101:42",
+            "subdept:CS",
+            "dept:7",
+            "search",
+            "browse",
+        ]);
+    });
+
     it("uppercases subdeptMnemonic even when passed lowercase", () => {
         const ctx = {
             courseId: 200,

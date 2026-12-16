@@ -68,7 +68,10 @@ export const POST: RequestHandler = async ({
             instructorId: result.instructorId,
             subdeptMnemonic: result.subdeptMnemonic,
             deptId: result.deptId,
-            userId: String(result.reviewUserId),
+            userId:
+                result.reviewUserId === null
+                    ? null
+                    : String(result.reviewUserId),
         }),
     );
 

@@ -223,7 +223,7 @@ export interface VoteResult {
     instructorId: number;
     subdeptMnemonic: string;
     deptId: number;
-    reviewUserId: number;
+    reviewUserId: number | null;
 }
 
 /**
@@ -250,7 +250,7 @@ export async function upsertVote(
         instructor_id: number;
         subdept_mnemonic: string;
         dept_id: number;
-        review_user_id: number;
+        review_user_id: number | null;
     }>(sql`
         SELECT
             COALESCE(SUM(v.value), 0)::text AS sum_votes,
@@ -302,7 +302,7 @@ export async function clearVote(
         instructor_id: number;
         subdept_mnemonic: string;
         dept_id: number;
-        review_user_id: number;
+        review_user_id: number | null;
     }>(sql`
         SELECT
             COALESCE(SUM(v.value), 0)::text AS sum_votes,
