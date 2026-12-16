@@ -21,8 +21,8 @@
         pkgs = import nixpkgs { inherit system; };
 
         nodejs = pkgs.nodejs_26;
-        # pnpm pinned to the node's corepack-compatible major; nixpkgs `pnpm` tracks 10/11.
-        pnpm = pkgs.pnpm_11;
+        # pnpm pinned to the node's corepack-compatible major.
+        pnpm = pkgs.pnpm_12;
 
         # Postgres client + server tools (psql, pg_dump, pg_restore, pg_ctl) for local DB work
         # and for loading ./latest.dump during the migration bootstrap.
