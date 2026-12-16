@@ -27,8 +27,8 @@ This invokes treefmt, which runs Oxfmt for web files and nixfmt for `*.nix`.
 ### Check without writing
 
 ```sh
-pnpm run lint        # oxfmt --check + eslint (what CI runs)
-nix flake check      # treefmt idempotency check (Nix users)
+pnpm run format:check # oxfmt --check (what CI runs)
+nix flake check       # treefmt idempotency check (Nix users)
 ```
 
 ## Local checks with prek
@@ -39,7 +39,7 @@ nix flake check      # treefmt idempotency check (Nix users)
 - **Jujutsu:** Git hooks don't run for `jj` commands. Keep using `jj fix` to format
   and run `pnpm exec prek run --all-files` manually to check the checkout.
 
-CI runs `pnpm run lint` over the whole repo.
+CI runs `pnpm run format:check` and `pnpm run lint` over the whole repo. `pnpm run lint` runs Oxlint, then ESLint for Svelte files. It doesn't check formatting.
 
 ## treefmt setup
 
