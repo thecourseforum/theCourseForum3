@@ -121,3 +121,26 @@ jobs:
 
             - name: Run integration tests
               run: pnpm test:integration
+
+    ci:
+        name: CI
+        if: always()
+        needs: [format, lint, unit-tests, build, component-tests, integration]
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Require all checks to pass
+              env:
+                  FORMAT_RESULT: ${{ needs.format.result }}
+                  LINT_RESULT: ${{ needs.lint.result }}
+                  UNIT_TESTS_RESULT: ${{ needs.unit-tests.result }}
+                  BUILD_RESULT: ${{ needs.build.result }}
+                  COMPONENT_TESTS_RESULT: ${{ needs.component-tests.result }}
+                  INTEGRATION_RESULT: ${{ needs.integration.result }}
+              run: |
+                  for result in "$FORMAT_RESULT" "$LINT_RESULT" "$UNIT_TESTS_RESULT" "$BUILD_RESULT" "$COMPONENT_TESTS_RESULT" "$INTEGRATION_RESULT"; do
+                    if [[ "$result" != "success" ]]; then
+                      echo "A required CI job did not succeed: $result"
+                      exit 1
+                    fi
+                  done
