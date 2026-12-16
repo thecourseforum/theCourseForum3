@@ -2,7 +2,7 @@
 # =============================================================================
 # compose-init.sh — Initialize DB schema + seed data for docker-compose
 #
-# Applies drizzle migrations (0000-0005 schema-only, no dump) then seeds
+# Applies all drizzle migrations (schema-only, no dump) then seeds
 # with synthetic dev data. Idempotent — safe to re-run.
 #
 # Expects:
@@ -34,7 +34,7 @@ done
 # Migrations after the 0000-0003 bootstrap chain, by drizzle tag, in order.
 # Add each new migration's tag here (space-separated) so this script applies
 # it to fresh and already-initialized databases alike.
-LATER_MIGRATIONS="0004_hide_duplicate_reviews 0005_review_one_per_course_instructor"
+LATER_MIGRATIONS="0004_review_user_nullable 0005_hide_duplicate_reviews 0006_review_one_per_course_instructor"
 
 # Apply each later migration not yet recorded in __drizzle_migrations,
 # then record it by tag. The migration and its record run in one transaction

@@ -297,10 +297,10 @@ describe("createReview: one visible review per user per course-instructor", () =
         }
     });
 
-    it("migration 0004 hides older duplicates and keeps the newest", async () => {
+    it("migration 0005 detaches review drive reviews and keeps the newest written review", async () => {
         const migration = readFileSync(
             new URL(
-                "../../../../../drizzle/0004_hide_duplicate_reviews.sql",
+                "../../../../../drizzle/0005_hide_duplicate_reviews.sql",
                 import.meta.url,
             ),
             "utf8",
@@ -308,43 +308,94 @@ describe("createReview: one visible review per user per course-instructor", () =
         const rollback = new Error("rollback");
         const result = await client
             .begin(async (tx) => {
-                // Drop the index inside the transaction so a legacy-style
-                // duplicate can exist; the rollback restores it.
+                // Drop the index inside the transaction so legacy-style
+                // duplicates can exist; the rollback restores it.
                 await tx`DROP INDEX review_user_course_instructor_uniq`;
-                const [newest] = await tx<{ id: number }[]>`
+                await tx`CREATE TEMP TABLE review_dup ON COMMIT DROP AS
+                    SELECT * FROM review WHERE false`;
+                // Copy review `id` as a new review, `days` older, with the
+                // given text and (optionally) author.
+                const copy = async (
+                    id: number,
+                    days: number,
+                    text: string,
+                    userId: number | null = null,
+                ) => {
+                    await tx`INSERT INTO review_dup SELECT * FROM review WHERE id = ${id}`;
+                    const [row] = await tx<{ id: number }[]>`
+                        UPDATE review_dup SET
+                            id = nextval(pg_get_serial_sequence('review', 'id')),
+                            created = created - ${days} * interval '1 day',
+                            text = ${text},
+                            user_id = COALESCE(${userId}::integer, user_id)
+                        RETURNING id
+                    `;
+                    await tx`INSERT INTO review SELECT * FROM review_dup`;
+                    await tx`DELETE FROM review_dup`;
+                    return row.id;
+                };
+                const [a, b] = await tx<{ id: number }[]>`
                     SELECT id FROM review
                     WHERE hidden = false AND user_id IS NOT NULL
                       AND course_id IS NOT NULL AND instructor_id IS NOT NULL
-                    ORDER BY id LIMIT 1
+                    ORDER BY id LIMIT 2
                 `;
-                await tx`CREATE TEMP TABLE review_dup ON COMMIT DROP AS
-                    SELECT * FROM review WHERE id = ${newest.id}`;
-                const [older] = await tx<{ id: number }[]>`
-                    UPDATE review_dup SET
-                        id = nextval(pg_get_serial_sequence('review', 'id')),
-                        created = created - interval '1 day'
+                // Pair A: the newest review is rating-only, two older ones
+                // have text. The newer of the written ones is kept.
+                await tx`UPDATE review SET text = '' WHERE id = ${a.id}`;
+                const aWritten = await copy(a.id, 1, "older written review");
+                const aOldest = await copy(a.id, 2, "oldest written review");
+                // Pair B: no review has text, so the newest is kept.
+                await tx`UPDATE review SET text = '' WHERE id = ${b.id}`;
+                const bOlder = await copy(b.id, 1, "");
+                // Review drive: several reviews of one pair under the shared
+                // account, which become authorless and stay visible.
+                const [drive] = await tx<{ id: number }[]>`
+                    INSERT INTO users (password, is_superuser, username,
+                        first_name, last_name, email, is_staff, is_active,
+                        date_joined, computing_id)
+                    VALUES ('!', false, 'reviewdrive', 'Review', 'Drive',
+                        'drive@example.com', false, true, now(), 'reviewdrive')
                     RETURNING id
                 `;
-                await tx`INSERT INTO review SELECT * FROM review_dup`;
+                const drive1 = await copy(a.id, 3, "drive review 1", drive.id);
+                const drive2 = await copy(a.id, 4, "drive review 2", drive.id);
                 await tx.unsafe(migration);
-                const rows = await tx<{ id: number; hidden: boolean }[]>`
-                    SELECT id, hidden FROM review WHERE id IN (${newest.id}, ${older.id})
+                const rows = await tx<
+                    { id: number; hidden: boolean; user_id: number | null }[]
+                >`
+                    SELECT id, hidden, user_id FROM review
+                    WHERE id IN (${a.id}, ${aWritten}, ${aOldest}, ${b.id},
+                                 ${bOlder}, ${drive1}, ${drive2})
                 `;
-                const hidden = Object.fromEntries(
-                    rows.map((r) => [r.id, r.hidden]),
-                );
+                const byId = new Map(rows.map((r) => [r.id, r]));
+                const hidden = (id: number) => byId.get(id)?.hidden;
                 throw Object.assign(rollback, {
-                    hidden: {
-                        newest: hidden[newest.id],
-                        older: hidden[older.id],
+                    state: {
+                        aRatingOnly: hidden(a.id),
+                        aWritten: hidden(aWritten),
+                        aOldest: hidden(aOldest),
+                        bNewest: hidden(b.id),
+                        bOlder: hidden(bOlder),
+                        drive: [drive1, drive2].map((id) => ({
+                            hidden: hidden(id),
+                            userId: byId.get(id)?.user_id,
+                        })),
                     },
                 });
             })
             .catch((e: unknown) => e);
         expect(result).toBe(rollback);
-        expect((result as Error & { hidden: unknown }).hidden).toEqual({
-            newest: false,
-            older: true,
+        expect((result as Error & { state: unknown }).state).toEqual({
+            aRatingOnly: true,
+            aWritten: false,
+            aOldest: true,
+            bNewest: false,
+            bOlder: true,
+            drive: [
+                { hidden: false, userId: null },
+                { hidden: false, userId: null },
+            ],
         });
     });
 

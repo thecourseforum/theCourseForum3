@@ -28,34 +28,35 @@ echo "DUMP_PATH:    $DUMP_PATH"
 echo ""
 
 # Step 1: Apply 0000_old_schema.sql (creates the old Django schema structure)
-echo "[1/7] Applying 0000_old_schema.sql (old Django schema)..."
+echo "[1/8] Applying 0000_old_schema.sql (old Django schema)..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0000_old_schema.sql" --quiet
 echo "      Done."
 
 # Step 2: Load data from the dump (data-only, no ownership, triggers disabled)
-echo "[2/7] Loading data from dump (pg_restore --data-only)..."
+echo "[2/8] Loading data from dump (pg_restore --data-only)..."
 pg_restore --data-only --no-owner --disable-triggers -d "$DATABASE_URL" "$DUMP_PATH"
 echo "      Done."
 
 # Step 3: Apply transformation migrations (drop infra, rename tables, idiomatic cleanup)
-echo "[3/7] Applying 0001_drop_django_infra.sql..."
+echo "[3/8] Applying 0001_drop_django_infra.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0001_drop_django_infra.sql" --quiet
 echo "      Done."
 
-echo "[4/7] Applying 0002_rename_tables.sql..."
+echo "[4/8] Applying 0002_rename_tables.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0002_rename_tables.sql" --quiet
 echo "      Done."
 
-echo "[5/7] Applying 0003_idiomatic_cleanup.sql..."
+echo "[5/8] Applying 0003_idiomatic_cleanup.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0003_idiomatic_cleanup.sql" --quiet
 echo "      Done."
 
-# 0004 hides legacy duplicate reviews so 0005 can add the
-# one-review-per-course-instructor index. ON_ERROR_STOP stops the script
-# before the migrations are recorded if either one fails.
+# 0004 makes review.user_id nullable, 0005 detaches review drive reviews and
+# hides legacy duplicates, so 0006 can add the one-review-per-course-instructor
+# index. ON_ERROR_STOP stops the script before the migrations are recorded if
+# any one fails.
 step=6
-for tag in 0004_hide_duplicate_reviews 0005_review_one_per_course_instructor; do
-    echo "[$step/7] Applying $tag.sql..."
+for tag in 0004_review_user_nullable 0005_hide_duplicate_reviews 0006_review_one_per_course_instructor; do
+    echo "[$step/8] Applying $tag.sql..."
     step=$((step + 1))
     psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction --quiet \
         -f "$DRIZZLE_DIR/$tag.sql"
@@ -77,8 +78,9 @@ INSERT INTO "__drizzle_migrations" (hash, created_at) VALUES
     ('0001_drop_django_infra', extract(epoch from now()) * 1000),
     ('0002_rename_tables', extract(epoch from now()) * 1000),
     ('0003_idiomatic_cleanup', extract(epoch from now()) * 1000),
-    ('0004_hide_duplicate_reviews', extract(epoch from now()) * 1000),
-    ('0005_review_one_per_course_instructor', extract(epoch from now()) * 1000);
+    ('0004_review_user_nullable', extract(epoch from now()) * 1000),
+    ('0005_hide_duplicate_reviews', extract(epoch from now()) * 1000),
+    ('0006_review_one_per_course_instructor', extract(epoch from now()) * 1000);
 SQL
 echo "      Done."
 
