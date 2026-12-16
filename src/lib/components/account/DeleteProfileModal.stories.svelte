@@ -1,5 +1,5 @@
 <script context="module" lang="ts">
-    import { defineMeta } from "@storybook/addon-svelte-csf";
+    import { defineMeta } from "@storybook/sveltekit";
     import DeleteProfileModal from "./DeleteProfileModal.svelte";
     import type { ComponentProps } from "svelte";
 

@@ -1,5 +1,5 @@
 <script module lang="ts">
-    import { defineMeta } from "@storybook/addon-svelte-csf";
+    import { defineMeta } from "@storybook/sveltekit";
     import type { ComponentProps } from "svelte";
     import MyReviewsListItem from "./MyReviewsListItem.svelte";
     import type { MePersonalization } from "$lib/types/me";

@@ -1,5 +1,5 @@
 <script context="module">
-    import { defineMeta } from "@storybook/addon-svelte-csf";
+    import { defineMeta } from "@storybook/sveltekit";
     import SectionCard from "./SectionCard.svelte";
 
     const { Story } = defineMeta({
