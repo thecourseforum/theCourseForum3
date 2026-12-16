@@ -49,50 +49,13 @@ export class DuplicateReviewError extends Error {
  * Insert a new review and return the created review with context for cache purge.
  *
  * Throws DuplicateReviewError if the user already has a visible review for
- * this course-instructor pair. The existence check and the insert are one
- * statement, and the partial unique index REVIEW_UNIQUE_INDEX (schema.ts,
- * migration 0005) rejects the second of two concurrent submissions, so a quick
- * double submit cannot store two reviews. Any other database error is rethrown
- * as is.
+ * this course-instructor pair. The check and insert are one statement, and the
+ * partial unique index rejects the second of two concurrent submissions.
  */
 export async function createReview(
     input: CreateReviewInput,
 ): Promise<CreatedReview> {
-    let rows;
-    try {
-        rows = await insertReview(input);
-    } catch (err) {
-        if (isUniqueViolationOf(err, REVIEW_UNIQUE_INDEX)) {
-            throw new DuplicateReviewError();
-        }
-        throw err;
-    }
-
-    const [row] = rows;
-    if (!row) throw new DuplicateReviewError();
-
-    return {
-        id: row.id,
-        courseId: row.course_id,
-        instructorId: row.instructor_id,
-        subdeptMnemonic: row.subdept_mnemonic,
-        deptId: row.dept_id,
-    };
-}
-
-const REVIEW_UNIQUE_INDEX = "review_user_course_instructor_uniq";
-
-/** True if err (or the error it wraps) is a unique violation of this index. */
-function isUniqueViolationOf(err: unknown, index: string): boolean {
-    for (let e = err; e instanceof Error; e = e.cause) {
-        const pg = e as Error & { code?: string; constraint_name?: string };
-        if (pg.code === "23505" && pg.constraint_name === index) return true;
-    }
-    return false;
-}
-
-function insertReview(input: CreateReviewInput) {
-    return db.execute<{
+    const insert = db.execute<{
         id: number;
         course_id: number;
         instructor_id: number;
@@ -132,6 +95,30 @@ function insertReview(input: CreateReviewInput) {
         JOIN course c ON c.id = inserted.course_id
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
     `);
+    const [row] = await insert.catch(toDuplicateReviewError);
+    if (!row) throw new DuplicateReviewError();
+
+    return {
+        id: row.id,
+        courseId: row.course_id,
+        instructorId: row.instructor_id,
+        subdeptMnemonic: row.subdept_mnemonic,
+        deptId: row.dept_id,
+    };
+}
+
+/** Rethrows a unique violation of the one-review index as DuplicateReviewError. */
+function toDuplicateReviewError(err: unknown): never {
+    for (let e = err; e instanceof Error; e = e.cause) {
+        const pg = e as Error & { code?: string; constraint_name?: string };
+        if (
+            pg.code === "23505" &&
+            pg.constraint_name === "review_user_course_instructor_uniq"
+        ) {
+            throw new DuplicateReviewError();
+        }
+    }
+    throw err;
 }
 
 // =============================================================================
