@@ -71,7 +71,7 @@ describe("AutocompleteDropdown", () => {
             ],
         });
 
-        await expect.element(page.getByText("Courses")).toBeInTheDocument();
+        await expect.element(page.getByText(/Courses/)).toBeInTheDocument();
         await expect
             .element(page.getByText("Tab to select"))
             .toBeInTheDocument();

@@ -166,7 +166,7 @@ describe("ReviewForm", () => {
         });
 
         await expect
-            .element(page.getByText("0 characters"))
+            .element(page.getByText(/0 characters/))
             .toBeInTheDocument();
     });
 

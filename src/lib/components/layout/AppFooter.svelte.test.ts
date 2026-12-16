@@ -118,7 +118,9 @@ describe("AppFooter", () => {
         await expect
             .element(
                 page.getByText(
-                    `${currentYear} theCourseForum. All rights reserved.`,
+                    new RegExp(
+                        `${currentYear} theCourseForum\\. All rights reserved\\.`,
+                    ),
                 ),
             )
             .toBeInTheDocument();
