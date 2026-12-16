@@ -8,8 +8,9 @@
 | `0001_drop_django_infra.sql` | Drops pure-Django infrastructure tables (silk_*, django_admin_log, django_content_type, django_migrations, django_session, auth_group/permission, social_auth_*, user_groups/permissions M2M). |
 | `0002_rename_tables.sql` | Renames all `tcf_website_*` tables to idiomatic names (no prefix), renames sequences, PKs, unique constraints, and GIN trigram indexes. |
 | `0003_idiomatic_cleanup.sql` | Drops `review.toxicity_category`/`toxicity_rating`, replaces all Django-named FK/CHECK constraints with drizzle-default names, drops ALL inherited Django indexes and rebuilds a minimal justified set. |
-| `0004_hide_duplicate_reviews.sql` | Custom data migration (`drizzle-kit generate --custom`). Hides all but each user's newest visible review per course-instructor, so 0005 can be built on legacy data. Deletes nothing. |
-| `0005_review_one_per_course_instructor.sql` | Generated from `schema.ts`: partial unique index `review_user_course_instructor_uniq` on visible reviews per (user, course, instructor). |
+| `0004_review_user_nullable.sql` | Generated from `schema.ts`: makes `review.user_id` nullable, for reviews not tied to an account (review drive imports). |
+| `0005_hide_duplicate_reviews.sql` | Custom data migration (`drizzle-kit generate --custom`). Sets `user_id` to null on the shared `reviewdrive` account's reviews, then hides all but one visible review per user per course-instructor (the newest with text, else the newest), so the unique index can be built on legacy data. Deletes nothing. |
+| `0006_review_one_per_course_instructor.sql` | Generated from `schema.ts`: partial unique index `review_user_course_instructor_uniq` on visible reviews per (user, course, instructor). |
 
 ## Bootstrap Procedure
 
@@ -28,7 +29,7 @@ DATABASE_URL=postgres://user:pass@host:port/dbname ./scripts/db-bootstrap.sh /pa
 3. **Applies `0001_drop_django_infra.sql`** via `psql` — removes Django-only tables.
 4. **Applies `0002_rename_tables.sql`** via `psql` — renames tables to idiomatic names.
 5. **Applies `0003_idiomatic_cleanup.sql`** via `psql` — drops toxicity columns, renames FK/CHECK constraints to drizzle-default, rebuilds indexes.
-6. **Applies `0004_hide_duplicate_reviews.sql` and `0005_review_one_per_course_instructor.sql`** via `psql` — hides legacy duplicate reviews, then adds the review uniqueness index.
+6. **Applies the remaining migrations** in order via `psql`.
 7. **Records all migrations** in `__drizzle_migrations` so `drizzle-kit` considers them applied.
 
 ### Why not `drizzle-kit migrate`?
@@ -47,7 +48,7 @@ databases alike.
 
 ## Schema Ownership
 
-- `schema.ts` reflects the **final** migrated state (post-0005).
+- `schema.ts` reflects the **final** migrated state (after all migrations).
 - Use `pnpm run db:generate` to check for drift between schema.ts and the live DB.
 - The `casing: "snake_case"` option in `drizzle.config.ts` means camelCase TS field names
   map to snake_case DB column names automatically.

@@ -1,5 +1,5 @@
 {
-  "id": "053fe5a8-2d1c-4271-bc7d-055e1c7422ba",
+  "id": "fc9b2159-8456-43d1-9ac5-f78b4c867d26",
   "prevId": "bcbd5482-03ae-40b9-a792-09cdea88cc70",
   "version": "7",
   "dialect": "postgresql",
@@ -14,15 +14,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "answer_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "text": {
@@ -61,52 +61,52 @@
         "answer_question_id_question_id_fk": {
           "name": "answer_question_id_question_id_fk",
           "tableFrom": "answer",
+          "tableTo": "question",
           "columnsFrom": [
             "question_id"
           ],
-          "tableTo": "question",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "answer_user_id_users_id_fk": {
           "name": "answer_user_id_users_id_fk",
           "tableFrom": "answer",
+          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "answer_semester_id_semester_id_fk": {
           "name": "answer_semester_id_semester_id_fk",
           "tableFrom": "answer",
+          "tableTo": "semester",
           "columnsFrom": [
             "semester_id"
           ],
-          "tableTo": "semester",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "answer_userId_questionId_unique": {
           "name": "answer_userId_questionId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "question_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -123,15 +123,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "blogpost_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "created_date": {
@@ -189,10 +189,10 @@
       "uniqueConstraints": {
         "blogpost_slug_unique": {
           "name": "blogpost_slug_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "slug"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -209,15 +209,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "club_category_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "name": {
@@ -245,17 +245,17 @@
       "uniqueConstraints": {
         "club_category_name_unique": {
           "name": "club_category_name_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "name"
-          ],
-          "nullsNotDistinct": false
+          ]
         },
         "club_category_slug_unique": {
           "name": "club_category_slug_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "slug"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -272,15 +272,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "club_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "name": {
@@ -331,15 +331,15 @@
         "club_category_id_club_category_id_fk": {
           "name": "club_category_id_club_category_id_fk",
           "tableFrom": "club",
+          "tableTo": "club_category",
           "columnsFrom": [
             "category_id"
           ],
-          "tableTo": "club_category",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -358,15 +358,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "course_discipline_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "course_id": {
@@ -387,39 +387,39 @@
         "course_discipline_course_id_course_id_fk": {
           "name": "course_discipline_course_id_course_id_fk",
           "tableFrom": "course_discipline",
+          "tableTo": "course",
           "columnsFrom": [
             "course_id"
           ],
-          "tableTo": "course",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "course_discipline_discipline_id_discipline_id_fk": {
           "name": "course_discipline_discipline_id_discipline_id_fk",
           "tableFrom": "course_discipline",
+          "tableTo": "discipline",
           "columnsFrom": [
             "discipline_id"
           ],
-          "tableTo": "discipline",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "course_discipline_courseId_disciplineId_unique": {
           "name": "course_discipline_courseId_disciplineId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "course_id",
             "discipline_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -527,24 +527,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "course_grade_course_id_course_id_fk": {
           "name": "course_grade_course_id_course_id_fk",
           "tableFrom": "course_grade",
+          "tableTo": "course",
           "columnsFrom": [
             "course_id"
           ],
-          "tableTo": "course",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -666,37 +666,37 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "course_instructor_grade_course_id_course_id_fk": {
           "name": "course_instructor_grade_course_id_course_id_fk",
           "tableFrom": "course_instructor_grade",
+          "tableTo": "course",
           "columnsFrom": [
             "course_id"
           ],
-          "tableTo": "course",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "course_instructor_grade_instructor_id_instructor_id_fk": {
           "name": "course_instructor_grade_instructor_id_instructor_id_fk",
           "tableFrom": "course_instructor_grade",
+          "tableTo": "instructor",
           "columnsFrom": [
             "instructor_id"
           ],
-          "tableTo": "instructor",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -765,9 +765,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         },
         "course_title_gin_idx": {
           "name": "course_title_gin_idx",
@@ -781,9 +781,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         },
         "course_subdepartment_id_idx": {
           "name": "course_subdepartment_id_idx",
@@ -796,48 +796,48 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "course_semester_last_taught_id_semester_id_fk": {
           "name": "course_semester_last_taught_id_semester_id_fk",
           "tableFrom": "course",
+          "tableTo": "semester",
           "columnsFrom": [
             "semester_last_taught_id"
           ],
-          "tableTo": "semester",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "course_subdepartment_id_subdepartment_id_fk": {
           "name": "course_subdepartment_id_subdepartment_id_fk",
           "tableFrom": "course",
+          "tableTo": "subdepartment",
           "columnsFrom": [
             "subdepartment_id"
           ],
-          "tableTo": "subdepartment",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "course_subdepartmentId_number_unique": {
           "name": "course_subdepartmentId_number_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "subdepartment_id",
             "number"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -891,35 +891,35 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "department_school_id_school_id_fk": {
           "name": "department_school_id_school_id_fk",
           "tableFrom": "department",
+          "tableTo": "school",
           "columnsFrom": [
             "school_id"
           ],
-          "tableTo": "school",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "department_name_schoolId_unique": {
           "name": "department_name_schoolId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "name",
             "school_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -936,15 +936,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "discipline_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "name": {
@@ -960,10 +960,10 @@
       "uniqueConstraints": {
         "discipline_name_unique": {
           "name": "discipline_name_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "name"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -998,39 +998,39 @@
         "instructor_department_instructor_id_instructor_id_fk": {
           "name": "instructor_department_instructor_id_instructor_id_fk",
           "tableFrom": "instructor_department",
+          "tableTo": "instructor",
           "columnsFrom": [
             "instructor_id"
           ],
-          "tableTo": "instructor",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "instructor_department_department_id_department_id_fk": {
           "name": "instructor_department_department_id_department_id_fk",
           "tableFrom": "instructor_department",
+          "tableTo": "department",
           "columnsFrom": [
             "department_id"
           ],
-          "tableTo": "department",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "instructor_department_instructorId_departmentId_unique": {
           "name": "instructor_department_instructorId_departmentId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "instructor_id",
             "department_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1091,9 +1091,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         },
         "instructor_full_name_gin_idx": {
           "name": "instructor_full_name_gin_idx",
@@ -1107,9 +1107,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         },
         "instructor_last_name_gin_idx": {
           "name": "instructor_last_name_gin_idx",
@@ -1123,9 +1123,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1145,15 +1145,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "question_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "text": {
@@ -1192,41 +1192,41 @@
         "question_course_id_course_id_fk": {
           "name": "question_course_id_course_id_fk",
           "tableFrom": "question",
+          "tableTo": "course",
           "columnsFrom": [
             "course_id"
           ],
-          "tableTo": "course",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "question_user_id_users_id_fk": {
           "name": "question_user_id_users_id_fk",
           "tableFrom": "question",
+          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "question_instructor_id_instructor_id_fk": {
           "name": "question_instructor_id_instructor_id_fk",
           "tableFrom": "question",
+          "tableTo": "instructor",
           "columnsFrom": [
             "instructor_id"
           ],
-          "tableTo": "instructor",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1245,15 +1245,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "review_llm_summary_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "summary_text": {
@@ -1304,39 +1304,39 @@
         "review_llm_summary_course_id_course_id_fk": {
           "name": "review_llm_summary_course_id_course_id_fk",
           "tableFrom": "review_llm_summary",
+          "tableTo": "course",
           "columnsFrom": [
             "course_id"
           ],
-          "tableTo": "course",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "review_llm_summary_instructor_id_instructor_id_fk": {
           "name": "review_llm_summary_instructor_id_instructor_id_fk",
           "tableFrom": "review_llm_summary",
+          "tableTo": "instructor",
           "columnsFrom": [
             "instructor_id"
           ],
-          "tableTo": "instructor",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "review_llm_summary_courseId_instructorId_unique": {
           "name": "review_llm_summary_courseId_instructorId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "course_id",
             "instructor_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1452,7 +1452,7 @@
           "name": "user_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "hidden": {
           "name": "hidden",
@@ -1491,9 +1491,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "review_user_created_idx": {
           "name": "review_user_created_idx",
@@ -1512,76 +1512,76 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "review_course_id_course_id_fk": {
           "name": "review_course_id_course_id_fk",
           "tableFrom": "review",
+          "tableTo": "course",
           "columnsFrom": [
             "course_id"
           ],
-          "tableTo": "course",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "review_instructor_id_instructor_id_fk": {
           "name": "review_instructor_id_instructor_id_fk",
           "tableFrom": "review",
+          "tableTo": "instructor",
           "columnsFrom": [
             "instructor_id"
           ],
-          "tableTo": "instructor",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "review_semester_id_semester_id_fk": {
           "name": "review_semester_id_semester_id_fk",
           "tableFrom": "review",
+          "tableTo": "semester",
           "columnsFrom": [
             "semester_id"
           ],
-          "tableTo": "semester",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "review_user_id_users_id_fk": {
           "name": "review_user_id_users_id_fk",
           "tableFrom": "review",
+          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "review_club_id_club_id_fk": {
           "name": "review_club_id_club_id_fk",
           "tableFrom": "review",
+          "tableTo": "club",
           "columnsFrom": [
             "club_id"
           ],
-          "tableTo": "club",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1686,70 +1686,70 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "saved_course_course_id_course_id_fk": {
           "name": "saved_course_course_id_course_id_fk",
           "tableFrom": "saved_course",
+          "tableTo": "course",
           "columnsFrom": [
             "course_id"
           ],
-          "tableTo": "course",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "saved_course_instructor_id_instructor_id_fk": {
           "name": "saved_course_instructor_id_instructor_id_fk",
           "tableFrom": "saved_course",
+          "tableTo": "instructor",
           "columnsFrom": [
             "instructor_id"
           ],
-          "tableTo": "instructor",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "saved_course_user_id_users_id_fk": {
           "name": "saved_course_user_id_users_id_fk",
           "tableFrom": "saved_course",
+          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "saved_course_userId_rank_unique": {
           "name": "saved_course_userId_rank_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "rank"
-          ],
-          "nullsNotDistinct": false
+          ]
         },
         "saved_course_userId_courseId_instructorId_unique": {
           "name": "saved_course_userId_courseId_instructorId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "course_id",
             "instructor_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1771,15 +1771,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "schedule_bookmark_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "schedule_id": {
@@ -1800,39 +1800,39 @@
         "schedule_bookmark_schedule_id_schedule_id_fk": {
           "name": "schedule_bookmark_schedule_id_schedule_id_fk",
           "tableFrom": "schedule_bookmark",
+          "tableTo": "schedule",
           "columnsFrom": [
             "schedule_id"
           ],
-          "tableTo": "schedule",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "schedule_bookmark_viewer_id_users_id_fk": {
           "name": "schedule_bookmark_viewer_id_users_id_fk",
           "tableFrom": "schedule_bookmark",
+          "tableTo": "users",
           "columnsFrom": [
             "viewer_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "schedule_bookmark_viewerId_scheduleId_unique": {
           "name": "schedule_bookmark_viewerId_scheduleId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "viewer_id",
             "schedule_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1849,15 +1849,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "scheduled_course_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "time": {
@@ -1896,41 +1896,41 @@
         "scheduled_course_instructor_id_instructor_id_fk": {
           "name": "scheduled_course_instructor_id_instructor_id_fk",
           "tableFrom": "scheduled_course",
+          "tableTo": "instructor",
           "columnsFrom": [
             "instructor_id"
           ],
-          "tableTo": "instructor",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "scheduled_course_schedule_id_schedule_id_fk": {
           "name": "scheduled_course_schedule_id_schedule_id_fk",
           "tableFrom": "scheduled_course",
+          "tableTo": "schedule",
           "columnsFrom": [
             "schedule_id"
           ],
-          "tableTo": "schedule",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "scheduled_course_section_id_section_id_fk": {
           "name": "scheduled_course_section_id_section_id_fk",
           "tableFrom": "scheduled_course",
+          "tableTo": "section",
           "columnsFrom": [
             "section_id"
           ],
-          "tableTo": "section",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1949,15 +1949,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "schedule_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "name": {
@@ -1990,28 +1990,28 @@
         "schedule_user_id_users_id_fk": {
           "name": "schedule_user_id_users_id_fk",
           "tableFrom": "schedule",
+          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "schedule_semester_id_semester_id_fk": {
           "name": "schedule_semester_id_semester_id_fk",
           "tableFrom": "schedule",
+          "tableTo": "semester",
           "columnsFrom": [
             "semester_id"
           ],
-          "tableTo": "semester",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2055,10 +2055,10 @@
       "uniqueConstraints": {
         "school_name_unique": {
           "name": "school_name_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "name"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -2093,39 +2093,39 @@
         "section_instructor_section_id_section_id_fk": {
           "name": "section_instructor_section_id_section_id_fk",
           "tableFrom": "section_instructor",
+          "tableTo": "section",
           "columnsFrom": [
             "section_id"
           ],
-          "tableTo": "section",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "section_instructor_instructor_id_instructor_id_fk": {
           "name": "section_instructor_instructor_id_instructor_id_fk",
           "tableFrom": "section_instructor",
+          "tableTo": "instructor",
           "columnsFrom": [
             "instructor_id"
           ],
-          "tableTo": "instructor",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "section_instructor_sectionId_instructorId_unique": {
           "name": "section_instructor_sectionId_instructorId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "section_id",
             "instructor_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -2142,15 +2142,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "section_time_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "monday": {
@@ -2207,15 +2207,15 @@
         "section_time_section_id_section_id_fk": {
           "name": "section_time_section_id_section_id_fk",
           "tableFrom": "section_time",
+          "tableTo": "section",
           "columnsFrom": [
             "section_id"
           ],
-          "tableTo": "section",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2337,48 +2337,48 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "section_course_id_course_id_fk": {
           "name": "section_course_id_course_id_fk",
           "tableFrom": "section",
+          "tableTo": "course",
           "columnsFrom": [
             "course_id"
           ],
-          "tableTo": "course",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "section_semester_id_semester_id_fk": {
           "name": "section_semester_id_semester_id_fk",
           "tableFrom": "section",
+          "tableTo": "semester",
           "columnsFrom": [
             "semester_id"
           ],
-          "tableTo": "semester",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "section_sisSectionNumber_semesterId_unique": {
           "name": "section_sisSectionNumber_semesterId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "sis_section_number",
             "semester_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -2432,9 +2432,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -2442,18 +2442,18 @@
       "uniqueConstraints": {
         "semester_number_unique": {
           "name": "semester_number_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "number"
-          ],
-          "nullsNotDistinct": false
+          ]
         },
         "semester_season_year_unique": {
           "name": "semester_season_year_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "season",
             "year"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -2507,34 +2507,34 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "subdepartment_department_id_department_id_fk": {
           "name": "subdepartment_department_id_department_id_fk",
           "tableFrom": "subdepartment",
+          "tableTo": "department",
           "columnsFrom": [
             "department_id"
           ],
-          "tableTo": "department",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "subdepartment_mnemonic_unique": {
           "name": "subdepartment_mnemonic_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "mnemonic"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -2630,17 +2630,17 @@
       "uniqueConstraints": {
         "users_username_unique": {
           "name": "users_username_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "username"
-          ],
-          "nullsNotDistinct": false
+          ]
         },
         "users_computingId_unique": {
           "name": "users_computingId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "computing_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -2657,15 +2657,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "vote_answer_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "value": {
@@ -2692,39 +2692,39 @@
         "vote_answer_answer_id_answer_id_fk": {
           "name": "vote_answer_answer_id_answer_id_fk",
           "tableFrom": "vote_answer",
+          "tableTo": "answer",
           "columnsFrom": [
             "answer_id"
           ],
-          "tableTo": "answer",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "vote_answer_user_id_users_id_fk": {
           "name": "vote_answer_user_id_users_id_fk",
           "tableFrom": "vote_answer",
+          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "vote_answer_userId_answerId_unique": {
           "name": "vote_answer_userId_answerId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "answer_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -2741,15 +2741,15 @@
           "primaryKey": true,
           "notNull": true,
           "identity": {
+            "type": "byDefault",
             "name": "vote_question_id_seq",
+            "schema": "public",
             "increment": "1",
+            "startWith": "1",
             "minValue": "1",
             "maxValue": "2147483647",
-            "startWith": "1",
             "cache": "1",
-            "cycle": false,
-            "schema": "public",
-            "type": "byDefault"
+            "cycle": false
           }
         },
         "value": {
@@ -2776,39 +2776,39 @@
         "vote_question_question_id_question_id_fk": {
           "name": "vote_question_question_id_question_id_fk",
           "tableFrom": "vote_question",
+          "tableTo": "question",
           "columnsFrom": [
             "question_id"
           ],
-          "tableTo": "question",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "vote_question_user_id_users_id_fk": {
           "name": "vote_question_user_id_users_id_fk",
           "tableFrom": "vote_question",
+          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "vote_question_userId_questionId_unique": {
           "name": "vote_question_userId_questionId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "question_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -2856,48 +2856,48 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "vote_review_id_review_id_fk": {
           "name": "vote_review_id_review_id_fk",
           "tableFrom": "vote",
+          "tableTo": "review",
           "columnsFrom": [
             "review_id"
           ],
-          "tableTo": "review",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "vote_user_id_users_id_fk": {
           "name": "vote_user_id_users_id_fk",
           "tableFrom": "vote",
+          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "vote_userId_reviewId_unique": {
           "name": "vote_userId_reviewId_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "review_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -2907,10 +2907,10 @@
   },
   "enums": {},
   "schemas": {},
-  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
+  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},
