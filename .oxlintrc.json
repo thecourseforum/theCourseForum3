@@ -1,0 +1,6 @@
+{
+    "rules": {
+        "typescript/triple-slash-reference": "off",
+        "unicorn/no-empty-file": "off"
+    }
+}

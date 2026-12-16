@@ -23,7 +23,7 @@ jobs:
               run: pnpm format:check
 
     lint:
-        name: SvelteKit, TypeScript, and ESLint checks
+        name: SvelteKit, TypeScript, Oxlint, and Svelte ESLint checks
         runs-on: ubuntu-latest
 
         steps:
@@ -33,7 +33,7 @@ jobs:
             - name: Run SvelteKit and TypeScript checks
               run: pnpm check
 
-            - name: Run ESLint
+            - name: Run lint
               run: pnpm lint
 
     unit-tests:
