@@ -874,9 +874,8 @@ async function seed() {
         for (let r = 0; r < numReviews; r++) {
             const pattern =
                 ratingPatterns[(reviewIdx * 7 + r * 3) % ratingPatterns.length];
-            // The first 5 users cover r = 0-4 once each. A 6th or 7th review
-            // would repeat one of them on this course-instructor, which the
-            // unique index forbids, so Frank (5) and Grace (6) write those.
+            // Users 0-4 write r = 0-4; Frank (5) and Grace (6) write the 6th
+            // and 7th so no user reviews a course-instructor twice.
             const userIdx = r < 5 ? (reviewIdx + r) % 5 : r;
             const semIdx = Math.min((ci + r) % 5, 5); // pick a semester for the review
             reviewDefs.push({
