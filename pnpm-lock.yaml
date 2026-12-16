@@ -30,8 +30,8 @@ importers:
         specifier: ^4.3.0
         version: 4.3.0
       sst:
-        specifier: ^4.17.2
-        version: 4.17.2
+        specifier: npm:@sst-community/sst@4.28.0
+        version: '@sst-community/sst@4.28.0'
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -118,8 +118,8 @@ importers:
         specifier: ^4.4.6
         version: 4.6.0(picomatch@4.0.7)(svelte@5.56.3(@typescript-eslint/types@8.74.0))(typescript@6.0.3)
       svelte-kit-sst:
-        specifier: ^2.43.5
-        version: 2.43.5
+        specifier: npm:@sst-community/svelte-kit-sst@3.2.0
+        version: '@sst-community/svelte-kit-sst@3.2.0(@sveltejs/kit@2.65.2(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))'
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -172,6 +172,8 @@ packages:
     resolution: {integrity: sha512-iB8gL3WvUMv9YVWedFTYPeDJGfOJL21lQ8ZKUe4F/j/crD0XSq6lyRHt7mFQVfesQU+cA1f/Y1YleBq5q8rHeQ==}
     engines: {node: '>=20.0.0'}
 
+  '@aws-sdk/credential-provider-login@3.972.94': {}
+
   '@aws-sdk/credential-provider-login@3.972.95':
     resolution: {integrity: sha512-gD5ngHIHqFNjvNg/XHQoy1NHGgIELsGnMYvzs2QCmp4ngQ030hu6sGPRFrtXqophyde4TshHfzN+RF5WoUguYA==}
     engines: {node: '>=20.0.0'}
@@ -192,13 +194,19 @@ packages:
     resolution: {integrity: sha512-77+EJoxk3zV3osIHq3jpMDdwnqlx24xuT2GQ+QPYaudRekXcQ6tdJho4E93eLDig0DTyXtzGxK+3HrOYXN4Y5w==}
     engines: {node: '>=20.0.0'}
 
+  '@aws-sdk/nested-clients@3.998.5': {}
+
   '@aws-sdk/nested-clients@3.998.6':
     resolution: {integrity: sha512-e9lyMp9sAlqvgrg6MAx01f0ydpVeXNAKFVLFnnX6yqj9PF2QhHv9kSFilJBKDUD++qJITCMl7MohN98FbOjPRQ==}
     engines: {node: '>=20.0.0'}
 
+  '@aws-sdk/signature-v4-multi-region@3.996.52': {}
+
   '@aws-sdk/signature-v4-multi-region@3.996.53':
     resolution: {integrity: sha512-Qsy2NibCVCoacZk3thQzWJ9OIsec64cCRhH+6vO/ugqty71Km/w+vnqX4dcJzj6ExaTmE4C1t6qei8Xg6I0W7w==}
     engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/token-providers@3.1177.0': {}
 
   '@aws-sdk/token-providers@3.1185.0':
     resolution: {integrity: sha512-9fVb5fMD/AFPbI/SKmC4hkt7JtjAvLPrx8GyUOz3x2Zth4rROGdABE4YID4RMEWBjL5yrxdTohXFwrSt6OvrAw==}
@@ -212,8 +220,8 @@ packages:
     resolution: {integrity: sha512-X3QR1tGXXyvaN3KXkFK+B6w9z26E7aiZsqleqCI6jY9g2Byajrindz8ogVvpfgsrBbmM5myvaWZmFSbtIImBIQ==}
     engines: {node: '>=20.0.0'}
 
-  '@aws/durable-execution-sdk-js@1.0.2':
-    resolution: {integrity: sha512-KIYBVqV9gArkWdPEDYOjJqLlO+NecmCXOXadNBlOspJTmqztwuiyb6aZc468bYWSGuL4Me/gyTIK97ubkwFNCw==}
+  '@aws/durable-execution-sdk-js@2.6.0':
+    resolution: {integrity: sha512-3UlQEVC4NCwr8npJIkndQZ9SjpTF45SMT7Y/vJSvb8g4XmJirK9H3IoIlTLAZ01JMeOw3FEvzGSAKXgzX+jLpA==}
     engines: {node: '>=22'}
 
   '@aws/lambda-invoke-store@0.3.0':
@@ -1696,6 +1704,64 @@ packages:
     resolution: {integrity: sha512-4zXqqxCPZFUQ5ByaqaCrMCiaKo2aJ7df05sVEy+hdWMtDzNXIkPoy8S0ZpgYZSrBAii/3YtLAAkfq92lNeEd0g==}
     engines: {node: '>=18.0.0'}
 
+  '@sst-community/sst-darwin-arm64@4.28.0':
+    resolution: {integrity: sha512-1lzHVarTFsr1cUfL6xan4GgUsFfEHvMt0YDDfIwdlT7KjYr3YxP+P3nxv/4mAhbrG9iiKVsOChKAaFmqF4NuIA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@sst-community/sst-darwin-x64@4.28.0':
+    resolution: {integrity: sha512-RkiSiHqxOG3u4On5Ca2W5HAMtn7YYRTSoQPTMHy0fsWI8gCF3MAwEAddd57wi8dKVEXkJbEmZ7CcB33XniLjrw==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@sst-community/sst-linux-arm64@4.28.0':
+    resolution: {integrity: sha512-2LvcPdRolID/rgPnQygvCtW9dr+zgJiga1ICQ29ScrcmKvPuexXElm7tmGKpeZRWNzGkuHd5xt9aY672JNC2Vw==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@sst-community/sst-linux-x64@4.28.0':
+    resolution: {integrity: sha512-x7Fks6Ho8EaFT4Ty2ewsIErDdFNZpc0KxIftDTysmdT+cdKbhzPhbRE5xehBT1YkkX+CtABw3+vrzcDUYUDAJQ==}
+    cpu: [x64]
+    os: [linux]
+
+  '@sst-community/sst-linux-x86@4.28.0':
+    resolution: {integrity: sha512-CuTWWS8YtCZPVB8X4/CjJEdnnHs/XVpX5zmkAVxCT8l2G9oo6MmD0RK76mqHhLFCtY2uexSRALjrLvDvKJC0tA==}
+    cpu: [x86]
+    os: [linux]
+
+  '@sst-community/sst-win32-arm64@4.28.0':
+    resolution: {integrity: sha512-F+ZNKVpd82WGjeTIDrg9axD2t3VY3xG6bagnI/mXkCnLM0sLTgjsbANKgFnrYC0RTmEvSHS36xsmmU0Jbc6o2g==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@sst-community/sst-win32-x64@4.28.0':
+    resolution: {integrity: sha512-PJi/IbKYf7N9COdHqzBoberfHATO8iGZWSui2Rh5KWftQU4knz5MX2kfFQ2fUEBfqLd90ddDoGERJ6z5Zdwi4Q==}
+    cpu: [x64]
+    os: [win32]
+
+  '@sst-community/sst-win32-x86@4.28.0':
+    resolution: {integrity: sha512-exK42xeIAs7+TUPf6Rj0YOiYay4zpZWOPKF5IIKxmOhAJ0oFt/mrQ8LuVoiTIaWOHmYqEh7SB+YhLUpSQen9aQ==}
+    cpu: [x86]
+    os: [win32]
+
+  '@sst-community/sst@4.28.0':
+    resolution: {integrity: sha512-mFhoy6QF5ivlEhd7mE4dsQ8LUiv2hUIRdQxv4DZf1/u9mN7quCS0KejlbMcdj9GVKp725ZcvXr3yS8H3p6rxcA==}
+    engines: {node: '>=22'}
+    hasBin: true
+    peerDependencies:
+      '@pulumi/aws': '*'
+      '@pulumi/pulumi': '*'
+    peerDependenciesMeta:
+      '@pulumi/aws':
+        optional: true
+      '@pulumi/pulumi':
+        optional: true
+
+  '@sst-community/svelte-kit-sst@3.2.0':
+    resolution: {integrity: sha512-2k3dt1W2wr4bqMA/JdfYC3brv83EVeTK90j/wRIUqvca7A1YDddIhrEELE7x3npacUGAcGZjXre/OTZRRlDCGw==}
+    peerDependencies:
+      '@sveltejs/kit': ^2.0.0 || ^3.0.0
+
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
@@ -3042,50 +3108,6 @@ packages:
     resolution: {integrity: sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==}
     engines: {node: '>=0.10.0'}
 
-  sst-darwin-arm64@4.17.2:
-    resolution: {integrity: sha512-b0VnDsLEu0IfliBC4o5psGayj8H3Xy2Gy+3CrPsxRRdZCVq8rwEMJurMK2iinq80u6iEsISyJgbg7/PPgk4WMQ==}
-    cpu: [arm64]
-    os: [darwin]
-
-  sst-darwin-x64@4.17.2:
-    resolution: {integrity: sha512-Zywxje6eng7H187O6x48cViT2VBhZLLctXURxnA1UqbNnUVZ29UWRzyarWx3FLTBbS4wjTophTBOrfBNwHYzGw==}
-    cpu: [x64]
-    os: [darwin]
-
-  sst-linux-arm64@4.17.2:
-    resolution: {integrity: sha512-KIZi+br/j51Y5mvJp0eOajuh8uB1XYbZbqlK6P4DjDcDOgBf0QBTE1nyaHtQGnIpHzzq2Uxy9n5yV5SVqQGYzA==}
-    cpu: [arm64]
-    os: [linux]
-
-  sst-linux-x64@4.17.2:
-    resolution: {integrity: sha512-4SlWmfMJLaD1j8jlDPxYpoRiopTJyY57wdNAurVa3afhl1hKYeKukH440HvNxv7JgF6m698QQ0T+4t89KD7osQ==}
-    cpu: [x64]
-    os: [linux]
-
-  sst-linux-x86@4.17.2:
-    resolution: {integrity: sha512-NvEiRaoy6+fuGSSDfC2Uh6HNdR42x9DPtcXckc0UUwcGKK2GjfnjsH471UuW3Z4wleU1Kmr9Scrr2BZRyPZZ3Q==}
-    cpu: [x86]
-    os: [linux]
-
-  sst-win32-arm64@4.17.2:
-    resolution: {integrity: sha512-/2R0BMREFEYO/oWzrY09akdHcvnT2PNQqFAbhKHwLjcv1NacDrB7Tv8fm2PkqaOot8ndlX5jQnB15fpIVVX6+w==}
-    cpu: [arm64]
-    os: [win32]
-
-  sst-win32-x64@4.17.2:
-    resolution: {integrity: sha512-uGFNzNX4pnR9qyg8pjTKfyOQGKqDOk6qxGUfdWvQDzjB5H61YZcxphFfun25M4EhXgC1gJYvMdTm59FktSVMVQ==}
-    cpu: [x64]
-    os: [win32]
-
-  sst-win32-x86@4.17.2:
-    resolution: {integrity: sha512-lPjQUe9VmtIv1TETHaOIB2YhDx9DBIkNZMO/KeSJmHcDU5ytwv8nzyQBws5kNu8OSjIpCPEbLrPil7uO2y9iXA==}
-    cpu: [x86]
-    os: [win32]
-
-  sst@4.17.2:
-    resolution: {integrity: sha512-r62HyE6KMpmeIXx1pDPehE9pZMLWKL79WLa9+qWgljPkzqX6+Kayiro9JlrIqlJ8eBUzgil09qmx7ZZw90e5gA==}
-    hasBin: true
-
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
@@ -3130,9 +3152,6 @@ packages:
     peerDependenciesMeta:
       svelte:
         optional: true
-
-  svelte-kit-sst@2.43.5:
-    resolution: {integrity: sha512-tvWj/YiPCL3scFcHo/RSYZWtXIuX6g6Mib4MXmDw0JrOtZHzqOCG4kWstTbjnWH4i4XyLPPvxrgSkm35muj4uw==}
 
   svelte-parse-markup@0.1.5:
     resolution: {integrity: sha512-T6mqZrySltPCDwfKXWQ6zehipVLk4GWfH1zCMGgRtLlOIFPuw58ZxVYxVvotMJgJaurKi1i14viB2GIRKXeJTQ==}
@@ -3503,6 +3522,15 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
+  '@aws-sdk/credential-provider-login@3.972.94':
+    dependencies:
+      '@aws-sdk/core': 3.981.3
+      '@aws-sdk/nested-clients': 3.998.5
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
   '@aws-sdk/credential-provider-login@3.972.95':
     dependencies:
       '@aws-sdk/core': 3.981.3
@@ -3553,6 +3581,17 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
+  '@aws-sdk/nested-clients@3.998.5':
+    dependencies:
+      '@aws-sdk/core': 3.981.3
+      '@aws-sdk/signature-v4-multi-region': 3.996.52
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
   '@aws-sdk/nested-clients@3.998.6':
     dependencies:
       '@aws-sdk/core': 3.981.3
@@ -3564,10 +3603,26 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
+  '@aws-sdk/signature-v4-multi-region@3.996.52':
+    dependencies:
+      '@aws-sdk/types': 3.975.2
+      '@smithy/signature-v4': 5.7.5
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
   '@aws-sdk/signature-v4-multi-region@3.996.53':
     dependencies:
       '@aws-sdk/types': 3.975.2
       '@smithy/signature-v4': 5.7.6
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/token-providers@3.1177.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.3
+      '@aws-sdk/nested-clients': 3.998.5
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
@@ -3590,7 +3645,7 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
-  '@aws/durable-execution-sdk-js@1.0.2':
+  '@aws/durable-execution-sdk-js@2.6.0':
     dependencies:
       '@aws-sdk/client-lambda': 3.1185.0
 
@@ -4489,6 +4544,50 @@ snapshots:
   '@smithy/types@4.21.0':
     dependencies:
       tslib: 2.9.1
+
+  '@sst-community/sst-darwin-arm64@4.28.0':
+    optional: true
+
+  '@sst-community/sst-darwin-x64@4.28.0':
+    optional: true
+
+  '@sst-community/sst-linux-arm64@4.28.0':
+    optional: true
+
+  '@sst-community/sst-linux-x64@4.28.0':
+    optional: true
+
+  '@sst-community/sst-linux-x86@4.28.0':
+    optional: true
+
+  '@sst-community/sst-win32-arm64@4.28.0':
+    optional: true
+
+  '@sst-community/sst-win32-x64@4.28.0':
+    optional: true
+
+  '@sst-community/sst-win32-x86@4.28.0':
+    optional: true
+
+  '@sst-community/sst@4.28.0':
+    dependencies:
+      '@aws/durable-execution-sdk-js': 2.6.0
+      aws4fetch: 1.0.18
+      jose: 5.2.3
+      openid-client: 5.6.4
+    optionalDependencies:
+      '@sst-community/sst-darwin-arm64': 4.28.0
+      '@sst-community/sst-darwin-x64': 4.28.0
+      '@sst-community/sst-linux-arm64': 4.28.0
+      '@sst-community/sst-linux-x64': 4.28.0
+      '@sst-community/sst-linux-x86': 4.28.0
+      '@sst-community/sst-win32-arm64': 4.28.0
+      '@sst-community/sst-win32-x64': 4.28.0
+      '@sst-community/sst-win32-x86': 4.28.0
+
+  '@sst-community/svelte-kit-sst@3.2.0(@sveltejs/kit@2.65.2(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))':
+    dependencies:
+      '@sveltejs/kit': 2.65.2(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
   '@standard-schema/spec@1.1.0': {}
 
@@ -5853,46 +5952,6 @@ snapshots:
 
   source-map@0.6.1: {}
 
-  sst-darwin-arm64@4.17.2:
-    optional: true
-
-  sst-darwin-x64@4.17.2:
-    optional: true
-
-  sst-linux-arm64@4.17.2:
-    optional: true
-
-  sst-linux-x64@4.17.2:
-    optional: true
-
-  sst-linux-x86@4.17.2:
-    optional: true
-
-  sst-win32-arm64@4.17.2:
-    optional: true
-
-  sst-win32-x64@4.17.2:
-    optional: true
-
-  sst-win32-x86@4.17.2:
-    optional: true
-
-  sst@4.17.2:
-    dependencies:
-      '@aws/durable-execution-sdk-js': 1.0.2
-      aws4fetch: 1.0.18
-      jose: 5.2.3
-      openid-client: 5.6.4
-    optionalDependencies:
-      sst-darwin-arm64: 4.17.2
-      sst-darwin-x64: 4.17.2
-      sst-linux-arm64: 4.17.2
-      sst-linux-x64: 4.17.2
-      sst-linux-x86: 4.17.2
-      sst-win32-arm64: 4.17.2
-      sst-win32-x64: 4.17.2
-      sst-win32-x86: 4.17.2
-
   std-env@4.3.0: {}
 
   storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1):
@@ -5956,8 +6015,6 @@ snapshots:
       semver: 7.8.6
     optionalDependencies:
       svelte: 5.56.3(@typescript-eslint/types@8.74.0)
-
-  svelte-kit-sst@2.43.5: {}
 
   svelte-parse-markup@0.1.5(svelte@5.56.3(@typescript-eslint/types@8.74.0)):
     dependencies:
