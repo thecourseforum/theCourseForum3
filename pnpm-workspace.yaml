@@ -1,3 +1,5 @@
+blockExoticSubdeps: true
+
 allowBuilds:
     aws-sdk: true
     esbuild: true
