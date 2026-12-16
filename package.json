@@ -36,7 +36,7 @@
         "@aws-sdk/client-cognito-identity-provider": "^3.1186.0",
         "@fontsource/inter": "^5.3.1",
         "@lucide/svelte": "^1.88.0",
-        "aws-jwt-verify": "^4.0.0",
+        "aws-jwt-verify": "^5.2.1",
         "drizzle-orm": "^0.45.4",
         "postgres": "^4.3.0",
         "sst": "^4.17.2",
