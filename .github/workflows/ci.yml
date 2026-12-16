@@ -79,7 +79,7 @@ jobs:
               uses: $/.github/actions/setup-project
 
             - name: Install Playwright Chromium
-              run: pnpm exec playwright install --with-deps chromium
+              run: pnpm exec playwright install --with-deps --only-shell chromium
 
             - name: Run component tests
               run: pnpm test:components
