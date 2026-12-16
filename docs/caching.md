@@ -223,7 +223,7 @@ sub vcl_deliver {
 ```yaml
 services:
     varnish:
-        image: varnish:7.6
+        image: varnish:<version>
         ports:
             - "8080:80"
         volumes:

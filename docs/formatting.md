@@ -64,7 +64,7 @@ The formatting pipeline is defined in `treefmt.nix` and wired into `flake.nix` v
 
 `jj fix` is wired to run Oxfmt and nixfmt on changed files. It operates on stdin/stdout (as jj requires) and assumes you are inside the Nix devshell.
 
-Configuration lives in the repo-local jj config (migrated to `~/.config/jj/repos/<hash>/config.toml` by jj 0.42+). The tools:
+Configuration lives in the repo-local jj config (migrated to `~/.config/jj/repos/<hash>/config.toml` by newer jj versions). The tools:
 
 ```toml
 [fix.tools.oxfmt]

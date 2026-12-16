@@ -2,7 +2,7 @@
 
 ## Overview
 
-The test suite uses **Vitest 4** with two test projects:
+The test suite uses **Vitest** with two test projects:
 
 | Project       | Environment        | File pattern                                    | Purpose                  |
 | ------------- | ------------------ | ----------------------------------------------- | ------------------------ |
@@ -43,7 +43,7 @@ PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1
 ### Version pin (Nix)
 
 For the Nix-provided browser to launch, the npm `playwright` and `@playwright/test` packages
-**must exactly match** the nixpkgs `playwright-driver` version. Currently both are pinned to **1.60.0**.
+**must exactly match** the nixpkgs `playwright-driver` version.
 
 To check the Nix version:
 
@@ -222,7 +222,7 @@ login round-trip requires cognito-local (see below).
 ### Browser: Playwright Chromium
 
 Same as component tests — `pnpm exec playwright install chromium` without Nix, or the
-Nix devshell's `PLAYWRIGHT_BROWSERS_PATH` bundle (pinned 1.60.0, no download) with Nix.
+Nix devshell's `PLAYWRIGHT_BROWSERS_PATH` bundle (no download) with Nix.
 
 ### Spec files and coverage
 

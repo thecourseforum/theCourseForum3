@@ -288,7 +288,7 @@ src/lib/types/components.ts
 
 ### Design Token Consumption
 
-Components use Tailwind v4 utility classes that reference the semantic custom properties defined in `src/app.css`:
+Components use Tailwind utility classes that reference the semantic custom properties defined in `src/app.css`:
 
 - **Background**: `bg-[var(--bg)]`, `bg-[var(--bg-elevated)]`, `bg-[var(--bg-muted)]`
 - **Text**: `text-[var(--fg)]`, `text-[var(--fg-muted)]`, `text-[var(--fg-subtle)]`
