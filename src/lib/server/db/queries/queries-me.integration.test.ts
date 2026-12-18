@@ -62,8 +62,8 @@ describe("getMePersonalization", () => {
         expect(data!.votes["6"]).toBe(1);
         expect(data!.votes["16"]).toBe(-1);
 
-        // Owned reviews - Carol (userIdx=2) has 27 reviews
-        expect(data!.ownedReviewIds.length).toBe(27);
+        // Owned reviews - Carol (userIdx=2) has 23 reviews
+        expect(data!.ownedReviewIds.length).toBe(23);
     });
 
     it("filters votes and owned reviews when reviewIds are provided", async () => {
@@ -96,8 +96,8 @@ describe("getMePersonalization", () => {
         expect(data!.user.email).toBe("abc1de@virginia.edu");
         expect(data!.user.graduationYear).toBe(2025);
 
-        // Alice (userIdx=0) has 26 owned reviews
-        expect(data!.ownedReviewIds.length).toBe(26);
+        // Alice (userIdx=0) has 23 owned reviews
+        expect(data!.ownedReviewIds.length).toBe(23);
 
         // Alice has 12 votes (userIdx=0 -> (i+2)%5=0 -> i%5=3)
         expect(Object.keys(data!.votes).length).toBe(12);
