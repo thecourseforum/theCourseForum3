@@ -1,7 +1,5 @@
 import { z } from "zod";
-import { grades } from "$lib/review";
 export const createReviewSchema = z.object({
-    grade: z.enum(grades).nullable().optional(),
     text: z.string().min(200).max(5000),
     instructorRating: z.number().int().min(1).max(5),
     difficulty: z.number().int().min(1).max(5),

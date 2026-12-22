@@ -15,7 +15,6 @@ vi.mock("./cache", () => ({
 
 const answers = {
     text: "Excellent lectures. ".repeat(12),
-    grade: null,
     semesterId: 2,
     instructorId: 3,
     instructorRating: 5,
@@ -59,7 +58,6 @@ it("rejects invalid ratings and attempts to move a review", async () => {
         { courseId: 5 },
         { instructorId: 0 },
         { text: "short" },
-        { grade: "X" },
     ]) {
         await expect(save({ ...answers, ...field })).rejects.toMatchObject({
             status: 400,

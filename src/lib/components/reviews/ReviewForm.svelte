@@ -359,7 +359,6 @@
 
             // Step 3: Submit
             const answers = {
-                grade: original?.grade ?? null,
                 text: reviewText.trim(),
                 instructorRating: ratings.instructor_rating!,
                 difficulty: ratings.difficulty!,

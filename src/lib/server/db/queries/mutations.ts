@@ -11,7 +11,6 @@ import { sql } from "drizzle-orm";
 // =============================================================================
 
 export interface CreateReviewInput {
-    grade?: string | null;
     text: string;
     instructorRating: number;
     difficulty: number;
@@ -56,14 +55,14 @@ export async function createReview(
                 text, instructor_rating, difficulty, recommendability, enjoyability,
                 hours_per_week, amount_reading, amount_writing, amount_group, amount_homework,
                 course_id, instructor_id, semester_id, user_id,
-                hidden, created, modified, grade
+                hidden, created, modified
             ) VALUES (
                 ${input.text}, ${input.instructorRating}, ${input.difficulty},
                 ${input.recommendability}, ${input.enjoyability},
                 ${input.hoursPerWeek}, ${input.amountReading}, ${input.amountWriting},
                 ${input.amountGroup}, ${input.amountHomework},
                 ${input.courseId}, ${input.instructorId}, ${input.semesterId}, ${input.userId},
-                false, ${now}, ${now}, ${input.grade ?? null}
+                false, ${now}, ${now}
             )
             RETURNING id, course_id, instructor_id
         )
@@ -390,7 +389,7 @@ export async function getReviewForEdit(id: number, userId: number) {
             name: string;
         }
     >(sql`
-        SELECT r.text, r.grade, r.instructor_rating AS "instructorRating",
+        SELECT r.text, r.instructor_rating AS "instructorRating",
             r.difficulty, r.recommendability, r.enjoyability,
             r.amount_reading AS "amountReading", r.amount_writing AS "amountWriting",
             r.amount_group AS "amountGroup", r.amount_homework AS "amountHomework",
@@ -459,7 +458,7 @@ export async function updateReview(
         }
         const [context] = await tx.execute<ReviewWriteContext>(sql`
             UPDATE review r SET
-                text = ${input.text}, grade = ${input.grade},
+                text = ${input.text},
                 instructor_rating = ${input.instructorRating},
                 difficulty = ${input.difficulty},
                 recommendability = ${input.recommendability},

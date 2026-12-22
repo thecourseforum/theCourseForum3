@@ -311,7 +311,6 @@ it("only edits visible reviews owned by the author and retains votes and dates",
     const input = {
         ...ids,
         text: "A useful class. ".repeat(20),
-        grade: "B",
         instructorRating: 2,
         difficulty: 4,
         enjoyability: 3,
@@ -340,12 +339,11 @@ it("only edits visible reviews owned by the author and retains votes and dates",
         const before = await list();
         const avg = (await stats()).ratingAverages.instructor;
         expect(await getReviewForEdit(id, other.id)).toBeNull();
-        expect((await getReviewForEdit(id, ids.userId))?.review.grade).toBe(
-            "B",
+        expect((await getReviewForEdit(id, ids.userId))?.review.text).toBe(
+            input.text,
         );
         const changes = {
             ...input,
-            grade: "A",
             text: "Updated review. ".repeat(20),
             instructorRating: 5,
             amountReading: 4,
@@ -362,7 +360,6 @@ it("only edits visible reviews owned by the author and retains votes and dates",
             id,
             created: before!.created,
             sumVotes: 1,
-            grade: "A",
             text: changes.text,
             hoursPerWeek: 7,
             editedAt: expect.anything(),

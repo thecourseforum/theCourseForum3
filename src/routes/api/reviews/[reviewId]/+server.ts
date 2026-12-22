@@ -10,7 +10,6 @@ import { createReviewSchema } from "$lib/server/review-schema";
 
 const editSchema = createReviewSchema
     .omit({ courseId: true, hoursPerWeek: true })
-    .required({ grade: true })
     .strict();
 export const PATCH: RequestHandler = async ({
     locals,

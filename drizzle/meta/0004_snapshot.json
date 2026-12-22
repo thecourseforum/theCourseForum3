@@ -1436,12 +1436,6 @@
                     "primaryKey": false,
                     "notNull": false
                 },
-                "grade": {
-                    "name": "grade",
-                    "type": "varchar(3)",
-                    "primaryKey": false,
-                    "notNull": false
-                },
                 "course_id": {
                     "name": "course_id",
                     "type": "integer",

@@ -189,7 +189,6 @@ it("prefills an edit, locks only the course, and submits only editable fields", 
     const semester = { id: "2", label: "Spring 2025" };
     const review = {
         text: "I enjoyed this class. ".repeat(12).trim(),
-        grade: "A",
         instructorRating: 4,
         difficulty: 2,
         enjoyability: 5,
@@ -221,7 +220,6 @@ it("prefills an edit, locks only the course, and submits only editable fields", 
         },
         onSubmit: submit,
     });
-    expect(screen.container.textContent).not.toContain("Prefer not to share");
     expect(screen.container.querySelector("textarea")?.value).toBe(review.text);
     expect(
         screen.container.querySelector('[aria-label="Search for a course"]'),
