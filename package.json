@@ -53,7 +53,7 @@
         "@vitest/browser": "4.1.9",
         "@vitest/browser-playwright": "4.1.9",
         "drizzle-kit": "^0.31.11",
-        "eslint": "^10.2.0",
+        "eslint": "^10.17.0",
         "eslint-config-prettier": "^10.2.0",
         "eslint-plugin-storybook": "^10.6.10",
         "eslint-plugin-svelte": "^3.17.0",
