@@ -1,5 +1,6 @@
 <script lang="ts">
     import { untrack } from "svelte";
+    import { SvelteSet } from "svelte/reactivity";
     import ComboDropdown from "$lib/components/ui/ComboDropdown.svelte";
     import Field from "$lib/components/ui/forms/Field.svelte";
     import FormField from "$lib/components/ui/forms/FormField.svelte";
@@ -108,12 +109,17 @@
     }
 
     let selectedDaysSet = $state<Set<string>>(
-        untrack(() => new Set((values.days ?? "").split(",").filter(Boolean))),
+        untrack(
+            () => new SvelteSet((values.days ?? "").split(",").filter(Boolean)),
+        ),
     );
 
     let selectedDisciplinesSet = $state<Set<string>>(
         untrack(
-            () => new Set((values.discipline ?? "").split(",").filter(Boolean)),
+            () =>
+                new SvelteSet(
+                    (values.discipline ?? "").split(",").filter(Boolean),
+                ),
         ),
     );
 
@@ -121,7 +127,7 @@
         "h-9 bg-[var(--bg-muted)] text-[var(--fg)] placeholder-[var(--fg-subtle)]";
 
     function toggleDay(value: string) {
-        const next = new Set(selectedDaysSet);
+        const next = new SvelteSet(selectedDaysSet);
         if (next.has(value)) {
             next.delete(value);
         } else {
@@ -131,7 +137,7 @@
     }
 
     function toggleDiscipline(value: string) {
-        const next = new Set(selectedDisciplinesSet);
+        const next = new SvelteSet(selectedDisciplinesSet);
         if (next.has(value)) {
             next.delete(value);
         } else {
@@ -156,8 +162,8 @@
         openSections = false;
         startTime = "";
         endTime = "";
-        selectedDaysSet = new Set();
-        selectedDisciplinesSet = new Set();
+        selectedDaysSet = new SvelteSet();
+        selectedDisciplinesSet = new SvelteSet();
         validationAttempted = false;
         unitsError = undefined;
         timeError = undefined;
@@ -187,31 +193,27 @@
     >
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <Field id="search-semester" label="Term">
-                {#snippet children()}
-                    <ComboDropdown
-                        name="semester"
-                        choices={semesterOpts}
-                        bind:selected={selectedSemester}
-                        placeholder="Any term"
-                        ariaLabel="Filter by term"
-                        inputId="search-semester"
-                        submitOnSelect={false}
-                    />
-                {/snippet}
+                <ComboDropdown
+                    name="semester"
+                    choices={semesterOpts}
+                    bind:selected={selectedSemester}
+                    placeholder="Any term"
+                    ariaLabel="Filter by term"
+                    inputId="search-semester"
+                    submitOnSelect={false}
+                />
             </Field>
 
             <Field id="search-school" label="Department">
-                {#snippet children()}
-                    <ComboDropdown
-                        name="school"
-                        choices={schoolOpts}
-                        bind:selected={selectedSchool}
-                        placeholder="Any department"
-                        ariaLabel="Filter by department"
-                        inputId="search-school"
-                        submitOnSelect={false}
-                    />
-                {/snippet}
+                <ComboDropdown
+                    name="school"
+                    choices={schoolOpts}
+                    bind:selected={selectedSchool}
+                    placeholder="Any department"
+                    ariaLabel="Filter by department"
+                    inputId="search-school"
+                    submitOnSelect={false}
+                />
             </Field>
 
             <Field id="id_min_gpa" label="Min GPA">
@@ -235,18 +237,16 @@
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <Field id="search-subject" label="Subject">
-                {#snippet children()}
-                    <ComboDropdown
-                        name="subject"
-                        choices={subjectOpts}
-                        bind:selected={selectedSubject}
-                        placeholder="Any subject"
-                        ariaLabel="Filter by subject"
-                        inputId="search-subject"
-                        mnemonicSearch={true}
-                        submitOnSelect={false}
-                    />
-                {/snippet}
+                <ComboDropdown
+                    name="subject"
+                    choices={subjectOpts}
+                    bind:selected={selectedSubject}
+                    placeholder="Any subject"
+                    ariaLabel="Filter by subject"
+                    inputId="search-subject"
+                    mnemonicSearch={true}
+                    submitOnSelect={false}
+                />
             </Field>
 
             <FormField
@@ -254,7 +254,7 @@
                 label="Course Number"
                 name="course_number"
                 type="text"
-                value={courseNumber}
+                bind:value={courseNumber}
                 placeholder="e.g. 31, 3100"
                 {inputClass}
             />
@@ -264,7 +264,7 @@
                 label="Title"
                 name="title"
                 type="text"
-                value={titleValue}
+                bind:value={titleValue}
                 placeholder="Enter a course title"
                 {inputClass}
             />
@@ -305,7 +305,7 @@
                     label="Component"
                     name="component"
                     type="text"
-                    value={componentValue}
+                    bind:value={componentValue}
                     placeholder="e.g. Lecture, Lab"
                     {inputClass}
                 />
@@ -315,23 +315,21 @@
                     label="Instructor"
                     name="instructor"
                     type="text"
-                    value={instructorValue}
+                    bind:value={instructorValue}
                     placeholder="Instructor name"
                     {inputClass}
                 />
 
                 <Field id="search-sort" label="Sort By">
-                    {#snippet children()}
-                        <ComboDropdown
-                            name="sort"
-                            choices={sortOpts}
-                            bind:selected={selectedSort}
-                            placeholder="Default"
-                            ariaLabel="Sort results by"
-                            inputId="search-sort"
-                            submitOnSelect={false}
-                        />
-                    {/snippet}
+                    <ComboDropdown
+                        name="sort"
+                        choices={sortOpts}
+                        bind:selected={selectedSort}
+                        placeholder="Default"
+                        ariaLabel="Sort results by"
+                        inputId="search-sort"
+                        submitOnSelect={false}
+                    />
                 </Field>
             </div>
 
@@ -380,108 +378,100 @@
                     label="Description"
                     name="description"
                     type="text"
-                    value={descriptionValue}
+                    bind:value={descriptionValue}
                     placeholder="Search within description"
                     {inputClass}
                 />
 
                 <Field id="open-sections" label="Open Sections">
-                    {#snippet children()}
-                        <label
-                            class="inline-flex h-9 cursor-pointer items-center gap-2 text-sm text-[var(--fg)]"
-                        >
-                            <input
-                                id="open-sections"
-                                type="checkbox"
-                                name="open_sections"
-                                checked={openSections}
-                                onchange={() => (openSections = !openSections)}
-                                class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
-                            />
-                            <span>Open sections only</span>
-                        </label>
-                    {/snippet}
+                    <label
+                        class="inline-flex h-9 cursor-pointer items-center gap-2 text-sm text-[var(--fg)]"
+                    >
+                        <input
+                            id="open-sections"
+                            type="checkbox"
+                            name="open_sections"
+                            checked={openSections}
+                            onchange={() => (openSections = !openSections)}
+                            class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
+                        />
+                        <span>Open sections only</span>
+                    </label>
                 </Field>
             </div>
 
             <Field id="discipline" label="Discipline">
-                {#snippet children()}
-                    <input
-                        type="hidden"
-                        name="discipline"
-                        value={disciplineHiddenValue}
-                    />
+                <input
+                    type="hidden"
+                    name="discipline"
+                    value={disciplineHiddenValue}
+                />
+                <div class="flex flex-wrap gap-3">
+                    {#each disciplineOpts as opt (opt.value)}
+                        <label
+                            class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-[var(--fg)]"
+                        >
+                            <input
+                                type="checkbox"
+                                checked={selectedDisciplinesSet.has(opt.value)}
+                                onchange={() => toggleDiscipline(opt.value)}
+                                class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
+                            />
+                            <span>{opt.label}</span>
+                        </label>
+                    {/each}
+                </div>
+            </Field>
+
+            <Field id="days-times" label="Days &amp; Times" error={timeError}>
+                <input type="hidden" name="days" value={daysHiddenValue} />
+                <div class="flex flex-wrap items-end gap-4">
                     <div class="flex flex-wrap gap-3">
-                        {#each disciplineOpts as opt (opt.value)}
+                        {#each daysChoices as [value, label] (value)}
                             <label
                                 class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-[var(--fg)]"
                             >
                                 <input
                                     type="checkbox"
-                                    checked={selectedDisciplinesSet.has(
-                                        opt.value,
-                                    )}
-                                    onchange={() => toggleDiscipline(opt.value)}
+                                    checked={selectedDaysSet.has(value)}
+                                    onchange={() => toggleDay(value)}
                                     class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
                                 />
-                                <span>{opt.label}</span>
+                                <span>{label}</span>
                             </label>
                         {/each}
                     </div>
-                {/snippet}
-            </Field>
-
-            <Field id="days-times" label="Days &amp; Times" error={timeError}>
-                {#snippet children()}
-                    <input type="hidden" name="days" value={daysHiddenValue} />
-                    <div class="flex flex-wrap items-end gap-4">
-                        <div class="flex flex-wrap gap-3">
-                            {#each daysChoices as [value, label] (value)}
-                                <label
-                                    class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-[var(--fg)]"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        checked={selectedDaysSet.has(value)}
-                                        onchange={() => toggleDay(value)}
-                                        class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
-                                    />
-                                    <span>{label}</span>
-                                </label>
-                            {/each}
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <FormField
-                                id="id_start_time"
-                                label="Start"
-                                name="start_time"
-                                invalid={!!timeError}
-                                describedBy={timeError
-                                    ? "days-times-error"
-                                    : undefined}
-                                type="time"
-                                value={startTime}
-                                labelClass="text-xs text-[var(--fg-muted)]"
-                                contentClass="space-y-1"
-                                inputClass="h-9 bg-[var(--bg-muted)] text-[var(--fg)] px-2"
-                            />
-                            <FormField
-                                id="id_end_time"
-                                label="End"
-                                name="end_time"
-                                invalid={!!timeError}
-                                describedBy={timeError
-                                    ? "days-times-error"
-                                    : undefined}
-                                type="time"
-                                value={endTime}
-                                labelClass="text-xs text-[var(--fg-muted)]"
-                                contentClass="space-y-1"
-                                inputClass="h-9 bg-[var(--bg-muted)] text-[var(--fg)] px-2"
-                            />
-                        </div>
+                    <div class="flex items-center gap-2">
+                        <FormField
+                            id="id_start_time"
+                            label="Start"
+                            name="start_time"
+                            invalid={!!timeError}
+                            describedBy={timeError
+                                ? "days-times-error"
+                                : undefined}
+                            type="time"
+                            bind:value={startTime}
+                            labelClass="text-xs text-[var(--fg-muted)]"
+                            contentClass="space-y-1"
+                            inputClass="h-9 bg-[var(--bg-muted)] text-[var(--fg)] px-2"
+                        />
+                        <FormField
+                            id="id_end_time"
+                            label="End"
+                            name="end_time"
+                            invalid={!!timeError}
+                            describedBy={timeError
+                                ? "days-times-error"
+                                : undefined}
+                            type="time"
+                            bind:value={endTime}
+                            labelClass="text-xs text-[var(--fg-muted)]"
+                            contentClass="space-y-1"
+                            inputClass="h-9 bg-[var(--bg-muted)] text-[var(--fg)] px-2"
+                        />
                     </div>
-                {/snippet}
+                </div>
             </Field>
         </div>
 

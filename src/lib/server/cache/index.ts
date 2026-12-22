@@ -75,6 +75,6 @@ export {
     getPurger,
     NoopPurger,
     VarnishXkeyPurger,
-    CdnCacheTagPurger,
+    CloudFrontCacheTagPurger,
 } from "./purge";
 export type { CachePurger } from "./purge";

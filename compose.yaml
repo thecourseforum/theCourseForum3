@@ -1,19 +1,14 @@
 ##
 ## sv-tcf3 Docker Compose stack
 ##
-## Prerequisites:
-##   nix build .#dockerImage && docker load < result
-##
 ## Usage:
 ##   docker compose up -d          # full stack
-##   docker compose logs -f app    # follow app logs
 ##   docker compose down -v        # tear down (removes volumes)
 ##
 
 services:
-    # ─── PostgreSQL 17 ──────────────────────────────────────────────────────
     db:
-        image: postgres:17
+        image: postgres:18.1
         environment:
             POSTGRES_USER: tcf
             POSTGRES_PASSWORD: tcf
@@ -21,7 +16,7 @@ services:
         ports:
             - "5432:5432"
         volumes:
-            - pgdata:/var/lib/postgresql/data
+            - pgdata:/var/lib/postgresql
         healthcheck:
             test: ["CMD-SHELL", "pg_isready -U tcf -d tcf"]
             interval: 3s
@@ -66,8 +61,8 @@ services:
             - "8080:80"
         volumes:
             - ./ops/varnish/default.vcl:/etc/varnish/default.vcl:ro
-        depends_on:
-            - app
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
         environment:
             VARNISH_SIZE: 256m
         command: >
@@ -76,30 +71,6 @@ services:
             -f /etc/varnish/default.vcl
             -s malloc,256m
             -p feature=+http2
-
-    # ─── SvelteKit application (Nix-built image) ───────────────────────────
-    app:
-        image: sv-tcf3:latest
-        ports:
-            - "3000:3000"
-        depends_on:
-            db:
-                condition: service_healthy
-            migrate:
-                condition: service_completed_successfully
-        environment:
-            DATABASE_URL: postgres://tcf:tcf@db:5432/tcf
-            COGNITO_USER_POOL_ID: us-east-1_LOCAL
-            COGNITO_CLIENT_ID: local-client-id
-            COGNITO_REGION: us-east-1
-            COGNITO_ENDPOINT: http://cognito-local:9229
-            SESSION_COOKIE_NAME: tcf_session
-            SESSION_COOKIE_SECURE: "false"
-            CACHE_PURGE_BACKEND: varnish
-            VARNISH_PURGE_URL: http://varnish:80
-            NODE_ENV: production
-            PORT: "3000"
-            HOST: 0.0.0.0
 
 volumes:
     pgdata:

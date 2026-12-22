@@ -1,0 +1,22 @@
+name: Dependency Review
+
+on:
+    pull_request:
+    merge_group:
+        types: [checks_requested]
+
+permissions:
+    contents: read
+
+jobs:
+    review:
+        name: Review dependency changes
+        runs-on: ubuntu-latest
+        steps:
+            - name: Review new dependencies
+              uses: actions/dependency-review-action@v5.0.1
+              with:
+                  fail-on-severity: high
+                  license-check: false
+                  base-ref: ${{ github.event.merge_group.base_sha }}
+                  head-ref: ${{ github.event.merge_group.head_sha }}

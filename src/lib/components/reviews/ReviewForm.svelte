@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from "svelte";
     import { goto } from "$app/navigation";
     import Button from "$lib/components/ui/Button.svelte";
     import ReviewLogisticsGrid from "./ReviewLogisticsGrid.svelte";
@@ -28,6 +29,7 @@
     }
 
     let {
+        zeroHoursCheckUrl: _zeroHoursCheckUrl,
         mode = "course",
         initialCourse = undefined,
         initialClub = undefined,
@@ -36,7 +38,6 @@
         semestersUrl,
         instructorsUrl,
         duplicateCheckUrl,
-        zeroHoursCheckUrl,
         submitUrl,
         onSubmit,
     }: {
@@ -54,10 +55,10 @@
     } = $props();
 
     // --- Form state ---
-    let selectedCourse = $state<CourseRef | undefined>(initialCourse);
+    let selectedCourse = $state(untrack(() => initialCourse));
     let selectedClub = $derived(initialClub);
-    let selectedSemester = $state<string>("");
-    let selectedInstructor = $state<string>("");
+    let selectedSemester = $derived(initialSemester?.id ?? "");
+    let selectedInstructor = $derived(initialInstructor?.id ?? "");
 
     // Course search state
     let courseQuery = $state("");
@@ -71,32 +72,18 @@
         }
     });
 
-    $effect(() => {
-        selectedSemester = initialSemester?.id ?? "";
-    });
-
-    $effect(() => {
-        selectedInstructor = initialInstructor?.id ?? "";
-    });
-
-    let semesters = $state<Array<{ id: string; label: string }>>([]);
+    let semesters = $derived(
+        initialSemester
+            ? [{ id: initialSemester.id, label: initialSemester.label }]
+            : [],
+    );
     let semestersLoading = $state(false);
-    let instructors = $state<Array<{ id: string; name: string }> | undefined>(
-        undefined,
+    let instructors = $derived(
+        initialInstructor
+            ? [{ id: initialInstructor.id, name: initialInstructor.name }]
+            : undefined,
     );
     let instructorError = $state<string>("");
-
-    $effect(() => {
-        semesters = initialSemester
-            ? [{ id: initialSemester.id, label: initialSemester.label }]
-            : [];
-    });
-
-    $effect(() => {
-        instructors = initialInstructor
-            ? [{ id: initialInstructor.id, name: initialInstructor.name }]
-            : undefined;
-    });
 
     // Semester cascade fetch: when selectedCourse changes, load semesters
     $effect(() => {
@@ -544,14 +531,21 @@
                 minlength={200}
                 maxlength={5000}
                 rows={6}
+                aria-describedby="review-character-count"
                 class="min-h-24 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15 disabled:cursor-not-allowed disabled:opacity-50"
             ></textarea>
             <span
-                class="text-xs {characterCount < 200
-                    ? 'text-[var(--danger)]'
-                    : 'text-[var(--fg-muted)]'}"
+                id="review-character-count"
+                class="text-xs text-[var(--fg-muted)]"
             >
-                {characterCount} characters
+                {characterCount} characters ·
+                {#if characterCount < 200}
+                    <span class="text-[var(--danger)]"
+                        >{200 - characterCount} more needed</span
+                    >
+                {:else}
+                    <span class="text-[var(--success)]">Minimum met</span>
+                {/if}
             </span>
         </section>
 
@@ -682,7 +676,7 @@
                 class="flex flex-col gap-1 rounded border border-[var(--danger)] bg-red-50 p-4 text-sm text-[var(--danger)] dark:bg-red-950/20"
                 role="alert"
             >
-                {#each validationErrors as err}
+                {#each validationErrors as err, i (i)}
                     <p>{err}</p>
                 {/each}
             </div>

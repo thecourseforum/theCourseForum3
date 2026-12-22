@@ -57,9 +57,7 @@
         {modalTitle}
         {modalSize}
     >
-        {#snippet children()}
-            <div data-testid="page-content">{childText}</div>
-        {/snippet}
+        <div data-testid="page-content">{childText}</div>
         {#snippet modalContent()}
             <p data-testid="modal-content">{modalText}</p>
         {/snippet}
@@ -77,9 +75,7 @@
         {modalTitle}
         {modalSize}
     >
-        {#snippet children()}
-            <div data-testid="page-content">{childText}</div>
-        {/snippet}
+        <div data-testid="page-content">{childText}</div>
         {#snippet ad()}
             <span data-testid="ad-content">{adText}</span>
         {/snippet}
@@ -97,8 +93,6 @@
         {modalTitle}
         {modalSize}
     >
-        {#snippet children()}
-            <div data-testid="page-content">{childText}</div>
-        {/snippet}
+        <div data-testid="page-content">{childText}</div>
     </AppLayout>
 {/if}

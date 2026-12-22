@@ -17,25 +17,33 @@ The test suite uses **Vitest 4** with two test projects:
 ```bash
 pnpm test              # run unit + components (no DB required)
 pnpm test:unit         # run only unit tests (fast, no browser)
-pnpm test:components   # run only component tests (Nix chromium)
+pnpm test:components   # run only component tests (Playwright Chromium)
 pnpm test:integration  # run DB integration tests (requires test-db.sh)
 pnpm test:watch        # interactive watch mode
 ```
 
-## Nix-Chromium setup
+## Chromium setup
 
-Component tests run in a **real Chromium browser provided by Nix** — no browser download
-happens at runtime. This is configured via two environment variables set in `flake.nix`:
+Component tests run in a **real Chromium browser** driven by Playwright.
+
+Without Nix, download the browser once after `pnpm install`:
+
+```bash
+pnpm exec playwright install chromium
+```
+
+With Nix, `nix develop` provides the browser instead — no download happens. This is
+configured via two environment variables set in `flake.nix`:
 
 ```
 PLAYWRIGHT_BROWSERS_PATH=/nix/store/...-playwright-browsers
 PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1
 ```
 
-### Version pin
+### Version pin (Nix)
 
-The npm `playwright` and `@playwright/test` packages **must exactly match** the nixpkgs
-`playwright-driver` version. Currently both are pinned to **1.60.0**.
+For the Nix-provided browser to launch, the npm `playwright` and `@playwright/test` packages
+**must exactly match** the nixpkgs `playwright-driver` version. Currently both are pinned to **1.60.0**.
 
 To check the Nix version:
 
@@ -170,8 +178,8 @@ re-seeds the database. The seed is deterministic so test assertions use exact va
 
 ### How it works
 
-- `scripts/test-db.sh` starts a Postgres 16 container, applies migrations 0000-0003
-  via `docker exec psql`, and runs the seed script.
+- `scripts/test-db.sh` starts a Postgres container, applies migrations 0000-0003
+  via `docker exec psql`, runs the base seed, then loads test-only recency fixtures.
 - The integration vitest project aliases `$env/dynamic/private` to a mock that reads
   `DATABASE_URL` from `process.env`, allowing the real query modules to execute.
 - A `globalSetup` file verifies DB connectivity before tests run.
@@ -211,11 +219,10 @@ No Varnish or cognito-local — tests exercise the app's own cache headers and p
 read paths. The login page renders and is tested for form behavior, but a live
 login round-trip requires cognito-local (see below).
 
-### Browser: Nix-provided Chromium
+### Browser: Playwright Chromium
 
-Same as component tests — the Nix devshell exports `PLAYWRIGHT_BROWSERS_PATH` pointing
-to the pinned Playwright 1.60.0 browser bundle. No browser download happens at runtime.
-The `@playwright/test` npm package must stay pinned at 1.60.0 to match.
+Same as component tests — `pnpm exec playwright install chromium` without Nix, or the
+Nix devshell's `PLAYWRIGHT_BROWSERS_PATH` bundle (pinned 1.60.0, no download) with Nix.
 
 ### Spec files and coverage
 
@@ -243,5 +250,5 @@ via `pnpm test:e2e` because they require docker, a build step, and are heavier.
 
 ## Future phases (TODO)
 
-- **CI integration**: Configure the e2e test scripts in CI with the Nix devShell so
-  `PLAYWRIGHT_BROWSERS_PATH` is available and docker is accessible.
+- **CI integration**: Run the e2e test scripts in CI after
+  `pnpm exec playwright install --with-deps chromium`, with docker accessible.

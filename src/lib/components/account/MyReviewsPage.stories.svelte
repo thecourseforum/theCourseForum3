@@ -2,7 +2,6 @@
     import { defineMeta } from "@storybook/addon-svelte-csf";
     import MyReviewsPage from "./MyReviewsPage.svelte";
     import type { UserReview } from "./MyReviewsPage.svelte";
-    import { ANONYMOUS_ME } from "$lib/types/me";
     import type { MePersonalization } from "$lib/types/me";
 
     const { Story } = defineMeta({

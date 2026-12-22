@@ -2,8 +2,8 @@
     import RatingStat from "$lib/components/ratings/RatingStat.svelte";
 
     let {
-        instructorId,
-        courseId,
+        instructorId: _instructorId,
+        courseId: _courseId,
         fullName,
         semesterLastTaught,
         times = null,
@@ -47,8 +47,8 @@
                     class="mt-2 flex flex-wrap gap-2"
                     aria-label="Section times"
                 >
-                    {#each timeEntries as [_section, sectionTimes]}
-                        {#each sectionTimes as time}
+                    {#each timeEntries as [section, sectionTimes] (section)}
+                        {#each sectionTimes as time, i (i)}
                             <span
                                 class="rounded bg-[var(--bg-muted)] px-2 py-0.5 text-xs text-[var(--fg-muted)]"
                                 >{time}</span

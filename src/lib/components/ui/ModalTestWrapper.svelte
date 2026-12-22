@@ -36,9 +36,7 @@
         {ariaLabelledBy}
         {onclose}
     >
-        {#snippet children()}
-            <p>{bodyText}</p>
-        {/snippet}
+        <p>{bodyText}</p>
         {#snippet footer()}
             <p>{footerText}</p>
         {/snippet}
@@ -53,8 +51,6 @@
         {ariaLabelledBy}
         {onclose}
     >
-        {#snippet children()}
-            <p>{bodyText}</p>
-        {/snippet}
+        <p>{bodyText}</p>
     </Modal>
 {/if}

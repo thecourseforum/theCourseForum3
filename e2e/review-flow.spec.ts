@@ -5,7 +5,7 @@ import { test, expect } from "@playwright/test";
  * authenticated session. Skipped by default.
  *
  * When enabled (cognito-local running), this test:
- * 1. Logs in as test@virginia.edu
+ * 1. Logs in as mst3k@virginia.edu
  * 2. Navigates to /reviews/new
  * 3. Fills and submits a review
  * 4. Verifies it appears on the course-instructor page
@@ -18,7 +18,7 @@ test.describe("Review submission flow", () => {
     }) => {
         // Login
         await page.goto("/auth/login");
-        await page.getByLabel(/email/i).fill("test@virginia.edu");
+        await page.getByLabel(/email/i).fill("mst3k@virginia.edu");
         await page.getByLabel(/password/i).fill("Test1234!");
         await page.getByRole("button", { name: /sign in/i }).click();
         await page.waitForURL("**/");

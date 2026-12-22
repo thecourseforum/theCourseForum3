@@ -33,7 +33,6 @@ storybook-static
 
 # Nix / pnpm home
 /.pnpm-home
-/result
 
 # vitest browser failure screenshots (transient, env-fragile)
 __screenshots__/
@@ -42,3 +41,8 @@ __screenshots__/
 test-results/
 playwright-report/
 .playwright/
+
+.direnv/
+
+# SST
+.sst

@@ -2,38 +2,89 @@ name: CI
 
 on:
     pull_request:
+    merge_group:
+        types: [checks_requested]
 
 permissions:
     contents: read
 
 jobs:
-    validate:
-        name: Check, lint, and unit tests
+    svelte-check:
+        name: SvelteKit and TypeScript checks
         runs-on: ubuntu-latest
 
         steps:
-            - name: Check out repository
-              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-            - name: Set up pnpm
-              uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-              with:
-                  version: 11
-
-            - name: Set up Node.js
-              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-              with:
-                  node-version: 22
-                  cache: pnpm
-
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+            - name: Set up project
+              uses: $/.github/actions/setup-project
 
             - name: Run SvelteKit and TypeScript checks
               run: pnpm check
 
+    lint:
+        name: Lint
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Set up project
+              uses: $/.github/actions/setup-project
+
+            - name: Sync generated SvelteKit files
+              run: pnpm exec svelte-kit sync
+
             - name: Run lint
               run: pnpm lint
 
+    unit-tests:
+        name: Unit tests
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Set up project
+              uses: $/.github/actions/setup-project
+
+            - name: Sync generated SvelteKit files
+              run: pnpm exec svelte-kit sync
+
             - name: Run unit tests
               run: pnpm test:unit
+
+    integration:
+        name: PostgreSQL integration tests
+        runs-on: ubuntu-latest
+
+        services:
+            postgres:
+                image: postgres:18.1
+                env:
+                    POSTGRES_USER: tcf
+                    POSTGRES_PASSWORD: tcf
+                    POSTGRES_DB: tcf_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U tcf -d tcf_test"
+                    --health-interval 3s
+                    --health-timeout 3s
+                    --health-retries 10
+
+        env:
+            DATABASE_URL: postgres://tcf:tcf@localhost:5432/tcf_test
+
+        steps:
+            - name: Set up project
+              uses: $/.github/actions/setup-project
+
+            - name: Install PostgreSQL client
+              run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+            - name: Enable PostgreSQL extensions
+              run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
+
+            - name: Initialize test database
+              run: bash scripts/compose-init.sh
+
+            - name: Load integration test fixtures
+              run: node --experimental-strip-types scripts/seed-test-recency.ts
+
+            - name: Run integration tests
+              run: pnpm test:integration

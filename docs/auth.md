@@ -123,7 +123,7 @@ sleep 2
 
 The script outputs the `COGNITO_USER_POOL_ID` and `COGNITO_CLIENT_ID` to add to your `.env`.
 
-**Test credentials:** `test@virginia.edu` / `Test1234!`
+**Test credentials:** `mst3k@virginia.edu` / `Test1234!`
 
 ### Alternative: Seed JSON
 

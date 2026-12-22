@@ -5,6 +5,7 @@
         ChevronsLeft,
         ChevronsRight,
     } from "@lucide/svelte";
+    import { SvelteURLSearchParams } from "svelte/reactivity";
 
     let {
         currentPage,
@@ -66,7 +67,7 @@
     function buildHref(pageNum: number): string {
         // Split baseHref into path and query string
         const [path, queryString] = baseHref.split("?");
-        const params = new URLSearchParams(queryString ?? "");
+        const params = new SvelteURLSearchParams(queryString ?? "");
         // Replace/add page param
         params.set("page", String(pageNum));
         const url = `${path}?${params.toString()}`;

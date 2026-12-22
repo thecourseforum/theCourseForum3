@@ -40,7 +40,7 @@
             inputmode="numeric"
             pattern="[0-9]*"
             placeholder="123456"
-            inputClass={inputClass}
+            {inputClass}
         />
 
         <button

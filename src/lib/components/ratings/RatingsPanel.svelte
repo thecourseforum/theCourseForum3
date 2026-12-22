@@ -34,20 +34,6 @@
         const quality = getRatingQuality(value, scale);
         return quality ?? "warning";
     }
-
-    let hasCoreRatings = $derived(
-        instructor !== null ||
-            enjoyability !== null ||
-            difficulty !== null ||
-            recommendability !== null,
-    );
-
-    let hasWorkload = $derived(
-        amountReading !== null ||
-            amountWriting !== null ||
-            amountGroup !== null ||
-            amountHomework !== null,
-    );
 </script>
 
 {#snippet content()}
@@ -135,11 +121,20 @@
 {/snippet}
 
 {#if embedded}
-    <div class="flex flex-col gap-5" role="region" aria-label="Ratings breakdown">
+    <div
+        class="flex flex-col gap-5"
+        role="region"
+        aria-label="Ratings breakdown"
+    >
         {@render content()}
     </div>
 {:else}
-    <Card class="flex flex-col gap-5" shadow={true} role="region" aria-label="Ratings breakdown">
+    <Card
+        class="flex flex-col gap-5"
+        shadow={true}
+        role="region"
+        aria-label="Ratings breakdown"
+    >
         {@render content()}
     </Card>
 {/if}

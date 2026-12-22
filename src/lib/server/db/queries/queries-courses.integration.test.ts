@@ -87,12 +87,24 @@ describe("getCourseByMnemonicNumber", () => {
 });
 
 describe("getCourseInstructors", () => {
+    it("excludes instructors whose only section is older than five years", async () => {
+        const course = await getCourseByMnemonicNumber("CS", 2100);
+        expect(course).not.toBeNull();
+
+        const instructors = await getCourseInstructors(course!.id, false);
+
+        expect(instructors.some((i) => i.lastName === "Wilson")).toBe(true);
+        expect(
+            instructors.some((i) => i.fullName === "Historical Instructor"),
+        ).toBe(false);
+    });
+
     it("returns instructors for CS 2100 with per-pair averages", async () => {
         // First get the course ID
         const course = await getCourseByMnemonicNumber("CS", 2100);
         expect(course).not.toBeNull();
 
-        const instructors = await getCourseInstructors(course!.id);
+        const instructors = await getCourseInstructors(course!.id, false);
 
         // CS 2100 has sections with instrIdx=0 (Wilson) in semesters 3,4,5
         // and instrIdx=1 (Garcia) in semester 2 (from sectionDefs[31])
@@ -118,7 +130,7 @@ describe("getCourseInstructors", () => {
 
     it("returns instructors ordered by most recent semester desc", async () => {
         const course = await getCourseByMnemonicNumber("CS", 2100);
-        const instructors = await getCourseInstructors(course!.id);
+        const instructors = await getCourseInstructors(course!.id, false);
 
         // Wilson taught most recently (Fall 2025), Garcia earlier (Spring 2023)
         if (instructors.length >= 2) {
@@ -131,11 +143,37 @@ describe("getCourseInstructors", () => {
             expect(wilsonIdx).toBeLessThan(garciaIdx);
         }
     });
+
+    it("uses the global current semester for latest mode", async () => {
+        const course = await getCourseByMnemonicNumber("CS", 2130);
+        expect(course).not.toBeNull();
+
+        // CS 2130 was last taught in Spring 2025; the current semester is Fall 2025.
+        expect(await getCourseInstructors(course!.id, true)).toHaveLength(0);
+        expect(await getCourseInstructors(course!.id, false)).toHaveLength(1);
+    });
 });
 
 describe("listCoursesBySubdepartment", () => {
+    it("excludes old-only courses in both recency modes", async () => {
+        const latest = await listCoursesBySubdepartment("PAG", {
+            latest: true,
+        });
+        const fiveYears = await listCoursesBySubdepartment("PAG", {
+            latest: false,
+        });
+
+        expect(latest.items.map((course) => course.number)).toEqual([9999]);
+        expect(fiveYears.total).toBe(21);
+        expect(fiveYears.items.some((course) => course.number === 9000)).toBe(
+            false,
+        );
+    });
+
     it("returns all CS courses paginated", async () => {
-        const result = await listCoursesBySubdepartment("CS");
+        const result = await listCoursesBySubdepartment("CS", {
+            latest: false,
+        });
 
         // CS subdepartment has 11 courses (indices 0-7 and 22-24)
         expect(result.total).toBe(11);
@@ -150,7 +188,9 @@ describe("listCoursesBySubdepartment", () => {
     });
 
     it("has correct computed averages per course", async () => {
-        const result = await listCoursesBySubdepartment("CS");
+        const result = await listCoursesBySubdepartment("CS", {
+            latest: false,
+        });
 
         // Find CS 2150 in the list (unaffected by mutation tests)
         const cs2150 = result.items.find((c) => c.number === 2150);
@@ -171,6 +211,7 @@ describe("listCoursesBySubdepartment", () => {
         const result = await listCoursesBySubdepartment("CS", {
             page: 1,
             pageSize: 3,
+            latest: false,
         });
 
         expect(result.items.length).toBe(3);
@@ -181,6 +222,7 @@ describe("listCoursesBySubdepartment", () => {
         const page2 = await listCoursesBySubdepartment("CS", {
             page: 2,
             pageSize: 3,
+            latest: false,
         });
         expect(page2.items.length).toBe(3);
         expect(page2.page).toBe(2);

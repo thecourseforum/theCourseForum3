@@ -20,7 +20,7 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
         href: string;
         text: string;
         source: string;
-    }> = [];
+    }>;
 
     try {
         const rows = await db.execute<{

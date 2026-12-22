@@ -26,116 +26,10 @@
 
         # Postgres client + server tools (psql, pg_dump, pg_restore, pg_ctl) for local DB work
         # and for loading ./latest.dump during the migration bootstrap.
-        postgresql = pkgs.postgresql_17;
+        postgresql = pkgs.postgresql_18;
 
         # treefmt-nix evaluation
         treefmtEval = treefmt-nix.lib.evalModule pkgs ./treefmt.nix;
-
-        # ─── App build derivation (pnpm + vite → adapter-node output) ───────
-        pnpmDeps = pkgs.fetchPnpmDeps {
-          pname = "sv-tcf3";
-          version = "0.0.1";
-          src = ./.;
-          hash = "sha256-qAG9mmxyVe7yWaS/UYzg3pl7LSBmB3Gj/k6qFxiMvNs=";
-          fetcherVersion = 4;
-        };
-
-        appBuild = pkgs.stdenv.mkDerivation {
-          pname = "sv-tcf3";
-          version = "0.0.1";
-
-          src = pkgs.lib.cleanSourceWith {
-            src = ./.;
-            filter =
-              path: type:
-              let
-                baseName = builtins.baseNameOf path;
-              in
-              !(builtins.elem baseName [
-                "node_modules"
-                ".svelte-kit"
-                "build"
-                "storybook-static"
-                ".pnpm-home"
-                ".jj"
-                ".git"
-                "result"
-              ]);
-          };
-
-          nativeBuildInputs = [
-            nodejs
-            pnpm
-            pkgs.pnpmConfigHook
-          ];
-
-          inherit pnpmDeps;
-
-          # pnpmConfigHook installs deps from the offline store.
-          # Then we run the SvelteKit vite build.
-          # DATABASE_URL is needed at build time because SvelteKit's postbuild
-          # analysis imports server modules that reference it. The value is not
-          # used — it's overridden at runtime via environment.
-          buildPhase = ''
-            runHook preBuild
-            export DATABASE_URL="postgres://build:build@localhost:5432/build"
-            pnpm build
-            runHook postBuild
-          '';
-
-          installPhase = ''
-            runHook preInstall
-
-            mkdir -p $out/app
-
-            # Copy adapter-node output
-            cp -r build $out/app/build
-            cp package.json $out/app/package.json
-
-            # Production node_modules: prune to production deps only
-            pnpm prune --prod
-            cp -r node_modules $out/app/node_modules
-
-            runHook postInstall
-          '';
-        };
-
-        # ─── Docker image (Nix-built via dockerTools) ───────────────────────
-        dockerImage = pkgs.dockerTools.buildLayeredImage {
-          name = "sv-tcf3";
-          tag = "latest";
-
-          contents = [
-            pkgs.dockerTools.caCertificates
-            nodejs
-          ];
-
-          config = {
-            WorkingDir = "/app";
-            Env = [
-              "NODE_ENV=production"
-              "PORT=3000"
-              "HOST=0.0.0.0"
-            ];
-            ExposedPorts = {
-              "3000/tcp" = { };
-            };
-            Entrypoint = [
-              "${nodejs}/bin/node"
-              "/app/build/index.js"
-            ];
-            Labels = {
-              "org.opencontainers.image.title" = "sv-tcf3";
-              "org.opencontainers.image.description" = "theCourseForum SvelteKit application";
-              "org.opencontainers.image.source" = "https://github.com/thecourseforum/sv-tcf3";
-            };
-          };
-
-          extraCommands = ''
-            mkdir -p app
-            cp -r ${appBuild}/app/* app/
-          '';
-        };
       in
       {
         # `nix fmt` — runs treefmt (prettier + nixfmt) over the whole repo.
@@ -158,7 +52,7 @@
             pkgs.jq
             # Formatting tools available directly in the devShell
             treefmtEval.config.build.wrapper
-            pkgs.nixfmt-rfc-style
+            pkgs.nixfmt
             # Playwright browsers (Nix-built, pinned to playwright-driver version)
             pkgs.playwright-driver.browsers
           ];
@@ -181,10 +75,6 @@
             echo "  Playwright browsers: $PLAYWRIGHT_BROWSERS_PATH"
           '';
         };
-
-        # `nix build .#dockerImage` — reproducible production Docker image.
-        packages.dockerImage = dockerImage;
-        packages.default = dockerImage;
       }
     );
 }

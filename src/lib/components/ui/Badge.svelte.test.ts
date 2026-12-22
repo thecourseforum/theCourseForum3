@@ -5,7 +5,7 @@ import BadgeTestWrapper from "./BadgeTestWrapper.svelte";
 
 describe("Badge", () => {
     it("renders children text", async () => {
-        const screen = await render(BadgeTestWrapper, {
+        await render(BadgeTestWrapper, {
             text: "New",
             variant: "default",
         });

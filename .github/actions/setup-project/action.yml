@@ -1,0 +1,20 @@
+name: Set up project
+description: Check out tCF3 and install its pinned dependencies
+runs:
+    using: composite
+    steps:
+        - name: Check out repository
+          uses: actions/checkout@v4.4.0
+
+        - name: Set up pnpm
+          uses: pnpm/action-setup@v5.0.0
+
+        - name: Set up Node.js
+          uses: actions/setup-node@v4.4.0
+          with:
+              node-version: 22
+              cache: pnpm
+
+        - name: Install dependencies
+          shell: bash
+          run: pnpm install --frozen-lockfile

@@ -46,9 +46,7 @@
 />
 
 <Story name="SmallScreenCompact">
-    {#snippet children()}
-        <div class="max-w-[320px]">
-            <StatsCardTrio rating={4.5} difficulty={3.0} gpa={3.72} />
-        </div>
-    {/snippet}
+    <div class="max-w-[320px]">
+        <StatsCardTrio rating={4.5} difficulty={3.0} gpa={3.72} />
+    </div>
 </Story>

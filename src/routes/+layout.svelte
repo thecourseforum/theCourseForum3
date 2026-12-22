@@ -1,5 +1,6 @@
 <script lang="ts">
     import { onMount, setContext } from "svelte";
+    import { SvelteSet } from "svelte/reactivity";
     import "../app.css";
     import { page } from "$app/state";
     import AppLayout from "$lib/components/layout/AppLayout.svelte";
@@ -15,7 +16,7 @@
     let me = $state<MePersonalization>({
         ...ANONYMOUS_ME,
         votes: {},
-        ownedReviewIds: new Set(),
+        ownedReviewIds: new SvelteSet(),
     });
 
     const meContext: MeContext = {
@@ -25,14 +26,17 @@
             me.isAuthenticated = false;
             me.user = null;
             me.votes = {};
-            me.ownedReviewIds = new Set();
+            me.ownedReviewIds = new SvelteSet();
         },
         setVote(reviewId, vote) {
-            me.votes = { ...me.votes, ...(vote === 0 ? {} : { [reviewId]: vote }) };
+            me.votes = {
+                ...me.votes,
+                ...(vote === 0 ? {} : { [reviewId]: vote }),
+            };
             if (vote === 0) delete me.votes[reviewId];
         },
         setOwned(reviewId, owned) {
-            const ownedReviewIds = new Set(me.ownedReviewIds);
+            const ownedReviewIds = new SvelteSet(me.ownedReviewIds);
             if (owned) ownedReviewIds.add(reviewId);
             else ownedReviewIds.delete(reviewId);
             me.ownedReviewIds = ownedReviewIds;
@@ -73,7 +77,7 @@
             me.isAuthenticated = true;
             me.user = data.user;
             me.votes = data.votes;
-            me.ownedReviewIds = new Set(data.ownedReviewIds);
+            me.ownedReviewIds = new SvelteSet(data.ownedReviewIds);
         } catch {
             // Keep the anonymous shell if personalization is unavailable.
         }

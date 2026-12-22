@@ -26,7 +26,10 @@
     );
 </script>
 
-<PageContainer as="main" class="flex flex-col items-center gap-12 py-12 sm:py-16">
+<PageContainer
+    as="main"
+    class="flex flex-col items-center gap-12 py-12 sm:py-16"
+>
     <!-- Hero Section -->
     <section
         class="flex w-full max-w-3xl flex-col items-center gap-6 text-center"

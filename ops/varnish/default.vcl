@@ -3,13 +3,12 @@ vcl 4.1;
 import xkey;
 
 backend default {
-    .host = "app";
-    .port = "3000";
+    .host = "host.docker.internal";
+    .port = "5173";
 }
 
 # ACL for purge requests (only from app container / internal network)
 acl purge {
-    "app";
     "localhost";
     "172.16.0.0"/12;
     "192.168.0.0"/16;

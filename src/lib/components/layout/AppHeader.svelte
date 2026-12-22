@@ -30,6 +30,11 @@
                 "data-theme",
                 darkMode ? "dark" : "light",
             );
+            try {
+                localStorage.setItem("theme", darkMode ? "dark" : "light");
+            } catch {
+                // Keep the toggle working when browser storage is unavailable.
+            }
         }
     }
 
@@ -118,9 +123,7 @@
                 ? "Switch to light theme"
                 : "Switch to dark theme"}
         >
-            {#snippet children()}
-                <Icon name={darkMode ? "Sun" : "Moon"} size="sm" />
-            {/snippet}
+            <Icon name={darkMode ? "Sun" : "Moon"} size="sm" />
         </Button>
 
         <!-- User menu / Sign in -->
@@ -140,48 +143,44 @@
                         )}{me.user?.lastName?.charAt(0)}
                     </span>
                 {/snippet}
-                {#snippet children()}
-                    <div class="px-3 py-2 border-b border-[var(--border)]">
-                        <p class="text-sm font-medium text-[var(--fg)]">
-                            {me.user?.firstName}
-                            {me.user?.lastName}
-                        </p>
-                        <p class="text-xs text-[var(--fg-muted)]">
-                            {me.user?.email}
-                        </p>
-                    </div>
-                    <a
-                        href="/profile"
-                        role="menuitem"
-                        class="block px-3 py-2 text-sm text-[var(--fg)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
-                    >
-                        My Profile
-                    </a>
-                    <a
-                        href="/profile/reviews"
-                        role="menuitem"
-                        class="block px-3 py-2 text-sm text-[var(--fg)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
-                    >
-                        My Reviews
-                    </a>
-                    <div class="border-t border-[var(--border)] mt-1 pt-1">
-                        <form method="post" action="/auth/logout">
-                            <button
-                                type="submit"
-                                role="menuitem"
-                                class="w-full text-left block px-3 py-2 text-sm text-[var(--danger)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
-                            >
-                                Sign Out
-                            </button>
-                        </form>
-                    </div>
-                {/snippet}
+                <div class="px-3 py-2 border-b border-[var(--border)]">
+                    <p class="text-sm font-medium text-[var(--fg)]">
+                        {me.user?.firstName}
+                        {me.user?.lastName}
+                    </p>
+                    <p class="text-xs text-[var(--fg-muted)]">
+                        {me.user?.email}
+                    </p>
+                </div>
+                <a
+                    href="/profile"
+                    role="menuitem"
+                    class="block px-3 py-2 text-sm text-[var(--fg)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
+                >
+                    My Profile
+                </a>
+                <a
+                    href="/profile/reviews"
+                    role="menuitem"
+                    class="block px-3 py-2 text-sm text-[var(--fg)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
+                >
+                    My Reviews
+                </a>
+                <div class="border-t border-[var(--border)] mt-1 pt-1">
+                    <form method="post" action="/auth/logout">
+                        <button
+                            type="submit"
+                            role="menuitem"
+                            class="w-full text-left block px-3 py-2 text-sm text-[var(--danger)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
+                        >
+                            Sign Out
+                        </button>
+                    </form>
+                </div>
             </Dropdown>
         {:else}
             <Button variant="primary" size="sm" href="/auth/login">
-                {#snippet children()}
-                    Sign In
-                {/snippet}
+                Sign In
             </Button>
         {/if}
 

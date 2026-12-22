@@ -21,8 +21,9 @@ import {
     purgeTags,
     NoopPurger,
     VarnishXkeyPurger,
-    CdnCacheTagPurger,
+    CloudFrontCacheTagPurger,
 } from "./purge";
+import type { CloudFrontClient } from "@aws-sdk/client-cloudfront";
 
 describe("getPurger", () => {
     beforeEach(() => {
@@ -54,16 +55,17 @@ describe("getPurger", () => {
         expect(purger).toBeInstanceOf(VarnishXkeyPurger);
     });
 
-    it("returns CdnCacheTagPurger for 'fastly'", () => {
-        process.env.CACHE_PURGE_BACKEND = "fastly";
+    it("returns CloudFrontCacheTagPurger for 'cloudfront'", () => {
+        process.env.CACHE_PURGE_BACKEND = "cloudfront";
         const purger = getPurger();
-        expect(purger).toBeInstanceOf(CdnCacheTagPurger);
+        expect(purger).toBeInstanceOf(CloudFrontCacheTagPurger);
     });
 
-    it("returns CdnCacheTagPurger for 'cloudflare'", () => {
+    it("returns NoopPurger for removed 'fastly' and 'cloudflare' backends", () => {
+        process.env.CACHE_PURGE_BACKEND = "fastly";
+        expect(getPurger()).toBeInstanceOf(NoopPurger);
         process.env.CACHE_PURGE_BACKEND = "cloudflare";
-        const purger = getPurger();
-        expect(purger).toBeInstanceOf(CdnCacheTagPurger);
+        expect(getPurger()).toBeInstanceOf(NoopPurger);
     });
 
     it("is case-insensitive for backend selection", () => {
@@ -79,6 +81,68 @@ describe("NoopPurger", () => {
         await expect(
             purger.purge(["course:1", "search"]),
         ).resolves.toBeUndefined();
+    });
+});
+
+describe("CloudFrontCacheTagPurger", () => {
+    beforeEach(() => {
+        delete process.env.CLOUDFRONT_DISTRIBUTION_ID;
+    });
+
+    function fakeClient() {
+        const send = vi.fn().mockResolvedValue({});
+        return { send, client: { send } as unknown as CloudFrontClient };
+    }
+
+    it("creates a tag invalidation with #-prefixed tags", async () => {
+        const { send, client } = fakeClient();
+        const purger = new CloudFrontCacheTagPurger("E123", client);
+
+        await purger.purge(["course:1", "subdept:CS"]);
+
+        expect(send).toHaveBeenCalledTimes(1);
+        const input = send.mock.calls[0][0].input;
+        expect(input.DistributionId).toBe("E123");
+        expect(input.InvalidationBatch.Paths).toEqual({
+            Quantity: 2,
+            Items: ["#course:1", "#subdept:CS"],
+        });
+        expect(input.InvalidationBatch.CallerReference).toEqual(
+            expect.any(String),
+        );
+    });
+
+    it("uses a unique CallerReference per invalidation", async () => {
+        const { send, client } = fakeClient();
+        const purger = new CloudFrontCacheTagPurger("E123", client);
+
+        await purger.purge(["course:1"]);
+        await purger.purge(["course:1"]);
+
+        const [first, second] = send.mock.calls.map(
+            (call) => call[0].input.InvalidationBatch.CallerReference,
+        );
+        expect(first).not.toBe(second);
+    });
+
+    it("reads the distribution ID from CLOUDFRONT_DISTRIBUTION_ID", async () => {
+        process.env.CLOUDFRONT_DISTRIBUTION_ID = "EENV";
+        const { send, client } = fakeClient();
+        const purger = new CloudFrontCacheTagPurger(undefined, client);
+
+        await purger.purge(["search"]);
+
+        expect(send.mock.calls[0][0].input.DistributionId).toBe("EENV");
+    });
+
+    it("throws when no distribution ID is configured", async () => {
+        const { send, client } = fakeClient();
+        const purger = new CloudFrontCacheTagPurger(undefined, client);
+
+        await expect(purger.purge(["search"])).rejects.toThrow(
+            "CLOUDFRONT_DISTRIBUTION_ID",
+        );
+        expect(send).not.toHaveBeenCalled();
     });
 });
 

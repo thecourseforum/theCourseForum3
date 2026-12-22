@@ -1,5 +1,6 @@
 <script lang="ts">
     let {
+        semCode: _semCode,
         number,
         type,
         units = null,
@@ -8,7 +9,6 @@
         enrollmentLimit,
         waitlistTaken,
         waitlistLimit,
-        semCode,
         href,
     }: {
         number: string;

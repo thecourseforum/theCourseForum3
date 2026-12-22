@@ -8,15 +8,7 @@
 
 ## How to format
 
-### Whole repo (preferred)
-
-```sh
-nix fmt
-```
-
-This invokes treefmt which runs prettier (for JS/TS/Svelte/CSS/JSON/MD/HTML/YAML) and nixfmt (for \*.nix). It picks up `.prettierrc` including the svelte and tailwind plugins from `node_modules`.
-
-### Web files only (inside devshell)
+### Web files (no Nix needed)
 
 ```sh
 pnpm run format
@@ -24,12 +16,31 @@ pnpm run format
 
 Equivalent to `prettier --write .` using the project-local prettier with plugins.
 
+### Whole repo, including \*.nix (Nix users)
+
+```sh
+nix fmt
+```
+
+This invokes treefmt which runs prettier (for JS/TS/Svelte/CSS/JSON/MD/HTML/YAML) and nixfmt (for \*.nix). It picks up `.prettierrc` including the svelte and tailwind plugins from `node_modules`.
+
 ### Check without writing
 
 ```sh
-pnpm run lint        # prettier --check + eslint
-nix flake check      # treefmt idempotency check (CI-ready)
+pnpm run lint        # prettier --check + eslint (what CI runs)
+nix flake check      # treefmt idempotency check (Nix users)
 ```
+
+## Local checks with prek
+
+`pnpm install` includes prek as a dev dependency. It uses the project's existing
+Prettier and ESLint versions to check files without rewriting them.
+
+- **Git:** Run `pnpm exec prek install` once per checkout to check staged files on commit.
+- **Jujutsu:** Git hooks don't run for `jj` commands. Keep using `jj fix` to format
+  and run `pnpm exec prek run --all-files` manually to check the checkout.
+
+CI still runs `pnpm run lint` over the whole repo.
 
 ## treefmt setup
 
@@ -79,11 +90,11 @@ patterns = ["glob:**/*.nix"]
 ### Usage
 
 ```sh
-nix develop          # enter devshell (required for node_modules + nixfmt)
+nix develop          # enter devshell (provides nixfmt)
 jj fix               # format all changed files in the working copy
 jj fix -s @-        # also fix the parent commit
 ```
 
 ### Prerequisite
 
-`jj fix` requires `node_modules/.bin/prettier` and `nixfmt` to be on PATH. Both are available inside `nix develop`. If you run `jj fix` outside the devshell, prettier will fail to resolve.
+`jj fix` requires `node_modules/.bin/prettier` (from `pnpm install`) and `nixfmt` on PATH. `nixfmt` comes from `nix develop`. Without Nix, use `pnpm run format` instead.

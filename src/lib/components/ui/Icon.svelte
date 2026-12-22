@@ -1,6 +1,5 @@
 <script lang="ts">
-    import { icons } from "@lucide/svelte";
-    import type { Component } from "svelte";
+    import { icons, type LucideIcon } from "@lucide/svelte";
 
     let {
         name,
@@ -24,7 +23,7 @@
     let pixelSize = $derived(typeof size === "number" ? size : sizeMap[size]);
 
     let IconComponent = $derived(
-        (icons as Record<string, Component<any>>)[name] ?? null,
+        (icons as Partial<Record<string, LucideIcon>>)[name] ?? null,
     );
 </script>
 

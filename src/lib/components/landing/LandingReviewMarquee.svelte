@@ -36,8 +36,8 @@
             style:animation-play-state={isPaused ? "paused" : "running"}
         >
             <!-- Duplicate items for seamless loop -->
-            {#each [0, 1] as _set}
-                {#each items as item}
+            {#each [0, 1] as set (set)}
+                {#each items as item, i (i)}
                     <a
                         href={item.href}
                         class="group flex w-72 shrink-0 flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"

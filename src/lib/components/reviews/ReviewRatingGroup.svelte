@@ -36,7 +36,7 @@
         role="radiogroup"
         aria-label="{label} rating from 1 to 5"
     >
-        {#each [1, 2, 3, 4, 5] as rating}
+        {#each [1, 2, 3, 4, 5] as rating (rating)}
             <button
                 type="button"
                 role="radio"

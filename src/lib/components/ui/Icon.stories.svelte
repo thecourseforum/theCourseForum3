@@ -40,7 +40,7 @@
 </Story>
 
 <Story name="MoonSun" args={{ name: "Moon", size: "md" }}>
-    {#snippet template(args: StoryArgs)}
+    {#snippet template()}
         <div class="flex items-center gap-4 p-4">
             <div class="flex items-center gap-2">
                 <Icon name="Moon" size="md" />
@@ -55,7 +55,7 @@
 </Story>
 
 <Story name="SocialIcons" args={{ name: "Globe", size: "md" }}>
-    {#snippet template(args: StoryArgs)}
+    {#snippet template()}
         <div class="flex items-center gap-4 p-4">
             <Icon name="Globe" size="md" />
             <Icon name="Mail" size="md" />
@@ -67,7 +67,7 @@
 </Story>
 
 <Story name="AllSizes" args={{ name: "Search", size: "md" }}>
-    {#snippet template(args: StoryArgs)}
+    {#snippet template()}
         <div class="flex items-center gap-4 p-4">
             <div class="flex flex-col items-center gap-1">
                 <Icon name="Search" size="xs" />

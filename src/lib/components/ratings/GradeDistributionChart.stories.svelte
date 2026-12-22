@@ -122,16 +122,14 @@
 />
 
 <Story name="ToggleInteraction">
-    {#snippet children()}
-        <div class="max-w-md">
-            <p class="mb-2 text-sm text-stone-500">
-                Click Bar/Pie buttons to toggle view mode:
-            </p>
-            <GradeDistributionChart
-                grades={mixedGrades}
-                averageGpa={3.52}
-                totalEnrolled={200}
-            />
-        </div>
-    {/snippet}
+    <div class="max-w-md">
+        <p class="mb-2 text-sm text-stone-500">
+            Click Bar/Pie buttons to toggle view mode:
+        </p>
+        <GradeDistributionChart
+            grades={mixedGrades}
+            averageGpa={3.52}
+            totalEnrolled={200}
+        />
+    </div>
 </Story>

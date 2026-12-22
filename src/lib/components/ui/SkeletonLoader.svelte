@@ -31,7 +31,7 @@
     const defaultWidth = $derived(variant === "avatar" ? undefined : "100%");
 </script>
 
-{#each { length: count } as _, i}
+{#each { length: count } as _, i (i)}
     <div
         class="skeleton-shimmer bg-[var(--bg-muted)] {variantClasses} {className}"
         style:width={width ?? defaultWidth}

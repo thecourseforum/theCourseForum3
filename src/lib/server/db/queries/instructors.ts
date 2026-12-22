@@ -99,6 +99,19 @@ export async function getInstructorById(
     `);
     const currentSemNumber = currentSem?.number ?? 0;
 
+    // Teaching status covers all sections, regardless of course-list filtering or page.
+    const [teachingRow] = await db.execute<{ is_teaching: boolean }>(sql`
+        SELECT EXISTS (
+            SELECT 1
+            FROM section_instructor si
+            JOIN section s ON s.id = si.section_id
+            JOIN semester sem ON sem.id = s.semester_id
+            WHERE si.instructor_id = ${id}
+              AND sem.number = ${currentSemNumber}
+        ) AS is_teaching
+    `);
+    const isTeachingCurrentSemester = teachingRow.is_teaching;
+
     // Build semester filter for course listing
     const semesterFilter = latest
         ? sql`AND latest_sem.number = ${currentSemNumber}`
@@ -144,7 +157,6 @@ export async function getInstructorById(
         review_count: string;
         latest_semester_season: string;
         latest_semester_year: number;
-        latest_semester_number: number;
     }>(sql`
         WITH instructor_courses AS (
             SELECT DISTINCT c.id AS course_id
@@ -181,8 +193,7 @@ export async function getInstructorById(
                 WHERE r.course_id = c.id AND r.instructor_id = ${id} AND r.hidden = false
             ) AS review_count,
             latest_sem.season AS latest_semester_season,
-            latest_sem.year AS latest_semester_year,
-            latest_sem.number AS latest_semester_number
+            latest_sem.year AS latest_semester_year
         FROM instructor_courses ic
         JOIN course c ON c.id = ic.course_id
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
@@ -199,11 +210,6 @@ export async function getInstructorById(
         ORDER BY sd.name ASC, c.number ASC
         LIMIT ${PAGE_SIZE} OFFSET ${offset}
     `);
-
-    // Check if any course in the result set is from the current semester
-    const isTeachingCurrentSemester = courseRows.some(
-        (r) => r.latest_semester_number === currentSemNumber,
-    );
 
     const courses: InstructorCourseBreakdown[] = courseRows.map((r) => ({
         courseId: r.course_id,

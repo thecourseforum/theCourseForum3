@@ -18,11 +18,11 @@
     }
 
     let {
+        mode: _mode,
         totalReviewsWritten = 0,
         totalReviewUpvotes = 0,
         averageReviewRating = null,
         reviews = { items: [], currentPage: 1, totalPages: 1 },
-        mode = "courses",
         me = ANONYMOUS_ME,
         onPageChange,
         onVote,

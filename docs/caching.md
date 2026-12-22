@@ -10,14 +10,14 @@ create/delete/vote) purges the relevant cache tags.
 
 Every public-cacheable response emits THREE cache-related headers:
 
-| Header          | Format                                                    | Consumer                                |
-| --------------- | --------------------------------------------------------- | --------------------------------------- |
-| `Cache-Control` | `public, s-maxage=604800, stale-while-revalidate=86400`   | All HTTP caches                         |
-| `Cache-Tag`     | `course:123, instructor:45, subdept:CS` (comma-separated) | Cloudflare / Fastly CDN cache-tag purge |
-| `xkey`          | `course:123 instructor:45 subdept:CS` (space-separated)   | Varnish xkey vmod                       |
+| Header          | Format                                                    | Consumer                             |
+| --------------- | --------------------------------------------------------- | ------------------------------------ |
+| `Cache-Control` | `public, s-maxage=604800, stale-while-revalidate=86400`   | All HTTP caches                      |
+| `Cache-Tag`     | `course:123, instructor:45, subdept:CS` (comma-separated) | CloudFront invalidation by cache tag |
+| `xkey`          | `course:123 instructor:45 subdept:CS` (space-separated)   | Varnish xkey vmod                    |
 
 Both `Cache-Tag` and `xkey` are emitted simultaneously so the same app works
-with Varnish locally and a CDN in production without code changes.
+with Varnish locally and CloudFront in production without code changes.
 
 Private responses (per-user data) emit only:
 
@@ -93,12 +93,36 @@ A `global` purge evicts the entire cache. Use sparingly (admin batch jobs only).
 
 Selection via `CACHE_PURGE_BACKEND` env var:
 
-| Value        | Backend             | Mechanism                                  |
-| ------------ | ------------------- | ------------------------------------------ |
-| `none`       | `NoopPurger`        | Logs in dev, no-op in prod (safe default)  |
-| `varnish`    | `VarnishXkeyPurger` | `PURGE` request with `xkey-purge` header   |
-| `fastly`     | `CdnCacheTagPurger` | `POST /service/<id>/purge` + Surrogate-Key |
-| `cloudflare` | `CdnCacheTagPurger` | `POST /zones/<id>/purge_cache` + JSON tags |
+| Value        | Backend                    | Mechanism                                              |
+| ------------ | -------------------------- | ------------------------------------------------------ |
+| `none`       | `NoopPurger`               | Logs in dev, no-op in prod (safe default)              |
+| `varnish`    | `VarnishXkeyPurger`        | `PURGE` request with `xkey-purge` header               |
+| `cloudfront` | `CloudFrontCacheTagPurger` | `CreateInvalidation` with `#tag` paths (tag, not path) |
+
+## CloudFront — Production
+
+Production runs behind an SST `Router` whose CloudFront distribution has
+[`CacheTagConfig`](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/invalidation-by-tags.html)
+set to `HeaderName: Cache-Tag` (see `sst.config.ts`). CloudFront reads the
+`Cache-Tag` header on origin responses and indexes each cached object by its tags.
+
+On purge, `CloudFrontCacheTagPurger` calls `CreateInvalidation` on
+`CLOUDFRONT_DISTRIBUTION_ID` with each tag prefixed by `#` (e.g. `#course:123`).
+Multiple tags in one request are OR'd; every cached variant of a tagged object
+is invalidated. Path invalidation is never used.
+
+CloudFront limits to keep in mind:
+
+- At most 50 tags per cached object (extra tags are ignored), 256 characters per tag.
+- Tags are case-insensitive and may contain ASCII 33–126 except commas.
+- Each tag counts as one invalidation path toward CloudFront's invalidation quotas and pricing.
+
+The SST server function gets `CACHE_PURGE_BACKEND=cloudfront`,
+`CLOUDFRONT_DISTRIBUTION_ID`, and an IAM policy allowing
+`cloudfront:CreateInvalidation` on that distribution only.
+
+`CacheTagConfig` requires the Pulumi AWS provider ≥ 7.31.0, so `sst.config.ts`
+pins `providers.aws.version` (SST v4 bundles 7.20.0).
 
 **Best-effort guarantee:** `purgeTags()` catches and logs any purge failure.
 Write operations (review create/delete/vote) NEVER fail due to cache issues.
@@ -116,13 +140,12 @@ vcl 4.1;
 import xkey;
 
 backend default {
-    .host = "app";
-    .port = "3000";
+    .host = "host.docker.internal";
+    .port = "5173";
 }
 
 # ACL for purge requests (only from app container)
 acl purge {
-    "app";
     "localhost";
     "172.16.0.0"/12;
 }
@@ -202,11 +225,11 @@ services:
     varnish:
         image: varnish:7.6
         ports:
-            - "6081:80"
+            - "8080:80"
         volumes:
-            - ./docker/varnish/default.vcl:/etc/varnish/default.vcl:ro
-        depends_on:
-            - app
+            - ./ops/varnish/default.vcl:/etc/varnish/default.vcl:ro
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
         environment:
             VARNISH_SIZE: 256m
         command: >

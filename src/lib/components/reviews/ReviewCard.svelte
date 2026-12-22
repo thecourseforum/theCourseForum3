@@ -33,7 +33,14 @@
         onVote,
         onDelete,
     }: {
-        review: ReviewData;
+        review: Omit<
+            ReviewData,
+            | "rating"
+            | "amountReading"
+            | "amountWriting"
+            | "amountGroup"
+            | "amountHomework"
+        >;
         subjectLink?: { href: string; label: string };
         categoryLabels?: { instructor: string; difficulty: string };
         isOwned?: boolean;
@@ -165,7 +172,7 @@
     <!-- Category ratings grid: Instructor, Enjoyability, Recommend, Difficulty, Hours/Week -->
     {#if categories.length > 0}
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-y-2 gap-x-4 mb-4">
-            {#each categories as cat}
+            {#each categories as cat, i (i)}
                 <div class="flex items-baseline justify-between gap-2">
                     <span
                         class="text-[var(--fg-muted)] text-xs uppercase tracking-wide"

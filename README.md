@@ -1,14 +1,17 @@
 # sv-tcf3
 
 theCourseForum, rebuilt with SvelteKit. A read-heavy UVA course-review site:
-SvelteKit (Svelte 5 runes, adapter-node) · Drizzle ORM + Postgres · Tailwind v4 ·
-Storybook · all tooling via a **Nix dev shell** · production **Docker image built by Nix**.
+SvelteKit (Svelte 5 runes, adapter-auto → SST) · Drizzle ORM + Postgres · Tailwind v4 ·
+Storybook · optional **Nix dev shell** · production deployed to AWS with **SST**.
 
-## Quick start (everything runs through Nix — no system node/pnpm needed)
+## Quick start
+
+Requires Node 22 and Docker. pnpm is pinned via `packageManager` in `package.json`.
 
 ```bash
-nix develop                 # enter the dev shell (node 22, pnpm 11, postgres client, docker-compose)
+corepack enable             # provides the pinned pnpm
 pnpm install
+pnpm exec playwright install  # browsers for e2e tests
 docker compose up -d db     # local Postgres
 pnpm run db:migrate         # apply migrations 0000→0003 (idiomatic schema)
 pnpm run db:seed            # small synthetic dev dataset (no 21MB dump needed)
@@ -16,14 +19,19 @@ pnpm run dev                # http://localhost:5173
 pnpm run storybook          # component library, http://localhost:6006
 ```
 
-`nix fmt` formats the whole repo (prettier 4-space/double-quote + nixfmt via treefmt);
-`jj fix` runs the same formatters on changed files.
+`pnpm run format` formats the repo (prettier 4-space/double-quote).
 
-## Run the full stack (app + Postgres + Varnish + cognito-local)
+### Nix users
+
+`nix develop` provides node 22, pnpm 11, the Postgres client, docker-compose, and Nix-built Playwright browsers
+(skip `corepack enable` and `playwright install`). `nix fmt` also runs nixfmt via treefmt; `jj fix` runs the same
+formatters on changed files.
+
+## Run the full stack (Postgres + Varnish + cognito-local, app on the host)
 
 ```bash
-nix build .#dockerImage && docker load < result   # build the prod image with Nix
-docker compose up                                  # app behind Varnish on :8080
+docker compose up -d        # Postgres, Varnish, cognito-local
+pnpm run dev --host         # app on :5173, behind Varnish on :8080
 ```
 
 See [`docs/deploy.md`](docs/deploy.md).

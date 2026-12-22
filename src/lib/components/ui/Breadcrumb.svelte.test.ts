@@ -67,7 +67,7 @@ describe("Breadcrumb", () => {
     });
 
     it("uses a nav element with aria-label Breadcrumb", async () => {
-        const screen = await render(Breadcrumb, {
+        await render(Breadcrumb, {
             items: [{ label: "Home", href: "/" }, { label: "Page" }],
         });
 

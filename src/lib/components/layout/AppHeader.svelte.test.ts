@@ -1,10 +1,50 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 import AppHeader from "./AppHeader.svelte";
 import type { MePersonalization } from "$lib/types/me";
 
 describe("AppHeader", () => {
+    afterEach(() => {
+        localStorage.removeItem("theme");
+        document.documentElement.removeAttribute("data-theme");
+    });
+
+    it("persists both dark and light theme selections", async () => {
+        document.documentElement.setAttribute("data-theme", "light");
+        await render(AppHeader);
+
+        await page
+            .getByRole("button", { name: "Switch to dark theme" })
+            .click();
+        expect(document.documentElement.getAttribute("data-theme")).toBe(
+            "dark",
+        );
+        expect(localStorage.getItem("theme")).toBe("dark");
+
+        await page
+            .getByRole("button", { name: "Switch to light theme" })
+            .click();
+        expect(document.documentElement.getAttribute("data-theme")).toBe(
+            "light",
+        );
+        expect(localStorage.getItem("theme")).toBe("light");
+    });
+
+    it("initializes the toggle from the theme restored at startup", async () => {
+        localStorage.setItem("theme", "dark");
+        document.documentElement.setAttribute("data-theme", "dark");
+        await render(AppHeader);
+
+        await page
+            .getByRole("button", { name: "Switch to light theme" })
+            .click();
+        expect(document.documentElement.getAttribute("data-theme")).toBe(
+            "light",
+        );
+        expect(localStorage.getItem("theme")).toBe("light");
+    });
+
     it("renders logo link with home href and aria-label", async () => {
         await render(AppHeader);
 

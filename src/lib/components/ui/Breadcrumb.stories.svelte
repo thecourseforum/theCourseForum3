@@ -55,19 +55,17 @@
 />
 
 <Story name="HoverState">
-    {#snippet children()}
-        <div class="p-4">
-            <p class="text-sm text-[var(--fg-muted)] mb-3">
-                Hover over the links to see the hover state transition.
-            </p>
-            <Breadcrumb
-                items={[
-                    { label: "Home", href: "/" },
-                    { label: "Courses", href: "/courses" },
-                    { label: "Computer Science", href: "/courses/cs" },
-                    { label: "CS 3240" },
-                ]}
-            />
-        </div>
-    {/snippet}
+    <div class="p-4">
+        <p class="text-sm text-[var(--fg-muted)] mb-3">
+            Hover over the links to see the hover state transition.
+        </p>
+        <Breadcrumb
+            items={[
+                { label: "Home", href: "/" },
+                { label: "Courses", href: "/courses" },
+                { label: "Computer Science", href: "/courses/cs" },
+                { label: "CS 3240" },
+            ]}
+        />
+    </div>
 </Story>

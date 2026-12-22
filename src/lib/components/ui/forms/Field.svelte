@@ -27,12 +27,16 @@
         labelClass?: string;
         contentClass?: string;
         controlClass?: string;
-        children: Snippet<[{
-            id: string;
-            invalid: boolean;
-            describedBy?: string;
-            controlClass: string;
-        }]>;
+        children: Snippet<
+            [
+                {
+                    id: string;
+                    invalid: boolean;
+                    describedBy?: string;
+                    controlClass: string;
+                },
+            ]
+        >;
         hintSlot?: Snippet;
         errorSlot?: Snippet;
         labelExtra?: Snippet;
@@ -49,7 +53,10 @@
 
 <div class="space-y-1.5 {contentClass}">
     <div class="flex items-center justify-between gap-3">
-        <label for={id} class="block text-sm font-medium text-[var(--fg)] {labelClass}">
+        <label
+            for={id}
+            class="block text-sm font-medium text-[var(--fg)] {labelClass}"
+        >
             {label}
             {#if required}
                 <span class="text-[var(--danger)]" aria-hidden="true"> *</span>

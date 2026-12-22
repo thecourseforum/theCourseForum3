@@ -15,7 +15,7 @@ The migrations are **not** managed by `drizzle-kit migrate` in the normal way be
 the data must be loaded between migration 0000 and 0001. The bootstrap script handles this:
 
 ```bash
-# From the project root, inside the Nix devshell:
+# From the project root, with psql and pg_restore on PATH (the Nix devshell provides both):
 DATABASE_URL=postgres://user:pass@host:port/dbname ./scripts/db-bootstrap.sh /path/to/latest.dump
 ```
 

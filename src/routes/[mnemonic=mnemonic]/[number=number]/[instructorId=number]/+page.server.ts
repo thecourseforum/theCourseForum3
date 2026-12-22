@@ -4,7 +4,7 @@ import {
     getCourseByMnemonicNumber,
     getInstructorById,
     getPaginatedReviewsForCourseInstructor,
-    countReviewsForCourseInstructor,
+    getCourseInstructorReviewStats,
     getCourseInstructorGrades,
     getSectionsForCourseInstructor,
     getReviewLLMSummary,
@@ -65,7 +65,7 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
     // Load reviews (paginated), count, grades, sections, summary, and semester last taught in parallel
     const [
         paginatedReviews,
-        reviewCount,
+        reviewStats,
         grades,
         sectionsResult,
         reviewSummary,
@@ -78,15 +78,12 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
             page,
             REVIEWS_PER_PAGE,
         ),
-        countReviewsForCourseInstructor(course.id, instructorId),
+        getCourseInstructorReviewStats(course.id, instructorId),
         getCourseInstructorGrades(course.id, instructorId),
         getSectionsForCourseInstructor(course.id, instructorId),
         getReviewLLMSummary(course.id, instructorId),
         getSemesterLastTaughtForPair(course.id, instructorId),
     ]);
-
-    // Compute per-dimension averages from reviews for RatingsPanel
-    const ratingAverages = computeRatingAverages(paginatedReviews.items);
 
     // Extract review IDs for client-side /api/me hydration
     const reviewIds = paginatedReviews.items.map((r) => r.id);
@@ -134,8 +131,8 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
             sumVotes: r.sumVotes,
         })),
         reviewIds,
-        reviewCount,
-        ratingAverages,
+        reviewCount: reviewStats.reviewCount,
+        ratingAverages: reviewStats.ratingAverages,
         grades: grades
             ? {
                   grades: {
@@ -164,69 +161,3 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
         semesterLastTaught: semesterLastTaught ?? "Unknown",
     };
 };
-
-/**
- * Compute per-dimension averages from a list of reviews for the RatingsPanel.
- */
-function computeRatingAverages(
-    reviews: Array<{
-        instructorRating: number;
-        enjoyability: number;
-        difficulty: number;
-        recommendability: number;
-        amountReading: number;
-        amountWriting: number;
-        amountGroup: number;
-        amountHomework: number;
-        hoursPerWeek: number;
-    }>,
-) {
-    if (reviews.length === 0) {
-        return {
-            instructor: null,
-            enjoyability: null,
-            difficulty: null,
-            recommendability: null,
-            amountReading: null,
-            amountWriting: null,
-            amountGroup: null,
-            amountHomework: null,
-            totalHours: null,
-        };
-    }
-
-    const count = reviews.length;
-    let sumInstructor = 0;
-    let sumEnjoyability = 0;
-    let sumDifficulty = 0;
-    let sumRecommendability = 0;
-    let sumReading = 0;
-    let sumWriting = 0;
-    let sumGroup = 0;
-    let sumHomework = 0;
-    let sumHours = 0;
-
-    for (const r of reviews) {
-        sumInstructor += r.instructorRating;
-        sumEnjoyability += r.enjoyability;
-        sumDifficulty += r.difficulty;
-        sumRecommendability += r.recommendability;
-        sumReading += r.amountReading;
-        sumWriting += r.amountWriting;
-        sumGroup += r.amountGroup;
-        sumHomework += r.amountHomework;
-        sumHours += r.hoursPerWeek;
-    }
-
-    return {
-        instructor: sumInstructor / count,
-        enjoyability: sumEnjoyability / count,
-        difficulty: sumDifficulty / count,
-        recommendability: sumRecommendability / count,
-        amountReading: sumReading / count,
-        amountWriting: sumWriting / count,
-        amountGroup: sumGroup / count,
-        amountHomework: sumHomework / count,
-        totalHours: sumHours / count,
-    };
-}

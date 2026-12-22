@@ -89,7 +89,6 @@
 </script>
 
 {#if visible}
-    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <ul
         class="absolute left-0 right-0 top-full z-50 mt-1 min-w-48 overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--bg-elevated)] p-1 text-sm shadow-lg"
         role="listbox"
@@ -106,7 +105,7 @@
                 {emptyText}
             </li>
         {:else}
-            {#each effectiveGroups as group, gi}
+            {#each effectiveGroups as group, gi (gi)}
                 {#if group.items.length > 0}
                     <li
                         class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-subtle)]"
@@ -120,7 +119,7 @@
                             >
                         {/if}
                     </li>
-                    {#each group.items as item, ii}
+                    {#each group.items as item, ii (ii)}
                         {@const flatIndex =
                             effectiveGroups
                                 .slice(0, gi)

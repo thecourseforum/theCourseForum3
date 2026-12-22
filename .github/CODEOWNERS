@@ -1,0 +1,23 @@
+# Changes matching a rule below require approval from a code owner.
+
+/.github/                  @gyoge0 @jackrhoa
+/.github/CODEOWNERS        @gyoge0 @jackrhoa
+/.github/workflows/ci.yml  @ArislanT
+/.pre-commit-config.yaml   @gyoge0
+/drizzle/            @gyoge0 @adityakhandelwal09 @jackrhoa
+/ops/                @gyoge0 @adityakhandelwal09 @jackrhoa
+/drizzle.config.ts   @gyoge0 @adityakhandelwal09 @jackrhoa
+/package.json        @jackrhoa
+/*lock*              @jackrhoa
+
+# Cache behavior, invalidation, and its deployment contract.
+/src/lib/server/cache/ @jackrhoa @gyoge0
+/docs/caching.md @jackrhoa @gyoge0
+/docs/deploy.md @jackrhoa @gyoge0
+
+/src/lib/server/auth/ @richardhe789 @jackrhoa
+/src/functions/ @richardhe789 @jackrhoa
+
+# Privacy policy and terms of service.
+/src/routes/privacy/ @jo-hya
+/src/routes/terms/   @jo-hya

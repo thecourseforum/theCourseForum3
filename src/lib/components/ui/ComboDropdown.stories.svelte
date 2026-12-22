@@ -27,106 +27,93 @@
 </script>
 
 <Story name="ClosedWithPlaceholder">
-    {#snippet children()}
-        <div class="w-64">
-            <ComboDropdown
-                name="semester"
-                choices={semesterChoices}
-                placeholder="Select a semester..."
-                ariaLabel="Semester"
-            />
-        </div>
-    {/snippet}
+    <div class="w-64">
+        <ComboDropdown
+            name="semester"
+            choices={semesterChoices}
+            placeholder="Select a semester..."
+            ariaLabel="Semester"
+        />
+    </div>
 </Story>
 
 <Story name="ClosedWithSelection">
-    {#snippet children()}
-        <div class="w-64">
-            <ComboDropdown
-                name="semester"
-                choices={semesterChoices}
-                selected="fall-2025"
-                placeholder="Select a semester..."
-                ariaLabel="Semester"
-            />
-        </div>
-    {/snippet}
+    <div class="w-64">
+        <ComboDropdown
+            name="semester"
+            choices={semesterChoices}
+            selected="fall-2025"
+            placeholder="Select a semester..."
+            ariaLabel="Semester"
+        />
+    </div>
 </Story>
 
 <Story name="OpenWithAllOptions">
-    {#snippet children()}
-        <div class="w-64">
-            <p class="mb-2 text-xs text-[var(--fg-muted)]">
-                Click the input to open the dropdown with all options visible.
-            </p>
-            <ComboDropdown
-                name="subject"
-                choices={subjectChoices}
-                placeholder="Type to search subjects..."
-                ariaLabel="Subject"
-                mnemonicSearch={true}
-            />
-        </div>
-    {/snippet}
+    <div class="w-64">
+        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+            Click the input to open the dropdown with all options visible.
+        </p>
+        <ComboDropdown
+            name="subject"
+            choices={subjectChoices}
+            placeholder="Type to search subjects..."
+            ariaLabel="Subject"
+            mnemonicSearch={true}
+        />
+    </div>
 </Story>
 
 <Story name="FilteredResults">
-    {#snippet children()}
-        <div class="w-64">
-            <p class="mb-2 text-xs text-[var(--fg-muted)]">
-                Type "math" or "cs" to see filtered results with mnemonic
-                search.
-            </p>
-            <ComboDropdown
-                name="subject"
-                choices={subjectChoices}
-                placeholder="Type to filter..."
-                ariaLabel="Subject filter"
-                mnemonicSearch={true}
-            />
-        </div>
-    {/snippet}
+    <div class="w-64">
+        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+            Type "math" or "cs" to see filtered results with mnemonic search.
+        </p>
+        <ComboDropdown
+            name="subject"
+            choices={subjectChoices}
+            placeholder="Type to filter..."
+            ariaLabel="Subject filter"
+            mnemonicSearch={true}
+        />
+    </div>
 </Story>
 
 <Story name="NoMatches">
-    {#snippet children()}
-        <div class="w-64">
-            <p class="mb-2 text-xs text-[var(--fg-muted)]">
-                Type something that does not match any option (e.g. "xyz").
-            </p>
-            <ComboDropdown
-                name="empty"
-                choices={[
-                    { value: "a", label: "Alpha" },
-                    { value: "b", label: "Beta" },
-                ]}
-                placeholder="Try typing 'xyz'..."
-                ariaLabel="No matches demo"
-            />
-        </div>
-    {/snippet}
+    <div class="w-64">
+        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+            Type something that does not match any option (e.g. "xyz").
+        </p>
+        <ComboDropdown
+            name="empty"
+            choices={[
+                { value: "a", label: "Alpha" },
+                { value: "b", label: "Beta" },
+            ]}
+            placeholder="Try typing 'xyz'..."
+            ariaLabel="No matches demo"
+        />
+    </div>
 </Story>
 
 <Story name="SubmitOnSelect">
-    {#snippet children()}
-        <div class="w-64">
-            <p class="mb-2 text-xs text-[var(--fg-muted)]">
-                Selecting an option will auto-submit the parent form.
-            </p>
-            <form
-                onsubmit={(e) => {
-                    e.preventDefault();
-                    alert("Form submitted!");
-                }}
-            >
-                <ComboDropdown
-                    name="semester"
-                    choices={semesterChoices}
-                    placeholder="Pick to submit..."
-                    ariaLabel="Semester (submit on select)"
-                    submitOnSelect={true}
-                />
-            </form>
-        </div>
-    {/snippet}
+    <div class="w-64">
+        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+            Selecting an option will auto-submit the parent form.
+        </p>
+        <form
+            onsubmit={(e) => {
+                e.preventDefault();
+                alert("Form submitted!");
+            }}
+        >
+            <ComboDropdown
+                name="semester"
+                choices={semesterChoices}
+                placeholder="Pick to submit..."
+                ariaLabel="Semester (submit on select)"
+                submitOnSelect={true}
+            />
+        </form>
+    </div>
 </Story>

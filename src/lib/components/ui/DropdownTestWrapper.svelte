@@ -20,9 +20,7 @@
     {#snippet trigger()}
         <span>{triggerText}</span>
     {/snippet}
-    {#snippet children()}
-        <button role="menuitem">Profile</button>
-        <button role="menuitem">Settings</button>
-        <button role="menuitem">Log out</button>
-    {/snippet}
+    <button role="menuitem">Profile</button>
+    <button role="menuitem">Settings</button>
+    <button role="menuitem">Log out</button>
 </Dropdown>

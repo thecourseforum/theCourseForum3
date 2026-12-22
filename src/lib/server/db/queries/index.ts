@@ -27,7 +27,7 @@ export {
 
 export {
     getReviewsForCourseInstructor,
-    countReviewsForCourseInstructor,
+    getCourseInstructorReviewStats,
     getPaginatedReviewsForCourseInstructor,
     getReviewsByUser,
     type ReviewListItem,

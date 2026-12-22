@@ -12,7 +12,8 @@
 import { describe, it, expect, afterAll } from "vitest";
 import {
     getReviewsForCourseInstructor,
-    countReviewsForCourseInstructor,
+    getCourseInstructorReviewStats,
+    getPaginatedReviewsForCourseInstructor,
     getReviewsByUser,
 } from "./reviews";
 import { getCourseByMnemonicNumber } from "./courses";
@@ -169,19 +170,147 @@ describe("getReviewsForCourseInstructor", () => {
     });
 });
 
-describe("countReviewsForCourseInstructor", () => {
-    it("returns 7 for CS 2100 + Wilson", async () => {
+describe("getCourseInstructorReviewStats", () => {
+    it("aggregates all reviews independently of the displayed page", async () => {
         const { courseId, instructorId } = await getCS2100Ids();
-        const count = await countReviewsForCourseInstructor(
+        const stats = await getCourseInstructorReviewStats(
             courseId,
             instructorId,
         );
-        expect(count).toBe(7);
+        const firstPage = await getPaginatedReviewsForCourseInstructor(
+            courseId,
+            instructorId,
+            "recent",
+            1,
+            3,
+        );
+        const secondPage = await getPaginatedReviewsForCourseInstructor(
+            courseId,
+            instructorId,
+            "recent",
+            2,
+            3,
+        );
+
+        expect(stats.reviewCount).toBe(7);
+        expect(stats.ratingAverages.instructor).toBe(5);
+        expect(stats.ratingAverages.enjoyability).toBe(5);
+        expect(stats.ratingAverages.recommendability).toBe(5);
+        expect(stats.ratingAverages.difficulty).toBe(3);
+        expect(stats.ratingAverages.amountReading).toBeCloseTo(18 / 7);
+        expect(firstPage.items).toHaveLength(3);
+        expect(secondPage.items).toHaveLength(3);
+        const firstPageReadingAverage =
+            firstPage.items.reduce(
+                (sum, review) => sum + review.amountReading,
+                0,
+            ) / firstPage.items.length;
+        expect(firstPageReadingAverage).not.toBeCloseTo(
+            stats.ratingAverages.amountReading!,
+        );
     });
 
-    it("returns 0 for non-existent pair", async () => {
-        const count = await countReviewsForCourseInstructor(99999, 99999);
-        expect(count).toBe(0);
+    it("returns zero count and null averages for a non-existent pair", async () => {
+        const stats = await getCourseInstructorReviewStats(99999, 99999);
+        expect(stats.reviewCount).toBe(0);
+        expect(
+            Object.values(stats.ratingAverages).every(
+                (value) => value === null,
+            ),
+        ).toBe(true);
+    });
+
+    it("includes rating-only reviews and stays independent of review sorting", async () => {
+        // Keep this fixture in the isolated test database, separate from the dev seed.
+        const fixture = await client.begin(async (tx) => {
+            const [department] = await tx`SELECT id FROM department LIMIT 1`;
+            const [semester] =
+                await tx`SELECT id FROM semester ORDER BY number DESC LIMIT 1`;
+            const [user] = await tx`SELECT id FROM users LIMIT 1`;
+            const [subdepartment] = await tx`
+                INSERT INTO subdepartment (name, description, mnemonic, department_id)
+                VALUES ('Review Stats Fixture', '', 'RSTA', ${department.id})
+                RETURNING id
+            `;
+            const [course] = await tx`
+                INSERT INTO course (
+                    title, description, number, semester_last_taught_id,
+                    subdepartment_id, combined_mnemonic_number
+                ) VALUES ('Review Stats Fixture', '', 9876, ${semester.id}, ${subdepartment.id}, 'RSTA 9876')
+                RETURNING id
+            `;
+            const [instructor] = await tx`
+                INSERT INTO instructor (first_name, last_name, full_name, email, hidden)
+                VALUES ('Review', 'Fixture', 'Review Fixture', 'review.fixture@example.edu', false)
+                RETURNING id
+            `;
+            await tx`
+                INSERT INTO review (
+                    text, instructor_rating, difficulty, enjoyability,
+                    recommendability, hours_per_week, amount_reading,
+                    amount_writing, amount_group, amount_homework,
+                    created, modified, course_id, instructor_id,
+                    semester_id, user_id, hidden
+                )
+                SELECT
+                    CASE WHEN n = 12 THEN '' ELSE 'Review fixture' END,
+                    CASE WHEN n > 10 THEN 5 ELSE 1 END,
+                    3, CASE WHEN n > 10 THEN 5 ELSE 1 END,
+                    CASE WHEN n > 10 THEN 5 ELSE 1 END,
+                    4, 2, 2, 2, 2,
+                    '2025-01-01'::timestamptz + n * interval '1 day',
+                    '2025-01-01'::timestamptz + n * interval '1 day',
+                    ${course.id}, ${instructor.id}, ${semester.id}, ${user.id},
+                    n = 13
+                FROM generate_series(1, 13) AS n
+            `;
+            return {
+                courseId: course.id as number,
+                instructorId: instructor.id as number,
+                subdepartmentId: subdepartment.id as number,
+            };
+        });
+
+        try {
+            const stats = await getCourseInstructorReviewStats(
+                fixture.courseId,
+                fixture.instructorId,
+            );
+            const highest = await getPaginatedReviewsForCourseInstructor(
+                fixture.courseId,
+                fixture.instructorId,
+                "highest",
+                1,
+                10,
+            );
+            const lowest = await getPaginatedReviewsForCourseInstructor(
+                fixture.courseId,
+                fixture.instructorId,
+                "lowest",
+                1,
+                10,
+            );
+
+            // Ten low ratings, one written high rating, one high rating without text.
+            // A thirteenth hidden high rating must not affect the totals.
+            expect(stats.reviewCount).toBe(12);
+            expect(stats.ratingAverages.instructor).toBeCloseTo(20 / 12);
+            expect(stats.ratingAverages.enjoyability).toBeCloseTo(20 / 12);
+            expect(stats.ratingAverages.recommendability).toBeCloseTo(20 / 12);
+            expect(highest.total).toBe(11);
+            expect(lowest.total).toBe(11);
+            expect(highest.items).toHaveLength(10);
+            expect(lowest.items).toHaveLength(10);
+            expect(highest.items[0].instructorRating).toBe(5);
+            expect(lowest.items[0].instructorRating).toBe(1);
+        } finally {
+            await client.begin(async (tx) => {
+                await tx`DELETE FROM review WHERE course_id = ${fixture.courseId}`;
+                await tx`DELETE FROM course WHERE id = ${fixture.courseId}`;
+                await tx`DELETE FROM instructor WHERE id = ${fixture.instructorId}`;
+                await tx`DELETE FROM subdepartment WHERE id = ${fixture.subdepartmentId}`;
+            });
+        }
     });
 });
 

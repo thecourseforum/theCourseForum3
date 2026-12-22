@@ -87,22 +87,20 @@
 />
 
 <Story name="MobileStacked">
-    {#snippet children()}
-        <div class="max-w-[320px] p-4">
-            <InstructorCard
-                instructorId={105}
-                courseId={42}
-                fullName="Charles Reiss"
-                semesterLastTaught="Spring 2025"
-                times={{
-                    "001": ["MWF 13:00-13:50"],
-                    "002": ["TR 11:00-12:15"],
-                }}
-                rating={3.4}
-                difficulty={4.1}
-                gpa={3.15}
-                href="/instructor/105/course/42"
-            />
-        </div>
-    {/snippet}
+    <div class="max-w-[320px] p-4">
+        <InstructorCard
+            instructorId={105}
+            courseId={42}
+            fullName="Charles Reiss"
+            semesterLastTaught="Spring 2025"
+            times={{
+                "001": ["MWF 13:00-13:50"],
+                "002": ["TR 11:00-12:15"],
+            }}
+            rating={3.4}
+            difficulty={4.1}
+            gpa={3.15}
+            href="/instructor/105/course/42"
+        />
+    </div>
 </Story>

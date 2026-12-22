@@ -3,7 +3,7 @@
  *
  * Header contract:
  * - `Cache-Control` — standard HTTP cache directive.
- * - `Cache-Tag` — comma-separated tags for CDN cache-tag purge (Cloudflare/Fastly).
+ * - `Cache-Tag` — comma-separated tags for CDN cache-tag purge.
  * - `xkey` — space-separated tags for Varnish xkey vmod purge.
  *
  * Both tag headers are emitted on every public-cacheable response so the system
@@ -57,7 +57,6 @@ export function setPublicCache(
 
     setHeaders({
         "Cache-Control": `public, s-maxage=${sMaxAge}, stale-while-revalidate=${swr}`,
-        // CDN cache-tag header (Cloudflare / Fastly Surrogate-Key via Cache-Tag)
         "Cache-Tag": tags.join(", "),
         // Varnish xkey vmod header (space-separated)
         xkey: tags.join(" "),

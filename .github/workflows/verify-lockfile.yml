@@ -1,0 +1,23 @@
+name: Verify Actions Lockfile
+
+on:
+    pull_request:
+    merge_group:
+        types: [checks_requested]
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+jobs:
+    verify-actions-lockfile:
+        name: Check workflow dependency lockfile
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v4.4.0
+              with:
+                  persist-credentials: false
+            - name: Verify lockfile
+              uses: github/gh-actions-lock@verify/v0.5.1

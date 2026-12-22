@@ -34,19 +34,9 @@
         me?: MePersonalization;
     } = $props();
 
-    let editFirstName = $state("");
-    let editLastName = $state("");
-    let editGraduationYear = $state("");
-
-    $effect(() => {
-        editFirstName = firstName;
-    });
-    $effect(() => {
-        editLastName = lastName;
-    });
-    $effect(() => {
-        editGraduationYear = graduationYear;
-    });
+    let editFirstName = $derived(firstName);
+    let editLastName = $derived(lastName);
+    let editGraduationYear = $derived(graduationYear);
 
     let displayName = $derived(
         me.isAuthenticated && me.user
@@ -93,7 +83,7 @@
             value={editFirstName}
             error={errors.firstName}
             hint="Your name is never public."
-            inputClass={inputClass}
+            {inputClass}
         />
 
         <FormField
@@ -103,7 +93,7 @@
             type="text"
             value={editLastName}
             error={errors.lastName}
-            inputClass={inputClass}
+            {inputClass}
         />
 
         <FormField
@@ -113,7 +103,7 @@
             type="text"
             value={editGraduationYear}
             error={errors.graduationYear}
-            inputClass={inputClass}
+            {inputClass}
         />
 
         <div class="flex items-center justify-between pt-2">

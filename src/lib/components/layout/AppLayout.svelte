@@ -47,9 +47,6 @@
         modalFooter?: Snippet;
         onModalClose?: () => void;
     } = $props();
-
-    let isAuthenticated = $derived(me.isAuthenticated);
-    let user = $derived(me.user);
 </script>
 
 <div class="flex min-h-screen flex-col bg-[var(--bg)]">
@@ -59,7 +56,7 @@
         <div
             class="mx-auto w-full max-w-[80rem] px-4 sm:px-6 lg:px-8 pt-4 space-y-3"
         >
-            {#each messages as message}
+            {#each messages as message, i (i)}
                 <Alert
                     variant={message.variant}
                     title={message.title}

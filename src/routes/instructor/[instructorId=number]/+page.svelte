@@ -21,7 +21,6 @@
         data: {
             instructor: InstructorDetail;
             latest: boolean;
-            page: number;
         };
     } = $props();
 

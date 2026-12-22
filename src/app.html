@@ -36,8 +36,14 @@
         <!-- Dark mode init to prevent FOUC -->
         <script>
             (function () {
-                var saved = localStorage.getItem("theme");
-                var theme = saved || "light";
+                var theme = "light";
+                try {
+                    if (localStorage.getItem("theme") === "dark") {
+                        theme = "dark";
+                    }
+                } catch {
+                    // Use the default when browser storage is unavailable.
+                }
                 document.documentElement.setAttribute("data-theme", theme);
             })();
         </script>

@@ -80,14 +80,12 @@
 />
 
 <Story name="SmallScreen">
-    {#snippet children()}
-        <div class="max-w-[160px]">
-            <StatsCard
-                value={4.1}
-                label="Rating"
-                format="decimal1"
-                colorScale="rating"
-            />
-        </div>
-    {/snippet}
+    <div class="max-w-[160px]">
+        <StatsCard
+            value={4.1}
+            label="Rating"
+            format="decimal1"
+            colorScale="rating"
+        />
+    </div>
 </Story>

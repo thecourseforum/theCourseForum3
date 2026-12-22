@@ -13,6 +13,34 @@ test.describe("Browse and course navigation", () => {
         ).toBeVisible();
     });
 
+    test("open Browse from home and submit the course search form", async ({
+        page,
+    }) => {
+        await page.goto("/");
+        await page
+            .getByRole("main")
+            .getByRole("link", { name: /browse/i })
+            .click();
+        await expect(
+            page.getByRole("heading", { name: "Browse", exact: true }),
+        ).toBeVisible();
+
+        const search = page.getByRole("form", {
+            name: "Advanced course search",
+        });
+        await expect(search.getByLabel("Min GPA")).toBeVisible();
+        await search
+            .getByLabel("Title", { exact: true })
+            .fill("Data Structures");
+        await search.getByRole("button", { name: "Search Classes" }).click();
+        await expect(
+            page.getByRole("heading", { name: "Search Results" }),
+        ).toBeVisible();
+        await expect(
+            page.getByText(/Data Structures and Algorithms/i).first(),
+        ).toBeVisible();
+    });
+
     test("navigate into a subject (CS) and see courses", async ({ page }) => {
         await page.goto("/CS");
 

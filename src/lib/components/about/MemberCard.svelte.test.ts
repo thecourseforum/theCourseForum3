@@ -5,7 +5,7 @@ import MemberCard from "./MemberCard.svelte";
 
 describe("MemberCard", () => {
     it("renders name and initials fallback when no image provided", async () => {
-        const screen = await render(MemberCard, {
+        await render(MemberCard, {
             name: "Michael Chen",
             initials: "MC",
             role: "Backend Developer",

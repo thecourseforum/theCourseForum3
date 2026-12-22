@@ -164,22 +164,17 @@ export interface CourseInstructorSummary {
 /**
  * Get all instructors who taught a given course, with per-(course,instructor) averages.
  * Returns instructors ordered by most-recent semester taught (desc), then name.
- * When latestOnly is true, filters to only instructors who taught in the latest semester.
- * When latestOnly is false, shows all instructors (last 5 years style).
+ * When latestOnly is true, filters to instructors who taught in the current semester.
+ * When latestOnly is false, includes instructors who taught in the last 5 years.
  */
 export async function getCourseInstructors(
     courseId: number,
     latestOnly: boolean = true,
 ): Promise<CourseInstructorSummary[]> {
     // Find distinct instructors via section_instructor for this course
-    // When latestOnly=true, filter to instructors who taught in the latest semester for this course
     const recencyFilter = latestOnly
-        ? sql`AND sem.number = (
-                SELECT MAX(sem2.number) FROM section s2
-                JOIN semester sem2 ON sem2.id = s2.semester_id
-                WHERE s2.course_id = ${courseId}
-            )`
-        : sql``;
+        ? sql`AND sem.number = (SELECT MAX(number) FROM semester)`
+        : sql`AND sem.year >= (SELECT year - 5 FROM semester ORDER BY number DESC LIMIT 1)`;
 
     const rows = await db.execute<{
         instructor_id: number;

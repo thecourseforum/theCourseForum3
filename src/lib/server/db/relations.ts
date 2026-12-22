@@ -24,7 +24,6 @@ import {
     answers,
     voteAnswers,
     voteQuestions,
-    blogposts,
     schedules,
     scheduleBookmarks,
     scheduledCourses,

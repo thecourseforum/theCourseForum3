@@ -21,6 +21,7 @@ export default defineConfig({
                         "src/lib/utils/**/*.{test,spec}.ts",
                         "src/lib/server/**/*.{test,spec}.ts",
                         "src/params/**/*.{test,spec}.ts",
+                        "src/functions/**/*.{test,spec}.ts",
                     ],
                     exclude: ["**/*.integration.test.ts"],
                 },

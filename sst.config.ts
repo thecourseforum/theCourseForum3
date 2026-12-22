@@ -10,24 +10,30 @@ export default $config({
             removal: input?.stage === "production" ? "retain" : "remove",
             protect: input?.stage === "production",
             providers: {
-                aws: { region: "us-east-1" },
+                aws: { region: "us-east-1", version: "7.31.0" },
             },
         };
     },
     async run() {
         const vpc = new sst.aws.Vpc("Vpc", {
             az: 2,
-            nat: { type: "ec2", instance: "t4g.nano" },
+            nat: { type: "ec2", ec2: { instance: "t4g.nano" } },
         });
 
         const database = new sst.aws.Postgres("Database", {
             vpc,
             storage: "20 GB",
+            version: "18.1",
         });
 
         const userPool = new sst.aws.CognitoUserPool("UserPool", {
             aliases: ["email"],
             domain: `auth.${appDomain}`,
+            triggers: {
+                // Only @virginia.edu accounts: the computing ID in the email
+                // is what links a Cognito user to their `users` row.
+                preSignUp: "src/functions/cognito-pre-signup.handler",
+            },
         });
         // Component names are global within an SST app; keep this distinct
         // from the SvelteKit component below.
@@ -39,23 +45,50 @@ export default $config({
             },
         });
 
-        const web = new sst.aws.SvelteKit("Web", {
+        const router = new sst.aws.Router("Router", {
             domain: {
                 name: appDomain,
                 dns: sst.aws.dns(),
             },
+            transform: {
+                cdn: (args) => {
+                    args.transform = {
+                        ...args.transform,
+                        distribution: (distribution) => {
+                            distribution.cacheTagConfig = {
+                                headerName: "Cache-Tag",
+                            };
+                        },
+                    };
+                },
+            },
+        });
+
+        const accountId = aws.getCallerIdentityOutput().accountId;
+
+        const web = new sst.aws.SvelteKit("Web", {
+            router: { instance: router },
             vpc,
             link: [database, userPool, userPoolClient],
             environment: {
                 COGNITO_REGION: "us-east-1",
-                CACHE_PURGE_BACKEND: "none",
+                CACHE_PURGE_BACKEND: "cloudfront",
+                CLOUDFRONT_DISTRIBUTION_ID: router.distributionID,
                 SESSION_COOKIE_SECURE: "true",
             },
+            permissions: [
+                {
+                    actions: ["cloudfront:CreateInvalidation"],
+                    resources: [
+                        $interpolate`arn:aws:cloudfront::${accountId}:distribution/${router.distributionID}`,
+                    ],
+                },
+            ],
         });
 
         return {
             url: web.url,
-            cloudFrontDistribution: web.nodes.distribution?.distribution?.domainName,
+            distributionId: router.distributionID,
             userPoolId: userPool.id,
             databaseId: database.id,
         };

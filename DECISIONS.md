@@ -10,7 +10,7 @@ Each entry: **what was decided**, **why conservative**, **how to change it later
 ## Confirmed by owner (not open — recorded for context)
 
 - **Stack:** SvelteKit (latest) + Drizzle ORM + postgres.js + Postgres + Tailwind v4 + Storybook,
-  all via a **Nix dev shell** (no system node/pnpm). Prod = **Docker image built by Nix**, run via docker compose.
+  with an optional **Nix dev shell** (node/pnpm pinned in `package.json`). Prod = **SST** on AWS (Lambda + CloudFront + RDS).
 - **Styling:** faithful to the Django app — **Inter**, blue primary / orange accent / stone neutrals, dark mode.
   (Discard old-sv-tcf3's indigo/Lato restyle.)
 - **Scope:** CORE ONLY — courses, subjects/departments, instructors, reviews + voting, search, browse, profile, auth.
@@ -20,7 +20,7 @@ Each entry: **what was decided**, **why conservative**, **how to change it later
   server-side `InitiateAuth` via AWS SDK, **httpOnly cookie sessions** verified with `aws-jwt-verify`.
   Local dev uses **cognito-local** emulator in docker-compose (no AWS creds needed locally).
 - **Caching:** "cache-until-invalidated" — public GETs emit `Cache-Control: public, s-maxage=<7d>, stale-while-revalidate`
-    - `Cache-Tag: course:C,instr:I,dept:D`. Writes call a pluggable `purgeTags()` (Varnish `xkey` local → CDN cache-tags prod → no-op test).
+    - `Cache-Tag: course:C,instr:I,dept:D`. Writes call a pluggable `purgeTags()` (Varnish `xkey` local → CloudFront invalidation by cache tag prod → no-op test).
       **No maintained stat columns** — aggregates computed on-the-fly, only on cold render (the cache makes per-request cost irrelevant).
       **Donut-hole personalization:** public pages render byte-identical anonymous HTML; per-user bits (header auth,
       "your review" controls, your votes) are client islands hydrated from an uncached `/api/me*` endpoint.
@@ -49,10 +49,11 @@ lookup at request time); `/department/<id>/`→`/<MNEMONIC>`; `/reviews/`→`/pr
 `/cognito-callback/`→`/auth/callback`; `/logout/`→`/auth/logout`. Out-of-scope (clubs/schedule) 301→`/browse`.
 Q&A views are dead code (no urlpatterns) — no redirect needed.
 
-### D3 — adapter-node, not adapter-auto (P2)
+### D3 — adapter-auto (P2)
 
-Deploy target is a Nix-built Docker node image, so `@sveltejs/adapter-node`. **Change later:** swap adapter if
-deploying to edge/lambda (the cache-tag header contract is adapter-agnostic).
+Deploy target is SST's `sst.aws.SvelteKit` component; `@sveltejs/adapter-auto` detects SST and uses its adapter.
+The Nix-built Docker image and `adapter-node` were removed. **Change later:** pin `svelte-kit-sst` explicitly if
+adapter-auto detection becomes a problem (the cache-tag header contract is adapter-agnostic).
 
 ### D4 — Storybook addons trimmed (P2)
 
@@ -111,7 +112,7 @@ the documented read paths (course/instructor/dept/review lookups).
 
 ### D10 — Testing (owner-requested) + bugs the integration layer caught
 
-Vitest on **Nix-provided Chromium** (no system Chrome): 3 projects — `unit` (node), `components`
+Vitest on **Playwright Chromium** (Nix-provided in the dev shell, `playwright install` otherwise): 3 projects — `unit` (node), `components`
 (browser, vitest-browser-svelte), `integration` (node + ephemeral seeded Postgres via `scripts/test-db.sh`).
 playwright/@playwright/test pinned to **1.60.0** to match nixpkgs `playwright-driver`; vitest 4 needs
 `@vitest/browser-playwright` factory (P1). `browser.screenshotFailures=false` + `__screenshots__/` gitignored
@@ -130,7 +131,7 @@ and DB integration (aggregate formulas, search, /me, grades, mutations). ~494 de
 **(P2, open)** `scripts/seed.ts` attributes some reviews to the wrong instructor (section indexing bug) — affects only
 synthetic dev-data realism, NOT product code; integration tests assert against actual seeded values so they pass. Fix the seed later if dev data needs to be instructor-accurate.
 
-**Playwright e2e (Track C):** `pnpm test:e2e` — Playwright on the SAME Nix Chromium (pinned 1.60.0, no downloads),
+**Playwright e2e (Track C):** `pnpm test:e2e` — Playwright on the SAME Chromium as component tests (pinned 1.60.0),
 target = built `node build/index.js` + ephemeral seeded PG launched by `webServer`/`scripts/e2e-server.sh`, torn down by globalTeardown.
 Specs (e2e/): home, browse→subject→course→course-instructor, search, **donut-hole-cache** (asserts `/CS/2100` returns
 `Cache-Control: public, s-maxage=604800, swr` + `Cache-Tag: course:1, subdept:CS, dept:1` + `xkey`; `/api/me` unauth = `private, no-store`

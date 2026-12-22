@@ -8,10 +8,13 @@
  * Backend selection via env var CACHE_PURGE_BACKEND:
  *   "none"       → NoopPurger (default; logs in dev)
  *   "varnish"    → VarnishXkeyPurger (HTTP PURGE with xkey header)
- *   "fastly"     → CdnCacheTagPurger using Fastly surrogate-key purge API
- *   "cloudflare" → CdnCacheTagPurger using Cloudflare cache-tag purge API
  */
 
+import { randomUUID } from "node:crypto";
+import {
+    CloudFrontClient,
+    CreateInvalidationCommand,
+} from "@aws-sdk/client-cloudfront";
 import { env } from "$env/dynamic/private";
 
 // ─── Interface ─────────────────────────────────────────────────────────────
@@ -64,87 +67,33 @@ export class VarnishXkeyPurger implements CachePurger {
     }
 }
 
-/**
- * CDN cache-tag purger supporting Fastly and Cloudflare.
- *
- * Fastly: POST /service/<id>/purge with Surrogate-Key header (space-separated).
- * Cloudflare: POST /zones/<id>/purge_cache with JSON body { tags: [...] }.
- *
- * Requires env:
- *   Fastly:     FASTLY_SERVICE_ID, FASTLY_API_TOKEN
- *   Cloudflare: CLOUDFLARE_ZONE_ID, CLOUDFLARE_API_TOKEN
- */
-export class CdnCacheTagPurger implements CachePurger {
-    private provider: "fastly" | "cloudflare";
+export class CloudFrontCacheTagPurger implements CachePurger {
+    private distributionId: string | undefined;
+    private client: CloudFrontClient;
 
-    constructor(provider: "fastly" | "cloudflare") {
-        this.provider = provider;
+    constructor(distributionId?: string, client?: CloudFrontClient) {
+        this.distributionId = distributionId ?? env.CLOUDFRONT_DISTRIBUTION_ID;
+        this.client = client ?? new CloudFrontClient({});
     }
 
     async purge(tags: string[]): Promise<void> {
-        if (this.provider === "fastly") {
-            await this.purgeFastly(tags);
-        } else {
-            await this.purgeCloudflare(tags);
-        }
-    }
-
-    private async purgeFastly(tags: string[]): Promise<void> {
-        const serviceId = env.FASTLY_SERVICE_ID;
-        const token = env.FASTLY_API_TOKEN;
-
-        if (!serviceId || !token) {
+        if (!this.distributionId) {
             throw new Error(
-                "Fastly purge requires FASTLY_SERVICE_ID and FASTLY_API_TOKEN",
+                "CloudFront purge requires CLOUDFRONT_DISTRIBUTION_ID",
             );
         }
 
-        const response = await fetch(
-            `https://api.fastly.com/service/${serviceId}/purge`,
-            {
-                method: "POST",
-                headers: {
-                    "Fastly-Key": token,
-                    "Surrogate-Key": tags.join(" "),
-                    Accept: "application/json",
+        const items = tags.map((tag) => `#${tag}`);
+
+        await this.client.send(
+            new CreateInvalidationCommand({
+                DistributionId: this.distributionId,
+                InvalidationBatch: {
+                    CallerReference: randomUUID(),
+                    Paths: { Quantity: items.length, Items: items },
                 },
-            },
+            }),
         );
-
-        if (!response.ok) {
-            throw new Error(
-                `Fastly purge failed: ${response.status} ${response.statusText}`,
-            );
-        }
-    }
-
-    private async purgeCloudflare(tags: string[]): Promise<void> {
-        const zoneId = env.CLOUDFLARE_ZONE_ID;
-        const token = env.CLOUDFLARE_API_TOKEN;
-
-        if (!zoneId || !token) {
-            throw new Error(
-                "Cloudflare purge requires CLOUDFLARE_ZONE_ID and CLOUDFLARE_API_TOKEN",
-            );
-        }
-
-        const response = await fetch(
-            `https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`,
-            {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ tags }),
-            },
-        );
-
-        if (!response.ok) {
-            throw new Error(
-                `Cloudflare purge failed: ${response.status} ${response.statusText}`,
-            );
-        }
     }
 }
 
@@ -160,10 +109,8 @@ export function getPurger(): CachePurger {
     switch (backend) {
         case "varnish":
             return new VarnishXkeyPurger();
-        case "fastly":
-            return new CdnCacheTagPurger("fastly");
-        case "cloudflare":
-            return new CdnCacheTagPurger("cloudflare");
+        case "cloudfront":
+            return new CloudFrontCacheTagPurger();
         case "none":
         default:
             return new NoopPurger();

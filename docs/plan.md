@@ -3,7 +3,7 @@
 ## Background
 
 theCourseForum (tCF) is UVA's course and professor review site. Users leave
-reviews on *sections*: a specific course taught by a professor. tCF also pulls
+reviews on _sections_: a specific course taught by a professor. tCF also pulls
 in grade data straight from UVA to display as well.
 
 Pretty much every single undergrad student at UVA uses theCourseForum. That's
@@ -19,8 +19,8 @@ touched by someone that graduated 3 years ago.
 
 The most egregious example of was during enrollment in Fall 2025 where the app
 crashed due to immense database pressure. Every single section page was making a
-fairly large database query joining over a significant chunk of the DB *on every
-single request*. Multiple that by 15,000 users and our poor RDS instance
+fairly large database query joining over a significant chunk of the DB _on every
+single request_. Multiple that by 15,000 users and our poor RDS instance
 couldn't keep up.
 
 We've created a few alleviating measures like deploying Redis to cache database
@@ -30,7 +30,7 @@ solutions cost $$$ and fail to properly target our problem.
 ## tCF3's Design
 
 tCF3 is SvelteKit based, targetting students that learn software development
-with JavaScript. It's built around a singular insight: 
+with JavaScript. It's built around a singular insight:
 
 **Pages are (mostly) static.**
 
@@ -41,12 +41,11 @@ take advantage of that, by serving all of our pages from cache after our first
 render.
 
 > ### Why not Astro?
-> 
+>
 > Probably the most extreme version of this design would be prerendering every
 > page onto disk and then serving the static renderings. Astro would be great for
 > this, with our database serving as a content collection. However, the tricky
 > part is when users want to make reviews. We'd need to update the database when a
 > user makes a review and then rerender that specific page in the backend.
-
 
 We settled upon SvelteKit for our design.

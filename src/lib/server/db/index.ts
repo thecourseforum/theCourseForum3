@@ -10,15 +10,27 @@ function connectionString() {
 
     // SST links the RDS connection fields into the Lambda environment through
     // Resource. Keeping this fallback here preserves local Docker and test use.
-    const resource = (Resource as unknown as Record<string, {
-        host?: string;
-        username?: string;
-        password?: string;
-        database?: string;
-        port?: number;
-    }>).Database;
-    if (!resource?.host || !resource?.username || !resource?.password || !resource?.database) {
-        throw new Error("DATABASE_URL is not set and SST Database is not linked");
+    const resource = (
+        Resource as unknown as Record<
+            string,
+            {
+                host?: string;
+                username?: string;
+                password?: string;
+                database?: string;
+                port?: number;
+            }
+        >
+    ).Database;
+    if (
+        !resource?.host ||
+        !resource?.username ||
+        !resource?.password ||
+        !resource?.database
+    ) {
+        throw new Error(
+            "DATABASE_URL is not set and SST Database is not linked",
+        );
     }
     return `postgres://${encodeURIComponent(resource.username)}:${encodeURIComponent(resource.password)}@${resource.host}:${resource.port ?? 5432}/${resource.database}`;
 }

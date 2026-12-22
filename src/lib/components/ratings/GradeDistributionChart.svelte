@@ -145,7 +145,7 @@
             role="img"
             aria-label="Grade distribution bar chart"
         >
-            {#each gradeEntries as entry}
+            {#each gradeEntries as entry (entry.label)}
                 <div class="flex items-center gap-2">
                     <span
                         class="w-7 text-right text-xs font-medium text-[var(--fg-muted)]"
@@ -180,7 +180,7 @@
                 role="img"
                 aria-label="Grade distribution pie chart"
             >
-                {#each pieSlices as slice}
+                {#each pieSlices as slice (slice.label)}
                     <path
                         d={slice.path}
                         fill={slice.color}

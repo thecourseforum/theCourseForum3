@@ -3,12 +3,7 @@
  */
 import { db } from "../index";
 import { sql } from "drizzle-orm";
-import {
-    formatSemesterLabel,
-    paginate,
-    type PaginatedResult,
-    type ReviewSortMethod,
-} from "./helpers";
+import { formatSemesterLabel, type ReviewSortMethod } from "./helpers";
 
 // =============================================================================
 // getReviewsForCourseInstructor
@@ -131,24 +126,76 @@ export async function getReviewsForCourseInstructor(
 }
 
 // =============================================================================
-// countReviewsForCourseInstructor
+// getCourseInstructorReviewStats
 // =============================================================================
 
 /**
- * Count non-hidden reviews for a course-instructor pair.
+ * Count and average all non-hidden reviews for a course-instructor pair.
+ * Ratings without written text still contribute to these overall statistics.
  */
-export async function countReviewsForCourseInstructor(
+export async function getCourseInstructorReviewStats(
     courseId: number,
     instructorId: number,
-): Promise<number> {
-    const [row] = await db.execute<{ cnt: string }>(sql`
-        SELECT COUNT(*)::text AS cnt
+): Promise<{
+    reviewCount: number;
+    ratingAverages: {
+        instructor: number | null;
+        enjoyability: number | null;
+        difficulty: number | null;
+        recommendability: number | null;
+        amountReading: number | null;
+        amountWriting: number | null;
+        amountGroup: number | null;
+        amountHomework: number | null;
+        totalHours: number | null;
+    };
+}> {
+    const [row] = await db.execute<{
+        review_count: string;
+        avg_instructor: string | null;
+        avg_enjoyability: string | null;
+        avg_difficulty: string | null;
+        avg_recommendability: string | null;
+        avg_reading: string | null;
+        avg_writing: string | null;
+        avg_group: string | null;
+        avg_homework: string | null;
+        avg_hours: string | null;
+    }>(sql`
+        SELECT
+            COUNT(*)::text AS review_count,
+            AVG(instructor_rating) AS avg_instructor,
+            AVG(enjoyability) AS avg_enjoyability,
+            AVG(difficulty) AS avg_difficulty,
+            AVG(recommendability) AS avg_recommendability,
+            AVG(amount_reading) AS avg_reading,
+            AVG(amount_writing) AS avg_writing,
+            AVG(amount_group) AS avg_group,
+            AVG(amount_homework) AS avg_homework,
+            AVG(hours_per_week) AS avg_hours
         FROM review
         WHERE course_id = ${courseId}
           AND instructor_id = ${instructorId}
           AND hidden = false
     `);
-    return parseInt(row?.cnt ?? "0", 10);
+
+    const average = (value: string | null | undefined) =>
+        value === null || value === undefined ? null : parseFloat(value);
+
+    return {
+        reviewCount: parseInt(row?.review_count ?? "0", 10),
+        ratingAverages: {
+            instructor: average(row?.avg_instructor),
+            enjoyability: average(row?.avg_enjoyability),
+            difficulty: average(row?.avg_difficulty),
+            recommendability: average(row?.avg_recommendability),
+            amountReading: average(row?.avg_reading),
+            amountWriting: average(row?.avg_writing),
+            amountGroup: average(row?.avg_group),
+            amountHomework: average(row?.avg_homework),
+            totalHours: average(row?.avg_hours),
+        },
+    };
 }
 
 // =============================================================================

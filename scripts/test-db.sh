@@ -44,7 +44,7 @@ else
         -e POSTGRES_PASSWORD="${PG_PASS}" \
         -e POSTGRES_DB="${PG_DB}" \
         -p "${PG_PORT}:5432" \
-        postgres:16-alpine \
+        postgres:18.1-alpine \
         >/dev/null
 
     # Wait for PG to be ready
@@ -84,6 +84,9 @@ done
 # ─── seed ──────────────────────────────────────────────────────────────────────
 echo "[test-db] Running seed..."
 DATABASE_URL="${DATABASE_URL}" node --experimental-strip-types "${PROJECT_ROOT}/scripts/seed.ts" 2>&1 | tail -3
+
+echo "[test-db] Loading recency integration fixtures..."
+DATABASE_URL="${DATABASE_URL}" node --experimental-strip-types "${PROJECT_ROOT}/scripts/seed-test-recency.ts"
 
 # ─── output ────────────────────────────────────────────────────────────────────
 echo ""

@@ -3,7 +3,6 @@
     import type { ComponentProps } from "svelte";
     import MyReviewsListItem from "./MyReviewsListItem.svelte";
     import type { MePersonalization } from "$lib/types/me";
-    import { ANONYMOUS_ME } from "$lib/types/me";
 
     const { Story } = defineMeta({
         title: "reviews/MyReviewsListItem",

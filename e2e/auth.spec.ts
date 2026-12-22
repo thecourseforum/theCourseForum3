@@ -43,7 +43,7 @@ test.describe("Auth login page", () => {
         const emailInput = page.getByLabel(/email/i);
         const submitButton = page.getByRole("button", { name: /sign in/i });
 
-        await emailInput.fill("test@virginia.edu");
+        await emailInput.fill("mst3k@virginia.edu");
         // Leave password empty
         await submitButton.click();
 
@@ -66,14 +66,14 @@ test.describe("Auth login page", () => {
      * Live login round-trip with cognito-local.
      * Skipped: requires cognito-local service (docker compose target B).
      * When cognito-local is running + the COGNITO_ENDPOINT env is set on the app,
-     * this test performs a real login with test@virginia.edu / Test1234!
+     * this test performs a real login with mst3k@virginia.edu / Test1234!
      */
     test.skip("live login with cognito-local (requires target B)", async ({
         page,
     }) => {
         await page.goto("/auth/login");
 
-        await page.getByLabel(/email/i).fill("test@virginia.edu");
+        await page.getByLabel(/email/i).fill("mst3k@virginia.edu");
         await page.getByLabel(/password/i).fill("Test1234!");
         await page.getByRole("button", { name: /sign in/i }).click();
 

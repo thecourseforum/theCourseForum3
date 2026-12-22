@@ -15,7 +15,6 @@ import { searchAll } from "$lib/server/db/queries";
  */
 export const GET: RequestHandler = async ({ url, setHeaders }) => {
     const q = url.searchParams.get("q")?.trim() ?? "";
-    const mode = url.searchParams.get("mode") ?? "courses";
 
     setPublicCache(setHeaders, [searchTag()], { sMaxAge: 60, swr: 30 });
 

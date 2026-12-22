@@ -40,14 +40,16 @@ CLIENT_RESULT=$(aws cognito-idp create-user-pool-client \
 CLIENT_ID=$(echo "$CLIENT_RESULT" | python3 -c "import sys,json; print(json.load(sys.stdin)['UserPoolClient']['ClientId'])")
 echo "    Client ID: $CLIENT_ID"
 
-echo "==> Creating test user (test@virginia.edu / Test1234!)..."
+# UVA computing IDs are the user's initials, a numeral, then one to three
+# letters; mst3k is the example UVA's own policies use (mst3k@virginia.edu).
+echo "==> Creating test user (mst3k@virginia.edu / Test1234!)..."
 aws cognito-idp sign-up \
     --endpoint-url "$ENDPOINT" \
     --region "$REGION" \
     --client-id "$CLIENT_ID" \
-    --username "test@virginia.edu" \
+    --username "mst3k@virginia.edu" \
     --password "Test1234!" \
-    --user-attributes Name=email,Value=test@virginia.edu Name=given_name,Value=Test Name=family_name,Value=User \
+    --user-attributes Name=email,Value=mst3k@virginia.edu Name=given_name,Value=Test Name=family_name,Value=User \
     --output json > /dev/null
 
 echo "==> Confirming test user..."
@@ -55,7 +57,18 @@ aws cognito-idp admin-confirm-sign-up \
     --endpoint-url "$ENDPOINT" \
     --region "$REGION" \
     --user-pool-id "$POOL_ID" \
-    --username "test@virginia.edu" \
+    --username "mst3k@virginia.edu" \
+    --output json
+
+# admin-confirm-sign-up does not verify the email, and the app only accepts
+# ID tokens whose email_verified claim is true.
+echo "==> Marking test user's email as verified..."
+aws cognito-idp admin-update-user-attributes \
+    --endpoint-url "$ENDPOINT" \
+    --region "$REGION" \
+    --user-pool-id "$POOL_ID" \
+    --username "mst3k@virginia.edu" \
+    --user-attributes Name=email_verified,Value=true \
     --output json
 
 echo ""
@@ -70,6 +83,6 @@ echo "  COGNITO_REGION=$REGION"
 echo "  COGNITO_ENDPOINT=$ENDPOINT"
 echo ""
 echo "Test credentials:"
-echo "  Email:    test@virginia.edu"
+echo "  Email:    mst3k@virginia.edu"
 echo "  Password: Test1234!"
 echo ""

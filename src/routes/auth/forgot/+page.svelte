@@ -35,7 +35,7 @@
                 required
                 autocomplete="email"
                 placeholder="you@virginia.edu"
-                inputClass={inputClass}
+                {inputClass}
             />
 
             <button
@@ -58,7 +58,7 @@
                 autocomplete="one-time-code"
                 inputmode="numeric"
                 placeholder="123456"
-                inputClass={inputClass}
+                {inputClass}
             />
 
             <FormField
@@ -69,7 +69,7 @@
                 required
                 autocomplete="new-password"
                 hint="Min 8 characters, with upper + lower + number + symbol."
-                inputClass={inputClass}
+                {inputClass}
             />
 
             <button

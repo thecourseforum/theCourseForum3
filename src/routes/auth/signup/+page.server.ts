@@ -2,6 +2,10 @@ import { fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 import { signUp } from "$lib/server/auth";
 import { setPrivateNoStore } from "$lib/server/cache";
+import {
+    parseUvaEmail,
+    UVA_EMAIL_REQUIRED_MESSAGE,
+} from "$lib/server/auth/email";
 
 export const load: PageServerLoad = async ({ setHeaders }) => {
     setPrivateNoStore(setHeaders);
@@ -21,6 +25,15 @@ export const actions: Actions = {
         if (!email || !password) {
             return fail(400, {
                 error: "Email and password are required.",
+                email,
+                firstName,
+                lastName,
+            });
+        }
+
+        if (!parseUvaEmail(email)) {
+            return fail(400, {
+                error: UVA_EMAIL_REQUIRED_MESSAGE,
                 email,
                 firstName,
                 lastName,

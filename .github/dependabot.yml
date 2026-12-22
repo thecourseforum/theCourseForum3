@@ -1,0 +1,41 @@
+version: 2
+updates:
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: cron
+          cronjob: "0 10 * * *"
+      cooldown:
+          default-days: 7
+      ignore:
+          - dependency-name: "*"
+            update-types: ["version-update:semver-major"]
+      groups:
+          svelte:
+              applies-to: version-updates
+              patterns:
+                  ["svelte", "svelte-check", "svelte-kit-sst", "@sveltejs/*"]
+              update-types: ["minor", "patch"]
+          storybook:
+              applies-to: version-updates
+              patterns: ["storybook", "@storybook/*", "eslint-plugin-storybook"]
+              update-types: ["minor", "patch"]
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: cron
+          cronjob: "0 10 * * *"
+      cooldown:
+          default-days: 7
+      ignore:
+          - dependency-name: "*"
+            update-types: ["version-update:semver-major"]
+    - package-ecosystem: nix
+      directory: /
+      schedule:
+          interval: weekly
+          day: monday
+          time: "10:00"
+          timezone: UTC
+      cooldown:
+          default-days: 7

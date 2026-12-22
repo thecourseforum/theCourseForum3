@@ -29,7 +29,7 @@
                 type="text"
                 value={form?.firstName ?? ""}
                 autocomplete="given-name"
-                inputClass={inputClass}
+                {inputClass}
             />
             <FormField
                 id="lastName"
@@ -38,7 +38,7 @@
                 type="text"
                 value={form?.lastName ?? ""}
                 autocomplete="family-name"
-                inputClass={inputClass}
+                {inputClass}
             />
         </div>
 
@@ -51,7 +51,7 @@
             required
             autocomplete="email"
             placeholder="you@virginia.edu"
-            inputClass={inputClass}
+            {inputClass}
         />
 
         <FormField
@@ -62,7 +62,7 @@
             required
             autocomplete="new-password"
             hint="Min 8 characters, with upper + lower + number + symbol."
-            inputClass={inputClass}
+            {inputClass}
         />
 
         <button

@@ -59,120 +59,105 @@
 </script>
 
 <Story name="Empty">
-    {#snippet children()}
-        <div class="max-w-4xl p-4">
-            <AdvancedSearchForm
-                action="/browse"
-                {semesterChoices}
-                {schoolChoices}
-                {subjectChoices}
-                {sortChoices}
-                {disciplineChoices}
-                {daysChoices}
-            />
-        </div>
-    {/snippet}
+    <div class="max-w-4xl p-4">
+        <AdvancedSearchForm
+            action="/browse"
+            {semesterChoices}
+            {schoolChoices}
+            {subjectChoices}
+            {sortChoices}
+            {disciplineChoices}
+            {daysChoices}
+        />
+    </div>
 </Story>
 
 <Story name="PartialFill">
-    {#snippet children()}
-        <div class="max-w-4xl p-4">
-            <AdvancedSearchForm
-                action="/browse"
-                {semesterChoices}
-                {schoolChoices}
-                {subjectChoices}
-                {sortChoices}
-                {disciplineChoices}
-                {daysChoices}
-                values={{ semester: "fall-2025", subject: "CS" }}
-            />
-        </div>
-    {/snippet}
+    <div class="max-w-4xl p-4">
+        <AdvancedSearchForm
+            action="/browse"
+            {semesterChoices}
+            {schoolChoices}
+            {subjectChoices}
+            {sortChoices}
+            {disciplineChoices}
+            {daysChoices}
+            values={{ semester: "fall-2025", subject: "CS" }}
+        />
+    </div>
 </Story>
 
 <Story name="AdvancedOpen">
-    {#snippet children()}
-        <div class="max-w-4xl p-4">
-            <AdvancedSearchForm
-                action="/browse"
-                {semesterChoices}
-                {schoolChoices}
-                {subjectChoices}
-                {sortChoices}
-                {disciplineChoices}
-                {daysChoices}
-                values={{ sort: "rating" }}
-                hasAdvancedParams={true}
-            />
-        </div>
-    {/snippet}
+    <div class="max-w-4xl p-4">
+        <AdvancedSearchForm
+            action="/browse"
+            {semesterChoices}
+            {schoolChoices}
+            {subjectChoices}
+            {sortChoices}
+            {disciplineChoices}
+            {daysChoices}
+            values={{ sort: "rating" }}
+            hasAdvancedParams={true}
+        />
+    </div>
 </Story>
 
 <Story name="FullyFilled">
-    {#snippet children()}
-        <div class="max-w-4xl p-4">
-            <AdvancedSearchForm
-                action="/browse"
-                {semesterChoices}
-                {schoolChoices}
-                {subjectChoices}
-                {sortChoices}
-                {disciplineChoices}
-                {daysChoices}
-                values={{
-                    semester: "fall-2025",
-                    school: "engr",
-                    subject: "CS",
-                    sort: "rating",
-                    discipline: "eng",
-                    days: "mwf",
-                }}
-                hasAdvancedParams={true}
-            />
-        </div>
-    {/snippet}
+    <div class="max-w-4xl p-4">
+        <AdvancedSearchForm
+            action="/browse"
+            {semesterChoices}
+            {schoolChoices}
+            {subjectChoices}
+            {sortChoices}
+            {disciplineChoices}
+            {daysChoices}
+            values={{
+                semester: "fall-2025",
+                school: "engr",
+                subject: "CS",
+                sort: "rating",
+                discipline: "eng",
+                days: "mwf",
+            }}
+            hasAdvancedParams={true}
+        />
+    </div>
 </Story>
 
 <Story name="MobileStacked">
-    {#snippet children()}
-        <div class="max-w-sm p-4">
-            <p class="mb-2 text-xs text-[var(--fg-muted)]">
-                Narrow viewport simulation: fields stack into a single column.
-            </p>
-            <AdvancedSearchForm
-                action="/browse"
-                {semesterChoices}
-                {schoolChoices}
-                {subjectChoices}
-                {sortChoices}
-                {disciplineChoices}
-                {daysChoices}
-                values={{ semester: "spring-2025" }}
-                hasAdvancedParams={true}
-            />
-        </div>
-    {/snippet}
+    <div class="max-w-sm p-4">
+        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+            Narrow viewport simulation: fields stack into a single column.
+        </p>
+        <AdvancedSearchForm
+            action="/browse"
+            {semesterChoices}
+            {schoolChoices}
+            {subjectChoices}
+            {sortChoices}
+            {disciplineChoices}
+            {daysChoices}
+            values={{ semester: "spring-2025" }}
+            hasAdvancedParams={true}
+        />
+    </div>
 </Story>
 
 <Story name="Loading">
-    {#snippet children()}
-        <div
-            class="max-w-4xl p-4 opacity-50 pointer-events-none"
-            aria-busy="true"
-        >
-            <p class="mb-2 text-xs text-[var(--fg-muted)]">
-                Simulated loading state (reduced opacity, no interaction).
-            </p>
-            <AdvancedSearchForm
-                action="/browse"
-                {semesterChoices}
-                {schoolChoices}
-                {subjectChoices}
-                {sortChoices}
-                {disciplineChoices}
-                {daysChoices}
-            />
-        </div>
-    {/snippet}
+    <div class="max-w-4xl p-4 opacity-50 pointer-events-none" aria-busy="true">
+        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+            Simulated loading state (reduced opacity, no interaction).
+        </p>
+        <AdvancedSearchForm
+            action="/browse"
+            {semesterChoices}
+            {schoolChoices}
+            {subjectChoices}
+            {sortChoices}
+            {disciplineChoices}
+            {daysChoices}
+        />
+    </div>
 </Story>

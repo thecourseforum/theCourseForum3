@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from "svelte";
     import PageContainer from "$lib/components/layout/PageContainer.svelte";
     import Card from "$lib/components/ui/Card.svelte";
     import SearchResultsTabs from "$lib/components/catalog/SearchResultsTabs.svelte";
@@ -7,7 +8,7 @@
 
     let { data } = $props();
 
-    let activeTab = $state<string>(data.defaultTab ?? "courses");
+    let activeTab = $state<string>(untrack(() => data.defaultTab ?? "courses"));
 
     let tabs = $derived([
         {
@@ -232,7 +233,8 @@
     {:else}
         <Card class="text-center" padding="lg">
             <p class="text-[var(--fg-muted)]">
-                Enter a search term to find courses, instructors, and departments.
+                Enter a search term to find courses, instructors, and
+                departments.
             </p>
         </Card>
     {/if}

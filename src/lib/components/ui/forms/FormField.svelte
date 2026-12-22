@@ -20,6 +20,7 @@
     }
 
     let {
+        children: customControl,
         id,
         label,
         required = false,
@@ -33,7 +34,7 @@
         as = "input",
         type = "text",
         name = undefined,
-        value = undefined,
+        value = $bindable(undefined),
         placeholder = undefined,
         autocomplete = undefined,
         inputmode = undefined,
@@ -42,7 +43,6 @@
         rows = 4,
         inputClass = "",
         options = [],
-        children,
     }: {
         id: string;
         label: string;
@@ -88,22 +88,33 @@
     );
 </script>
 
-<Field {id} {label} {required} {error} {hint} {invalid} {describedBy} {labelClass} {contentClass} {controlClass}>
+<Field
+    {id}
+    {label}
+    {required}
+    {error}
+    {hint}
+    {invalid}
+    {describedBy}
+    {labelClass}
+    {contentClass}
+    {controlClass}
+>
     {#snippet children(fieldProps)}
-        {#if children}
-            {@render children(fieldProps)}
+        {#if customControl}
+            {@render customControl(fieldProps)}
         {:else if as === "textarea"}
             <textarea
                 id={fieldProps.id}
                 {name}
-                placeholder={placeholder}
-                autocomplete={autocomplete}
+                {placeholder}
+                {autocomplete}
                 {disabled}
                 {rows}
                 aria-invalid={fieldProps.invalid}
                 aria-describedby={fieldProps.describedBy}
                 class={resolvedInputClass}
-                value={value}
+                {value}
             ></textarea>
         {:else if as === "select"}
             <select
@@ -120,7 +131,7 @@
                         {placeholder}
                     </option>
                 {/if}
-                {#each options as option}
+                {#each options as option, i (i)}
                     <option value={option.value} disabled={option.disabled}>
                         {option.label}
                     </option>

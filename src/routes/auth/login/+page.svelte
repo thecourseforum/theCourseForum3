@@ -10,10 +10,7 @@
         "bg-[var(--bg)] text-[var(--fg)] placeholder:text-[var(--fg-subtle)]";
 </script>
 
-<AuthCard
-    title="Sign in"
-    description="Welcome back to theCourseForum."
->
+<AuthCard title="Sign in" description="Welcome back to theCourseForum.">
     {#snippet status()}
         {#if form?.error}
             <Alert variant="danger" description={form.error} />
@@ -30,7 +27,7 @@
             required
             autocomplete="email"
             placeholder="you@virginia.edu"
-            inputClass={inputClass}
+            {inputClass}
         />
 
         <FormField
@@ -40,7 +37,7 @@
             type="password"
             required
             autocomplete="current-password"
-            inputClass={inputClass}
+            {inputClass}
         />
 
         <button

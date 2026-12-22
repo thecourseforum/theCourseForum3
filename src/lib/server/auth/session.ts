@@ -15,11 +15,15 @@
  *   4. Return AppUser or null.
  */
 import type { Cookies } from "@sveltejs/kit";
-import { eq } from "drizzle-orm";
-import { db } from "$lib/server/db/index.js";
-import { users } from "$lib/server/db/schema.js";
+import {
+    findUserByComputingId,
+    updateUser,
+    createUser,
+    type UserUpdate,
+} from "$lib/server/db/queries/users.js";
 import type { AppUser } from "$lib/types/index.js";
 import { getAuthConfig } from "./config.js";
+import { parseUvaEmail } from "./email.js";
 import { verifyIdToken, type CognitoIdTokenPayload } from "./verify.js";
 import { refresh as refreshTokens } from "./cognito.js";
 import type { AuthTokens } from "./cognito.js";
@@ -156,42 +160,36 @@ export async function getSessionUser(
     }
 
     // Sync/upsert user from claims to local DB
-    return syncUserFromClaims(claims);
+    const user = await syncUserFromClaims(claims);
+    if (!user) clearSession(cookies);
+    return user;
 }
 
 /**
  * Ensure a `users` row exists for the authenticated Cognito user.
- * Finds by email (which maps to computing_id = email prefix).
+ * Finds by computing_id, the local part of the user's @virginia.edu email.
  * Creates a minimal row if missing; updates attributes if changed.
- * Returns the AppUser.
+ * Returns the AppUser, or null when the token's email is not a verified UVA
+ * address: any other domain could claim a UVA user's row by computing ID.
  */
 export async function syncUserFromClaims(
     claims: CognitoIdTokenPayload,
 ): Promise<AppUser | null> {
-    const email = claims.email as string | undefined;
-    if (!email) return null;
+    // cognito-local may encode the claim as the string "true"
+    if (String(claims.email_verified) !== "true") return null;
 
-    // computing_id = the part before @ (UVA convention: abc1de)
-    const computingId = email.split("@")[0];
+    const uva = parseUvaEmail(claims.email);
+    if (!uva) return null;
+    const { email, computingId } = uva;
     const firstName = (claims.given_name as string | undefined) ?? "";
     const lastName = (claims.family_name as string | undefined) ?? "";
 
     // Try to find existing user by computing_id (canonical identifier)
-    const existing = await db
-        .select()
-        .from(users)
-        .where(eq(users.computingId, computingId))
-        .limit(1);
+    const user = await findUserByComputingId(computingId);
 
-    if (existing.length > 0) {
-        const user = existing[0];
+    if (user) {
         // Update attributes if they've changed
-        const updates: Partial<{
-            email: string;
-            firstName: string;
-            lastName: string;
-            lastLogin: string;
-        }> = {};
+        const updates: UserUpdate = {};
         if (user.email !== email) updates.email = email;
         if (firstName && user.firstName !== firstName)
             updates.firstName = firstName;
@@ -199,7 +197,7 @@ export async function syncUserFromClaims(
         updates.lastLogin = new Date().toISOString();
 
         if (Object.keys(updates).length > 0) {
-            await db.update(users).set(updates).where(eq(users.id, user.id));
+            await updateUser(user.id, updates);
         }
 
         return {
@@ -214,21 +212,18 @@ export async function syncUserFromClaims(
     }
 
     // Create new user row
-    const [newUser] = await db
-        .insert(users)
-        .values({
-            username: computingId,
-            email,
-            computingId,
-            firstName,
-            lastName,
-            password: "", // not used — auth is via Cognito
-            isSuperuser: false,
-            isStaff: false,
-            isActive: true,
-            dateJoined: new Date().toISOString(),
-        })
-        .returning();
+    const newUser = await createUser({
+        username: computingId,
+        email,
+        computingId,
+        firstName,
+        lastName,
+        password: "", // not used — auth is via Cognito
+        isSuperuser: false,
+        isStaff: false,
+        isActive: true,
+        dateJoined: new Date().toISOString(),
+    });
 
     if (!newUser) return null;
 
