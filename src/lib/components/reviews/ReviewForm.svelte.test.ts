@@ -185,7 +185,7 @@ describe("ReviewForm", () => {
     });
 });
 
-it("prefills an edit, locks the subject, and submits only editable fields", async () => {
+it("prefills an edit, locks only the course, and submits only editable fields", async () => {
     const semester = { id: "2", label: "Spring 2025" };
     const review = {
         text: "I enjoyed this class. ".repeat(12).trim(),
@@ -206,7 +206,19 @@ it("prefills an edit, locks the subject, and submits only editable fields", asyn
         initialCourse: mockCourse,
         initialInstructor: { id: "8", name: "A. Smith" },
         initialSemester: semester,
-        edit: { review, semesters: [semester], returnUrl: "/profile/reviews" },
+        edit: {
+            review,
+            semesters: [
+                {
+                    ...semester,
+                    instructors: [
+                        { id: "8", name: "A. Smith" },
+                        { id: "9", name: "B. Jones" },
+                    ],
+                },
+            ],
+            returnUrl: "/profile/reviews",
+        },
         onSubmit: submit,
     });
     expect(screen.container.querySelector("textarea")?.value).toBe(review.text);
@@ -216,14 +228,19 @@ it("prefills an edit, locks the subject, and submits only editable fields", asyn
     expect(screen.container.querySelector("a")?.getAttribute("href")).toBe(
         "/profile/reviews",
     );
+    const instructor = screen.container.querySelector<HTMLSelectElement>(
+        "#logistics-instructor",
+    )!;
+    expect(instructor.value).toBe("8");
+    instructor.value = "9";
+    instructor.dispatchEvent(new Event("change", { bubbles: true }));
     expect(submit).not.toHaveBeenCalled();
     await page.getByRole("button", { name: "Save Changes" }).click();
     expect(Object.fromEntries(submit.mock.calls[0][0])).toEqual(
         Object.fromEntries(
-            Object.entries({ ...review, semesterId: 2 }).map(([k, v]) => [
-                k,
-                String(v),
-            ]),
+            Object.entries({ ...review, semesterId: 2, instructorId: 9 }).map(
+                ([k, v]) => [k, String(v)],
+            ),
         ),
     );
 });

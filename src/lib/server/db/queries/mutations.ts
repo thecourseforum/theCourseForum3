@@ -404,18 +404,26 @@ export async function getReviewForEdit(id: number, userId: number) {
     `);
     if (!review) return null;
 
-    // Keep the original semester available even if historical sections are missing.
-    const semesters = await db.execute<{ id: string; label: string }>(sql`
-        SELECT sem.id::text AS id, initcap(sem.season) || ' ' || sem.year AS label
-        FROM semester sem
-        WHERE sem.id = ${review.semesterId} OR EXISTS (
-            SELECT 1 FROM section s
-            JOIN section_instructor si ON si.section_id = s.id
-            WHERE s.course_id = ${review.courseId}
-              AND si.instructor_id = ${review.instructorId}
-              AND s.semester_id = sem.id
+    // Include the saved pairing even when historical sections are missing.
+    const semesters = await db.execute<{
+        id: string;
+        label: string;
+        instructors: { id: string; name: string }[];
+    }>(sql`
+        WITH offerings AS (
+            SELECT s.semester_id, si.instructor_id
+            FROM section s JOIN section_instructor si ON si.section_id = s.id
+            JOIN instructor i ON i.id = si.instructor_id
+            WHERE s.course_id = ${review.courseId} AND NOT i.hidden
+            UNION
+            SELECT ${review.semesterId}::integer, ${review.instructorId}::integer
         )
-        ORDER BY sem.number DESC
+        SELECT sem.id::text AS id, initcap(sem.season) || ' ' || sem.year AS label,
+            json_agg(json_build_object('id', i.id::text, 'name', i.full_name)
+                ORDER BY i.full_name, i.id) AS instructors
+        FROM offerings o JOIN semester sem ON sem.id = o.semester_id
+        JOIN instructor i ON i.id = o.instructor_id
+        GROUP BY sem.id ORDER BY sem.number DESC
     `);
     return { review, semesters: Array.from(semesters) };
 }
@@ -423,37 +431,60 @@ export async function getReviewForEdit(id: number, userId: number) {
 export async function updateReview(
     id: number,
     userId: number,
-    input: EditableReview & { semesterId: number },
+    input: EditableReview & { semesterId: number; instructorId: number },
 ) {
     const hours =
         input.amountReading +
         input.amountWriting +
         input.amountGroup +
         input.amountHomework;
-    const [context] = await db.execute<ReviewWriteContext>(sql`
-        UPDATE review r SET
-            text = ${input.text}, grade = ${input.grade},
-            instructor_rating = ${input.instructorRating},
-            difficulty = ${input.difficulty},
-            recommendability = ${input.recommendability},
-            enjoyability = ${input.enjoyability},
-            amount_reading = ${input.amountReading},
-            amount_writing = ${input.amountWriting},
-            amount_group = ${input.amountGroup},
-            amount_homework = ${input.amountHomework},
-            hours_per_week = ${hours}, semester_id = ${input.semesterId},
-            modified = now(), edited_at = now()
-        FROM course c JOIN subdepartment sd ON sd.id = c.subdepartment_id
-        WHERE r.id = ${id} AND r.user_id = ${userId} AND NOT r.hidden
-          AND r.course_id = c.id AND r.instructor_id IS NOT NULL
-          AND (r.semester_id = ${input.semesterId} OR EXISTS (
-              SELECT 1 FROM section s
-              JOIN section_instructor si ON si.section_id = s.id
-              WHERE s.course_id = r.course_id AND si.instructor_id = r.instructor_id
-                AND s.semester_id = ${input.semesterId}
-          ))
-        RETURNING r.course_id AS "courseId", r.instructor_id AS "instructorId",
-            sd.mnemonic AS "subdeptMnemonic", sd.department_id AS "deptId"
-    `);
-    return context ?? null;
+    return db.transaction(async (tx) => {
+        // Serialize simultaneous edits by this author before checking the destination.
+        const [current] = await tx.execute<{
+            course_id: number;
+            instructor_id: number;
+        }>(sql`
+            SELECT r.course_id, r.instructor_id FROM review r JOIN users u ON u.id = r.user_id
+            WHERE r.id = ${id} AND r.user_id = ${userId} AND NOT r.hidden
+              AND r.course_id IS NOT NULL AND r.instructor_id IS NOT NULL
+            FOR UPDATE OF u, r
+        `);
+        if (!current) return null;
+        if (current.instructor_id !== input.instructorId) {
+            const [duplicate] = await tx.execute(sql`
+                SELECT 1 FROM review WHERE user_id = ${userId} AND course_id = ${current.course_id}
+                  AND instructor_id = ${input.instructorId} AND NOT hidden LIMIT 1
+            `);
+            if (duplicate) return "duplicate" as const;
+        }
+        const [context] = await tx.execute<ReviewWriteContext>(sql`
+            UPDATE review r SET
+                text = ${input.text}, grade = ${input.grade},
+                instructor_rating = ${input.instructorRating},
+                difficulty = ${input.difficulty},
+                recommendability = ${input.recommendability},
+                enjoyability = ${input.enjoyability},
+                amount_reading = ${input.amountReading},
+                amount_writing = ${input.amountWriting},
+                amount_group = ${input.amountGroup},
+                amount_homework = ${input.amountHomework},
+                hours_per_week = ${hours}, semester_id = ${input.semesterId},
+                instructor_id = ${input.instructorId}, modified = now(), edited_at = now()
+            FROM course c JOIN subdepartment sd ON sd.id = c.subdepartment_id
+            WHERE r.id = ${id} AND r.user_id = ${userId} AND NOT r.hidden
+              AND r.course_id = c.id AND r.instructor_id IS NOT NULL
+              AND ((r.semester_id = ${input.semesterId} AND r.instructor_id = ${input.instructorId}) OR EXISTS (
+                  SELECT 1 FROM section s
+                  JOIN section_instructor si ON si.section_id = s.id
+                  JOIN instructor i ON i.id = si.instructor_id AND NOT i.hidden
+                  WHERE s.course_id = r.course_id AND si.instructor_id = ${input.instructorId}
+                    AND s.semester_id = ${input.semesterId}
+              ))
+            RETURNING r.course_id AS "courseId", r.instructor_id AS "instructorId",
+                sd.mnemonic AS "subdeptMnemonic", sd.department_id AS "deptId"
+        `);
+        return context
+            ? { ...context, previousInstructorId: current.instructor_id }
+            : null;
+    });
 }

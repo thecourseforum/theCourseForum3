@@ -302,6 +302,12 @@ describe("deleteReview", () => {
 
 it("only edits visible reviews owned by the author and retains votes and dates", async () => {
     const ids = await getTestIds();
+    const [author] = await db.execute<{ id: number }>(sql`
+        SELECT id FROM users u WHERE NOT EXISTS (
+            SELECT FROM review WHERE user_id = u.id AND course_id = ${ids.courseId}
+        ) LIMIT 1
+    `);
+    ids.userId = author.id;
     const input = {
         ...ids,
         text: "A useful class. ".repeat(20),
@@ -362,6 +368,45 @@ it("only edits visible reviews owned by the author and retains votes and dates",
             editedAt: expect.anything(),
         });
         expect((await stats()).ratingAverages.instructor).toBeGreaterThan(avg!);
+        const edit = await getReviewForEdit(id, ids.userId);
+        const term = edit!.semesters.find((t) =>
+            t.instructors.some((i) => Number(i.id) !== ids.instructorId),
+        )!;
+        const next = term.instructors.find(
+            (i) => Number(i.id) !== ids.instructorId,
+        )!;
+        const move = {
+            ...changes,
+            semesterId: Number(term.id),
+            instructorId: Number(next.id),
+        };
+        expect(
+            await updateReview(id, ids.userId, { ...move, instructorId: -1 }),
+        ).toBeNull();
+        const existing = await createReview(move);
+        try {
+            expect(await updateReview(id, ids.userId, move)).toBe("duplicate");
+        } finally {
+            await deleteReview(existing.id, ids.userId);
+        }
+        expect(await updateReview(id, ids.userId, move)).toMatchObject({
+            previousInstructorId: ids.instructorId,
+            instructorId: move.instructorId,
+            courseId: ids.courseId,
+        });
+        expect(await list()).toBeUndefined();
+        expect(
+            await getReviewsForCourseInstructor(
+                ids.courseId,
+                move.instructorId,
+            ),
+        ).toContainEqual(
+            expect.objectContaining({
+                id,
+                sumVotes: 1,
+                created: before!.created,
+            }),
+        );
         await db.execute(sql`UPDATE review SET hidden=true WHERE id=${id}`);
         expect(await getReviewForEdit(id, ids.userId)).toBeNull();
         expect(await updateReview(id, ids.userId, input)).toBeNull();

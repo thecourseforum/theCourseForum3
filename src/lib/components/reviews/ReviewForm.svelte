@@ -46,7 +46,7 @@
     }: {
         edit?: {
             review: EditableReview;
-            semesters: SemesterRef[];
+            semesters: (SemesterRef & { instructors: InstructorRef[] })[];
             returnUrl: string;
         };
         mode: "course" | "club";
@@ -270,6 +270,7 @@
         selectedInstructor = "";
         instructors = undefined;
         instructorError = "";
+        if (edit) return;
         if (id && selectedCourse) {
             fetchInstructors(selectedCourse.id, id);
         }
@@ -371,6 +372,7 @@
                 amountGroup: workload.amount_group || 0,
                 amountHomework: workload.amount_homework || 0,
                 semesterId: Number(selectedSemester),
+                instructorId: Number(selectedInstructor),
             };
             const submitBody = edit
                 ? answers
@@ -378,7 +380,6 @@
                       ...answers,
                       hoursPerWeek: hoursSum,
                       courseId: Number(selectedCourse!.id),
-                      instructorId: Number(selectedInstructor),
                   };
 
             if (onSubmit) {
@@ -408,7 +409,12 @@
             }
 
             if (edit) {
-                await goto(edit.returnUrl, { invalidateAll: true });
+                const moved = selectedInstructor !== initialInstructor?.id;
+                const target =
+                    moved && !edit.returnUrl.startsWith("/profile/reviews")
+                        ? `/${selectedCourse!.mnemonic}/${selectedCourse!.number}/${selectedInstructor}#reviews`
+                        : edit.returnUrl;
+                await goto(target, { invalidateAll: true });
                 return;
             }
             const created = await submitRes.json();
@@ -519,31 +525,21 @@
         >
             Logistics
         </h3>
-        {#if edit}
-            <p>{initialInstructor?.name}</p>
-            <label class="grid gap-2 text-sm"
-                >Semester<select
-                    class="rounded border border-[var(--border)] bg-[var(--bg-elevated)] p-2"
-                    bind:value={selectedSemester}
-                    >{#each edit.semesters as term (term.id)}<option
-                            value={term.id}>{term.label}</option
-                        >{/each}</select
-                ></label
-            >
-        {:else}
-            <ReviewLogisticsGrid
-                {mode}
-                {semesters}
-                {instructors}
-                {selectedSemester}
-                {selectedInstructor}
-                disabled={!hasSubject}
-                loading={semestersLoading}
-                onSemesterChange={handleSemesterChange}
-                onInstructorChange={handleInstructorChange}
-                error={instructorError}
-            />
-        {/if}
+        <ReviewLogisticsGrid
+            {mode}
+            semesters={edit?.semesters ?? semesters}
+            instructors={edit
+                ? edit.semesters.find((term) => term.id === selectedSemester)
+                      ?.instructors
+                : instructors}
+            {selectedSemester}
+            {selectedInstructor}
+            disabled={!hasSubject}
+            loading={semestersLoading}
+            onSemesterChange={handleSemesterChange}
+            onInstructorChange={handleInstructorChange}
+            error={instructorError}
+        />
         {#if mode === "course"}
             <label class="grid gap-2 text-sm"
                 >Grade (optional, visible publicly)<select

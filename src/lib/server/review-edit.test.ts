@@ -7,13 +7,17 @@ vi.mock("./db/queries/mutations", () => ({ updateReview: vi.fn() }));
 vi.mock("./cache", () => ({
     purgeTags: vi.fn(),
     setPrivateNoStore: vi.fn(),
-    tagsForReviewWrite: vi.fn(() => ["course:1"]),
+    tagsForReviewWrite: vi.fn(({ instructorId }) => [
+        "course:1",
+        "instructor:" + instructorId,
+    ]),
 }));
 
 const answers = {
     text: "Excellent lectures. ".repeat(12),
     grade: null,
     semesterId: 2,
+    instructorId: 3,
     instructorRating: 5,
     difficulty: 3,
     enjoyability: 4,
@@ -53,7 +57,7 @@ it("rejects invalid ratings and attempts to move a review", async () => {
     for (const field of [
         { difficulty: 6 },
         { courseId: 5 },
-        { instructorId: 7 },
+        { instructorId: 0 },
         { text: "short" },
         { grade: "X" },
     ]) {
@@ -67,10 +71,20 @@ it("uses the session owner and purges after a successful edit", async () => {
     vi.mocked(updateReview).mockResolvedValueOnce({
         courseId: 1,
         instructorId: 3,
+        previousInstructorId: 2,
         deptId: 4,
         subdeptMnemonic: "CS",
     });
     expect((await save(answers)).status).toBe(200);
     expect(updateReview).toHaveBeenCalledWith(10, 7, answers);
-    expect(purgeTags).toHaveBeenCalledWith(["course:1"]);
+    expect(purgeTags).toHaveBeenCalledWith([
+        "course:1",
+        "instructor:3",
+        "instructor:2",
+    ]);
+});
+
+it("reports duplicate destinations", async () => {
+    vi.mocked(updateReview).mockResolvedValueOnce("duplicate");
+    await expect(save(answers)).rejects.toMatchObject({ status: 409 });
 });
