@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { grades, type EditableReview } from "$lib/review";
+    import type { EditableReview } from "$lib/review";
     import { ME_CONTEXT, type MeContext } from "$lib/types/me";
     import { getContext, untrack } from "svelte";
     import { goto } from "$app/navigation";
@@ -102,7 +102,6 @@
     });
 
     const original = untrack(() => edit?.review);
-    let grade = $state(original?.grade ?? "");
     // Ratings state
     let ratings = $state<Record<string, number | undefined>>({
         instructor_rating: original?.instructorRating,
@@ -360,7 +359,7 @@
 
             // Step 3: Submit
             const answers = {
-                grade: grade || null,
+                grade: original?.grade ?? null,
                 text: reviewText.trim(),
                 instructorRating: ratings.instructor_rating!,
                 difficulty: ratings.difficulty!,
@@ -540,17 +539,6 @@
             onInstructorChange={handleInstructorChange}
             error={instructorError}
         />
-        {#if mode === "course"}
-            <label class="grid gap-2 text-sm"
-                >Grade (optional, visible publicly)<select
-                    class="rounded border border-[var(--border)] bg-[var(--bg-elevated)] p-2"
-                    bind:value={grade}
-                    ><option value="">Prefer not to share</option
-                    >{#each grades as g (g)}<option value={g}>{g}</option
-                        >{/each}</select
-                ></label
-            >
-        {/if}
     </section>
 
     <!-- Review text (above Ratings per tcf2 order) -->

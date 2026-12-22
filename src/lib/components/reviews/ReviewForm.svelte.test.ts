@@ -221,6 +221,7 @@ it("prefills an edit, locks only the course, and submits only editable fields", 
         },
         onSubmit: submit,
     });
+    expect(screen.container.textContent).not.toContain("Prefer not to share");
     expect(screen.container.querySelector("textarea")?.value).toBe(review.text);
     expect(
         screen.container.querySelector('[aria-label="Search for a course"]'),
