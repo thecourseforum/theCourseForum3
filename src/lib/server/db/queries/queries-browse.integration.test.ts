@@ -103,8 +103,8 @@ beforeAll(async () => {
                 )
                 RETURNING id
             `;
-            // Course 1's first section fits 09:00–12:00, but its second
-            // section has a later meeting. Course 3 has no meeting records.
+            // Course 1's second section and Course 6 each have an early and
+            // a late meeting in the same section. Course 3 has no meetings.
             if (index !== 4) {
                 const meetings =
                     index === 1 || index === 9
@@ -353,9 +353,10 @@ describe("semester overrides and additional browse filters", () => {
 
     it.each([
         [{ startTime: "09:00" }, [0, 1, 3, 4, 5]],
-        [{ startTime: "09:01" }, []],
-        [{ endTime: "12:00" }, [0, 1, 3, 4]],
-        [{ endTime: "11:59" }, []],
+        [{ startTime: "09:01" }, [0, 5]],
+        [{ endTime: "12:00" }, [0, 1, 3, 4, 5]],
+        [{ endTime: "11:59" }, [0, 5]],
+        [{ startTime: "10:00", endTime: "14:00" }, []],
         [
             {
                 startTime: "09:00",
@@ -363,10 +364,10 @@ describe("semester overrides and additional browse filters", () => {
                 unitsMin: 3,
                 unitsMax: 3.5,
             },
-            [0, 1, 3, 4],
+            [0, 1, 3, 4, 5],
         ],
     ] as const)(
-        "requires all meetings of a qualifying section to fit %j",
+        "requires at least one meeting of a qualifying section to fit %j",
         async (filters, indices) => {
             const result = await search(filters);
             expect(result.items.map((c) => c.id)).toEqual(
@@ -447,7 +448,7 @@ describe("browse URL validation and forwarding", () => {
         ["units_max=0", [2]],
         ["units_min=3.5&units_max=4", [0]],
         ["start_time=09:00", [0, 1, 3, 4, 5]],
-        ["end_time=11:59", []],
+        ["end_time=11:59", [0, 5]],
         ["min_gpa=3.5", [0]],
         ["min_gpa=0", [0, 1, 2]],
         [

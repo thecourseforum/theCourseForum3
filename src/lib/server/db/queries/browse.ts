@@ -240,24 +240,21 @@ export async function advancedSearch(
             );
         }
         if (filters.startTime || filters.endTime) {
-            const outsideWindow: SQL[] = [];
+            const timeConditions: SQL[] = [];
             if (filters.startTime) {
-                outsideWindow.push(
-                    sql`st.start_time < ${filters.startTime}::time`,
+                timeConditions.push(
+                    sql`st.start_time >= ${filters.startTime}::time`,
                 );
             }
             if (filters.endTime) {
-                outsideWindow.push(sql`st.end_time > ${filters.endTime}::time`);
+                timeConditions.push(
+                    sql`st.end_time <= ${filters.endTime}::time`,
+                );
             }
-            // Require scheduled meetings and reject a section if any meeting
-            // falls outside the requested daily window.
             sectionConditions.push(sql`EXISTS (
-                SELECT 1 FROM section_time st WHERE st.section_id = sec.id
-            )`);
-            sectionConditions.push(sql`NOT EXISTS (
                 SELECT 1 FROM section_time st
                 WHERE st.section_id = sec.id
-                  AND (${sql.join(outsideWindow, sql` OR `)})
+                  AND ${sql.join(timeConditions, sql` AND `)}
             )`);
         }
 

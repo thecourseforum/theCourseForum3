@@ -27,6 +27,7 @@ import {
     instructorDepartments,
     sections,
     sectionInstructors,
+    sectionTimes,
     reviews,
     reviewLlmSummaries,
     votes,
@@ -682,6 +683,17 @@ async function seed() {
         { courseIdx: 9, instrIdx: 3, semIdx: 3, sisNum: 20102 },
     ];
 
+    const meeting = {
+        display: "MoWeFr 10:00AM - 10:50AM",
+        monday: true,
+        tuesday: false,
+        wednesday: true,
+        thursday: false,
+        friday: true,
+        startTime: "10:00",
+        endTime: "10:50",
+    };
+    const { display, ...meetingTime } = meeting;
     const sectionRows = await db
         .insert(sections)
         .values(
@@ -692,7 +704,7 @@ async function seed() {
                 sectionType: "Lecture",
                 courseId: courseIds[s.courseIdx],
                 semesterId: semesterIds[s.semIdx],
-                sectionTimes: "MoWeFr 10:00AM - 10:50AM",
+                sectionTimes: display,
                 cost: "",
                 enrollmentLimit: 200,
                 enrollmentTaken: 150 + (s.sisNum % 50),
@@ -704,7 +716,15 @@ async function seed() {
         )
         .returning({ id: sections.id });
     const sectionIds = sectionRows.map((r) => r.id);
-    console.log(`       Inserted ${sectionIds.length} sections.\n`);
+    await db.insert(sectionTimes).values(
+        sectionIds.map((sectionId) => ({
+            ...meetingTime,
+            sectionId,
+        })),
+    );
+    console.log(
+        `       Inserted ${sectionIds.length} sections and meeting times.\n`,
+    );
 
     // --- Section instructors ---
     await db.insert(sectionInstructors).values(
