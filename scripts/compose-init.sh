@@ -2,7 +2,7 @@
 # =============================================================================
 # compose-init.sh — Initialize DB schema + seed data for docker-compose
 #
-# Applies drizzle migrations (0000-0003 schema-only, no dump) then seeds
+# Applies drizzle migrations (0000-0004 schema-only, no dump) then seeds
 # with synthetic dev data. Idempotent — safe to re-run.
 #
 # Expects:
@@ -33,26 +33,35 @@ done
 
 # Check if migrations have already been applied (idempotent)
 MIGRATED=$(psql "$DATABASE_URL" -tAc "SELECT COUNT(*) FROM __drizzle_migrations" 2>/dev/null || echo "0")
-if [ "$MIGRATED" -ge "4" ]; then
+if [ "$MIGRATED" -eq "4" ]; then
+    psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f "$DRIZZLE_DIR/0004_review_edits.sql" \
+        -c "INSERT INTO __drizzle_migrations (hash, created_at) VALUES ('0004_review_edits', extract(epoch from now()) * 1000)"
+    exit 0
+fi
+if [ "$MIGRATED" -ge "5" ]; then
     echo "Migrations already applied ($MIGRATED found). Skipping."
     echo "=== compose-init: Done (already initialized) ==="
     exit 0
 fi
 
-echo "[1/4] Applying 0000_old_schema.sql..."
+echo "[1/5] Applying 0000_old_schema.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0000_old_schema.sql" --quiet
 echo "      Done."
 
-echo "[2/4] Applying 0001_drop_django_infra.sql..."
+echo "[2/5] Applying 0001_drop_django_infra.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0001_drop_django_infra.sql" --quiet
 echo "      Done."
 
-echo "[3/4] Applying 0002_rename_tables.sql..."
+echo "[3/5] Applying 0002_rename_tables.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0002_rename_tables.sql" --quiet
 echo "      Done."
 
-echo "[4/4] Applying 0003_idiomatic_cleanup.sql..."
+echo "[4/5] Applying 0003_idiomatic_cleanup.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0003_idiomatic_cleanup.sql" --quiet
+echo "      Done."
+
+echo "[5/5] Applying 0004_review_edits.sql..."
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$DRIZZLE_DIR/0004_review_edits.sql" --quiet
 echo "      Done."
 
 # Record migrations in drizzle journal
@@ -68,7 +77,8 @@ INSERT INTO "__drizzle_migrations" (hash, created_at) VALUES
     ('0000_old_schema', extract(epoch from now()) * 1000),
     ('0001_drop_django_infra', extract(epoch from now()) * 1000),
     ('0002_rename_tables', extract(epoch from now()) * 1000),
-    ('0003_idiomatic_cleanup', extract(epoch from now()) * 1000);
+    ('0003_idiomatic_cleanup', extract(epoch from now()) * 1000),
+    ('0004_review_edits', extract(epoch from now()) * 1000);
 SQL
 echo "      Done."
 
