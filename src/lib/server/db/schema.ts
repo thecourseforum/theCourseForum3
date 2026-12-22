@@ -240,6 +240,8 @@ export const reviews = pgTable(
         amountHomework: smallint().notNull(),
         created: timestamp({ withTimezone: true, mode: "string" }).notNull(),
         modified: timestamp({ withTimezone: true, mode: "string" }).notNull(),
+        editedAt: timestamp({ withTimezone: true, mode: "string" }),
+        grade: varchar({ length: 3 }),
         courseId: integer().references(() => courses.id),
         instructorId: integer().references(() => instructors.id),
         semesterId: integer()

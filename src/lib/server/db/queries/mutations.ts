@@ -2,6 +2,7 @@
  * Write mutations for reviews and votes.
  * These are used by API endpoints that require authentication.
  */
+import type { EditableReview } from "$lib/review";
 import { db } from "../index";
 import { sql } from "drizzle-orm";
 
@@ -10,6 +11,7 @@ import { sql } from "drizzle-orm";
 // =============================================================================
 
 export interface CreateReviewInput {
+    grade?: string | null;
     text: string;
     instructorRating: number;
     difficulty: number;
@@ -54,14 +56,14 @@ export async function createReview(
                 text, instructor_rating, difficulty, recommendability, enjoyability,
                 hours_per_week, amount_reading, amount_writing, amount_group, amount_homework,
                 course_id, instructor_id, semester_id, user_id,
-                hidden, created, modified
+                hidden, created, modified, grade
             ) VALUES (
                 ${input.text}, ${input.instructorRating}, ${input.difficulty},
                 ${input.recommendability}, ${input.enjoyability},
                 ${input.hoursPerWeek}, ${input.amountReading}, ${input.amountWriting},
                 ${input.amountGroup}, ${input.amountHomework},
                 ${input.courseId}, ${input.instructorId}, ${input.semesterId}, ${input.userId},
-                false, ${now}, ${now}
+                false, ${now}, ${now}, ${input.grade ?? null}
             )
             RETURNING id, course_id, instructor_id
         )
@@ -113,12 +115,12 @@ export async function checkDuplicateReview(
 // deleteReview
 // =============================================================================
 
-export interface DeletedReviewContext {
+export type ReviewWriteContext = {
     courseId: number;
     instructorId: number;
     subdeptMnemonic: string;
     deptId: number;
-}
+};
 
 /**
  * Delete a review by ID if owned by the given user.
@@ -127,7 +129,7 @@ export interface DeletedReviewContext {
 export async function deleteReview(
     reviewId: number,
     userId: number,
-): Promise<DeletedReviewContext | null> {
+): Promise<ReviewWriteContext | null> {
     // Use a transaction: look up context, then delete
     const rows = await db.execute<{
         course_id: number;
@@ -374,4 +376,84 @@ export async function getInstructorsForCourseSemester(
         id: r.id,
         fullName: r.full_name,
     }));
+}
+
+export async function getReviewForEdit(id: number, userId: number) {
+    const [review] = await db.execute<
+        EditableReview & {
+            courseId: number;
+            instructorId: number;
+            semesterId: number;
+            mnemonic: string;
+            number: string;
+            title: string;
+            name: string;
+        }
+    >(sql`
+        SELECT r.text, r.grade, r.instructor_rating AS "instructorRating",
+            r.difficulty, r.recommendability, r.enjoyability,
+            r.amount_reading AS "amountReading", r.amount_writing AS "amountWriting",
+            r.amount_group AS "amountGroup", r.amount_homework AS "amountHomework",
+            c.id AS "courseId", i.id AS "instructorId", r.semester_id AS "semesterId",
+            sd.mnemonic, c.number::text, c.title, i.full_name AS name
+        FROM review r
+        JOIN course c ON c.id = r.course_id
+        JOIN subdepartment sd ON sd.id = c.subdepartment_id
+        JOIN instructor i ON i.id = r.instructor_id
+        WHERE r.id = ${id} AND r.user_id = ${userId} AND NOT r.hidden
+    `);
+    if (!review) return null;
+
+    // Keep the original semester available even if historical sections are missing.
+    const semesters = await db.execute<{ id: string; label: string }>(sql`
+        SELECT sem.id::text AS id, initcap(sem.season) || ' ' || sem.year AS label
+        FROM semester sem
+        WHERE sem.id = ${review.semesterId} OR EXISTS (
+            SELECT 1 FROM section s
+            JOIN section_instructor si ON si.section_id = s.id
+            WHERE s.course_id = ${review.courseId}
+              AND si.instructor_id = ${review.instructorId}
+              AND s.semester_id = sem.id
+        )
+        ORDER BY sem.number DESC
+    `);
+    return { review, semesters: Array.from(semesters) };
+}
+
+export async function updateReview(
+    id: number,
+    userId: number,
+    input: EditableReview & { semesterId: number },
+) {
+    const hours =
+        input.amountReading +
+        input.amountWriting +
+        input.amountGroup +
+        input.amountHomework;
+    const [context] = await db.execute<ReviewWriteContext>(sql`
+        UPDATE review r SET
+            text = ${input.text}, grade = ${input.grade},
+            instructor_rating = ${input.instructorRating},
+            difficulty = ${input.difficulty},
+            recommendability = ${input.recommendability},
+            enjoyability = ${input.enjoyability},
+            amount_reading = ${input.amountReading},
+            amount_writing = ${input.amountWriting},
+            amount_group = ${input.amountGroup},
+            amount_homework = ${input.amountHomework},
+            hours_per_week = ${hours}, semester_id = ${input.semesterId},
+            modified = now(), edited_at = now()
+        FROM course c JOIN subdepartment sd ON sd.id = c.subdepartment_id
+        WHERE r.id = ${id} AND r.user_id = ${userId} AND NOT r.hidden
+          AND r.course_id = c.id AND r.instructor_id IS NOT NULL
+          AND (r.semester_id = ${input.semesterId} OR EXISTS (
+              SELECT 1 FROM section s
+              JOIN section_instructor si ON si.section_id = s.id
+              WHERE s.course_id = r.course_id AND si.instructor_id = r.instructor_id
+                AND s.semester_id = ${input.semesterId}
+          ))
+        RETURNING r.course_id AS "courseId", r.instructor_id AS "instructorId",
+            sd.mnemonic AS "subdeptMnemonic", sd.department_id AS "deptId"
+    `);
+    return context ?? null;
 }

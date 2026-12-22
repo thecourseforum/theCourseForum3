@@ -1,5 +1,7 @@
 <script lang="ts">
-    import { untrack } from "svelte";
+    import { grades, type EditableReview } from "$lib/review";
+    import { ME_CONTEXT, type MeContext } from "$lib/types/me";
+    import { getContext, untrack } from "svelte";
     import { goto } from "$app/navigation";
     import Button from "$lib/components/ui/Button.svelte";
     import ReviewLogisticsGrid from "./ReviewLogisticsGrid.svelte";
@@ -30,6 +32,7 @@
 
     let {
         zeroHoursCheckUrl: _zeroHoursCheckUrl,
+        edit,
         mode = "course",
         initialCourse = undefined,
         initialClub = undefined,
@@ -41,6 +44,11 @@
         submitUrl,
         onSubmit,
     }: {
+        edit?: {
+            review: EditableReview;
+            semesters: SemesterRef[];
+            returnUrl: string;
+        };
         mode: "course" | "club";
         initialCourse?: CourseRef;
         initialClub?: ClubRef;
@@ -54,6 +62,7 @@
         onSubmit?: (data: FormData) => void;
     } = $props();
 
+    const me = getContext<MeContext | undefined>(ME_CONTEXT);
     // --- Form state ---
     let selectedCourse = $state(untrack(() => initialCourse));
     let selectedClub = $derived(initialClub);
@@ -92,24 +101,26 @@
         }
     });
 
+    const original = untrack(() => edit?.review);
+    let grade = $state(original?.grade ?? "");
     // Ratings state
     let ratings = $state<Record<string, number | undefined>>({
-        instructor_rating: undefined,
-        enjoyability: undefined,
-        recommendability: undefined,
-        difficulty: undefined,
+        instructor_rating: original?.instructorRating,
+        enjoyability: original?.enjoyability,
+        recommendability: original?.recommendability,
+        difficulty: original?.difficulty,
     });
 
     // Workload state
     let workload = $state<Record<string, number>>({
-        amount_reading: 0,
-        amount_writing: 0,
-        amount_group: 0,
-        amount_homework: 0,
+        amount_reading: original?.amountReading ?? 0,
+        amount_writing: original?.amountWriting ?? 0,
+        amount_group: original?.amountGroup ?? 0,
+        amount_homework: original?.amountHomework ?? 0,
     });
 
     // Review text
-    let reviewText = $state("");
+    let reviewText = $state(original?.text ?? "");
     let characterCount = $derived(reviewText.trim().length);
 
     // Submission state
@@ -298,36 +309,36 @@
         isSubmitting = true;
 
         try {
-            // Step 1: Duplicate check
-            const dupRes = await fetch(duplicateCheckUrl, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    courseId: Number(selectedCourse!.id),
-                    instructorId: Number(selectedInstructor),
-                    semesterId: Number(selectedSemester),
-                }),
-            });
+            if (!edit) {
+                const dupRes = await fetch(duplicateCheckUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        courseId: Number(selectedCourse!.id),
+                        instructorId: Number(selectedInstructor),
+                        semesterId: Number(selectedSemester),
+                    }),
+                });
 
-            if (!dupRes.ok) {
-                const dupData = await dupRes.json().catch(() => null);
-                validationErrors.push(
-                    dupData?.error ||
-                        "Could not validate your review. Please check the form.",
-                );
-                isSubmitting = false;
-                return;
+                if (!dupRes.ok) {
+                    const dupData = await dupRes.json().catch(() => null);
+                    validationErrors.push(
+                        dupData?.error ||
+                            "Could not validate your review. Please check the form.",
+                    );
+                    isSubmitting = false;
+                    return;
+                }
+
+                const dupData = await dupRes.json();
+                if (dupData.duplicate) {
+                    duplicateWarning =
+                        "You have already reviewed this course/instructor for this semester.";
+                    showDuplicateModal = true;
+                    isSubmitting = false;
+                    return;
+                }
             }
-
-            const dupData = await dupRes.json();
-            if (dupData.duplicate) {
-                duplicateWarning =
-                    "You have already reviewed this course/instructor for this semester.";
-                showDuplicateModal = true;
-                isSubmitting = false;
-                return;
-            }
-
             // Step 2: Zero hours check
             const hoursSum =
                 (workload.amount_reading || 0) +
@@ -347,33 +358,40 @@
             }
 
             // Step 3: Submit
-            const submitBody = {
+            const answers = {
+                grade: grade || null,
                 text: reviewText.trim(),
                 instructorRating: ratings.instructor_rating!,
                 difficulty: ratings.difficulty!,
                 recommendability: ratings.recommendability!,
                 enjoyability: ratings.enjoyability!,
-                hoursPerWeek: hoursSum,
+
                 amountReading: workload.amount_reading || 0,
                 amountWriting: workload.amount_writing || 0,
                 amountGroup: workload.amount_group || 0,
                 amountHomework: workload.amount_homework || 0,
-                courseId: Number(selectedCourse!.id),
-                instructorId: Number(selectedInstructor),
                 semesterId: Number(selectedSemester),
             };
+            const submitBody = edit
+                ? answers
+                : {
+                      ...answers,
+                      hoursPerWeek: hoursSum,
+                      courseId: Number(selectedCourse!.id),
+                      instructorId: Number(selectedInstructor),
+                  };
 
             if (onSubmit) {
                 const formData = new FormData();
                 for (const [key, val] of Object.entries(submitBody)) {
-                    formData.set(key, String(val));
+                    formData.set(key, String(val ?? ""));
                 }
                 onSubmit(formData);
                 return;
             }
 
             const submitRes = await fetch(submitUrl, {
-                method: "POST",
+                method: edit ? "PATCH" : "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(submitBody),
             });
@@ -382,13 +400,19 @@
                 const errData = await submitRes.json().catch(() => null);
                 validationErrors.push(
                     errData?.error ||
+                        errData?.message ||
                         "Failed to submit review. Please try again.",
                 );
                 isSubmitting = false;
                 return;
             }
 
-            // Success: redirect to course-instructor page
+            if (edit) {
+                await goto(edit.returnUrl, { invalidateAll: true });
+                return;
+            }
+            const created = await submitRes.json();
+            me?.setOwned(String(created.id), true);
             goto(
                 `/${selectedCourse!.mnemonic}/${selectedCourse!.number}/${selectedInstructor}`,
             );
@@ -430,7 +454,7 @@
             {/if}
         </h2>
 
-        {#if mode === "course"}
+        {#if mode === "course" && !edit}
             <p class="text-sm text-[var(--fg-muted)]">
                 {#if selectedCourse}
                     Need a different class? Search again below.
@@ -495,22 +519,46 @@
         >
             Logistics
         </h3>
-        <ReviewLogisticsGrid
-            {mode}
-            {semesters}
-            {instructors}
-            {selectedSemester}
-            {selectedInstructor}
-            disabled={!hasSubject}
-            loading={semestersLoading}
-            onSemesterChange={handleSemesterChange}
-            onInstructorChange={handleInstructorChange}
-            error={instructorError}
-        />
+        {#if edit}
+            <p>{initialInstructor?.name}</p>
+            <label class="grid gap-2 text-sm"
+                >Semester<select
+                    class="rounded border border-[var(--border)] bg-[var(--bg-elevated)] p-2"
+                    bind:value={selectedSemester}
+                    >{#each edit.semesters as term (term.id)}<option
+                            value={term.id}>{term.label}</option
+                        >{/each}</select
+                ></label
+            >
+        {:else}
+            <ReviewLogisticsGrid
+                {mode}
+                {semesters}
+                {instructors}
+                {selectedSemester}
+                {selectedInstructor}
+                disabled={!hasSubject}
+                loading={semestersLoading}
+                onSemesterChange={handleSemesterChange}
+                onInstructorChange={handleInstructorChange}
+                error={instructorError}
+            />
+        {/if}
+        {#if mode === "course"}
+            <label class="grid gap-2 text-sm"
+                >Grade (optional, visible publicly)<select
+                    class="rounded border border-[var(--border)] bg-[var(--bg-elevated)] p-2"
+                    bind:value={grade}
+                    ><option value="">Prefer not to share</option
+                    >{#each grades as g (g)}<option value={g}>{g}</option
+                        >{/each}</select
+                ></label
+            >
+        {/if}
     </section>
 
     <!-- Review text (above Ratings per tcf2 order) -->
-    <fieldset class="flex flex-col gap-8" disabled={!logisticsComplete}>
+    <fieldset class="min-w-0 flex flex-col gap-8" disabled={!logisticsComplete}>
         <section
             class="flex flex-col gap-2 transition-opacity duration-200 {logisticsComplete
                 ? 'opacity-100'
@@ -532,7 +580,7 @@
                 maxlength={5000}
                 rows={6}
                 aria-describedby="review-character-count"
-                class="min-h-24 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15 disabled:cursor-not-allowed disabled:opacity-50"
+                class="min-h-24 w-full min-w-0 resize-y wrap-anywhere rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15 disabled:cursor-not-allowed disabled:opacity-50"
             ></textarea>
             <span
                 id="review-character-count"
@@ -683,7 +731,9 @@
         {/if}
 
         <!-- Submit -->
-        <div class="flex justify-end">
+        <div class="flex justify-end items-center gap-5">
+            {#if edit}<a href={edit.returnUrl} class="hover:underline">Cancel</a
+                >{/if}
             <Button
                 type="submit"
                 variant="primary"
@@ -691,7 +741,7 @@
                 disabled={!canSubmit}
                 loading={isSubmitting}
             >
-                Submit Review
+                {edit ? "Save Changes" : "Submit Review"}
             </Button>
         </div>
     </fieldset>

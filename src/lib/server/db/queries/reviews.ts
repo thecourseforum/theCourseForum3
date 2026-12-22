@@ -22,6 +22,8 @@ export interface ReviewListItem {
     amountGroup: number;
     amountHomework: number;
     created: string;
+    grade: string | null;
+    editedAt: string | null;
     semesterLabel: string;
     sumVotes: number;
     userId: number;
@@ -52,7 +54,7 @@ export async function getReviewsForCourseInstructor(
             r.amount_writing,
             r.amount_group,
             r.amount_homework,
-            r.created,
+            r.created, r.grade, r.edited_at AS "editedAt",
             sem.season AS semester_season,
             sem.year AS semester_year,
             COALESCE(SUM(v.value), 0)::text AS sum_votes,
@@ -97,6 +99,8 @@ export async function getReviewsForCourseInstructor(
         amount_group: number;
         amount_homework: number;
         created: string;
+        grade: string | null;
+        editedAt: string | null;
         semester_season: string;
         semester_year: number;
         sum_votes: string;
@@ -116,6 +120,8 @@ export async function getReviewsForCourseInstructor(
         amountGroup: r.amount_group,
         amountHomework: r.amount_homework,
         created: r.created,
+        grade: r.grade,
+        editedAt: r.editedAt,
         semesterLabel: formatSemesterLabel({
             season: r.semester_season,
             year: r.semester_year,
@@ -245,7 +251,7 @@ export async function getPaginatedReviewsForCourseInstructor(
             r.amount_writing,
             r.amount_group,
             r.amount_homework,
-            r.created,
+            r.created, r.grade, r.edited_at AS "editedAt",
             sem.season AS semester_season,
             sem.year AS semester_year,
             COALESCE(SUM(v.value), 0)::text AS sum_votes,
@@ -290,6 +296,8 @@ export async function getPaginatedReviewsForCourseInstructor(
         amount_group: number;
         amount_homework: number;
         created: string;
+        grade: string | null;
+        editedAt: string | null;
         semester_season: string;
         semester_year: number;
         sum_votes: string;
@@ -309,6 +317,8 @@ export async function getPaginatedReviewsForCourseInstructor(
         amountGroup: r.amount_group,
         amountHomework: r.amount_homework,
         created: r.created,
+        grade: r.grade,
+        editedAt: r.editedAt,
         semesterLabel: formatSemesterLabel({
             season: r.semester_season,
             year: r.semester_year,
@@ -343,6 +353,8 @@ export interface UserReviewItem {
     amountGroup: number;
     amountHomework: number;
     created: string;
+    grade: string | null;
+    editedAt: string | null;
     semesterLabel: string;
     sumVotes: number;
     course: {
@@ -416,6 +428,8 @@ export async function getReviewsByUser(
         amount_group: number;
         amount_homework: number;
         created: string;
+        grade: string | null;
+        editedAt: string | null;
         semester_season: string;
         semester_year: number;
         sum_votes: string;
@@ -438,7 +452,7 @@ export async function getReviewsByUser(
             r.amount_writing,
             r.amount_group,
             r.amount_homework,
-            r.created,
+            r.created, r.grade, r.edited_at AS "editedAt",
             sem.season AS semester_season,
             sem.year AS semester_year,
             COALESCE(SUM(v.value), 0)::text AS sum_votes,
@@ -473,6 +487,8 @@ export async function getReviewsByUser(
         amountGroup: r.amount_group,
         amountHomework: r.amount_homework,
         created: r.created,
+        grade: r.grade,
+        editedAt: r.editedAt,
         semesterLabel: formatSemesterLabel({
             season: r.semester_season,
             year: r.semester_year,

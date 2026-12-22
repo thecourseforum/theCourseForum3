@@ -22,6 +22,8 @@
                 authorName: "",
                 semester: r.semesterLabel,
                 createdAt: r.created,
+                grade: r.grade,
+                editedAt: r.editedAt,
                 text: r.text || null,
                 instructor: r.instructorRating,
                 difficulty: r.difficulty,

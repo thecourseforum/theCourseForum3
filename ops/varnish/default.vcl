@@ -30,7 +30,7 @@ sub vcl_recv {
     }
 
     # Private/uncached routes — always pass to backend
-    if (req.url ~ "^/(me|api/|profile|auth/|reviews/new)") {
+    if (req.url ~ "^/(me|api/|profile|auth/|reviews/)") {
         return (pass);
     }
 

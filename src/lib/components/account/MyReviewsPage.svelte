@@ -132,6 +132,9 @@
             <div class="flex flex-col gap-4">
                 {#each reviews.items as review (review.id)}
                     <ReviewCard
+                        returnUrl={reviews.currentPage > 1
+                            ? `/profile/reviews?page=${reviews.currentPage}`
+                            : "/profile/reviews"}
                         {review}
                         subjectLink={{
                             href: review.subjectHref,
