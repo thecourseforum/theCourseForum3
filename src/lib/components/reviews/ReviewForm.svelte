@@ -417,8 +417,9 @@
             }
             const created = await submitRes.json();
             me?.setOwned(String(created.id), true);
-            goto(
+            await goto(
                 `/${selectedCourse!.mnemonic}/${selectedCourse!.number}/${selectedInstructor}`,
+                { invalidateAll: true },
             );
         } catch {
             validationErrors.push("An error occurred. Please try again.");
