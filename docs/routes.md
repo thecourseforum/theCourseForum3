@@ -35,6 +35,36 @@ src/routes/
   api/profile/+server.ts  api/profile/delete/+server.ts
 ```
 
+## Browse term filtering
+
+On `/browse`, selecting **Term** (`?semester=<semesterId>`) returns courses with
+at least one section offered in that term, even if the course was taught again
+afterward. It does not require the selected term to be the course's last-taught
+term. For example, a course offered in both Spring and Fall remains eligible
+when Spring is selected, even if Fall is its last-taught term.
+
+Instructor, component, weekday, open-section, units, and time filters must match the **same section**
+within the selected term. When no term is selected, these filters use each
+course's last-taught term. Without a term or these section filters, browse search
+is not restricted by semester. Minimum GPA uses historical course-level grade
+averages and is not restricted to the selected term.
+
+Course Number matches the entered digits anywhere in the course number, rather
+than using fuzzy similarity: `31` matches `2131`, `3100`, and `3120`, while `2131`
+does not match `2100` or `3100`. It searches the number itself, not the title or
+subject code. A blank Course Number does not restrict results.
+
+Component matches section types by case-insensitive substring (for example,
+`Lab` matches both `Lab` and `Laboratory`). Selecting multiple weekdays matches
+any selected day: Monday-only, Wednesday-only, and Monday/Wednesday sections all
+qualify when Monday and Wednesday are selected. Discipline selection likewise
+matches any selected discipline. Equal unit bounds are allowed for exact-credit
+searches (for example, minimum 3 and maximum 3); only reversed bounds are rejected.
+Time bounds still require the start time to be strictly earlier than the end time.
+
+The browse integration tests cover historical-term inclusion, the last-taught
+default, and combined section filters.
+
 ## 301 redirect table (implement in hooks.server.ts, before routing)
 
 | Old Django URL                             | → 301 New                      | Notes                                        |

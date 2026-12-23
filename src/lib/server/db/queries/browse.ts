@@ -91,10 +91,20 @@ export async function getSchoolsWithDepartments(): Promise<BrowseSchool[]> {
 
 export interface AdvancedSearchFilters {
     query?: string;
+    courseNumber?: string;
+    description?: string;
+    instructor?: string;
+    component?: string;
+    openSections?: boolean;
+    unitsMin?: number;
+    unitsMax?: number;
+    startTime?: string;
+    endTime?: string;
+    minGpa?: number;
     semesterId?: number;
     schoolId?: number;
     subdepartmentId?: number;
-    disciplineId?: number;
+    disciplineIds?: number[];
     days?: string[]; // e.g. ['monday', 'wednesday']
     sort?: "number" | "rating" | "difficulty" | "gpa";
     sortOrder?: "asc" | "desc";
@@ -114,8 +124,12 @@ export interface AdvancedSearchCourse {
     href: string;
 }
 
+function containsPattern(value: string): string {
+    return `%${value.replace(/[!%_]/g, "!$&")}%`;
+}
+
 /**
- * Advanced search with structured filters (semester, school, subject, discipline, days, sort).
+ * Advanced search with structured course and section filters.
  * Supports pagination.
  *
  * Builds a dynamic query using drizzle's sql tagged template for proper parameterization.
@@ -137,8 +151,132 @@ export async function advancedSearch(
         );
     }
 
+    const courseNumber = filters.courseNumber?.trim();
+    if (courseNumber) {
+        conditions.push(
+            sql`c.number::text LIKE ${containsPattern(courseNumber)} ESCAPE '!'`,
+        );
+    }
+
+    const description = filters.description?.trim();
+    const instructor = filters.instructor?.trim();
+    const component = filters.component?.trim();
+    // Column names come only from this fixed allowlist; all values stay bound.
+    const weekdayColumns: Record<string, SQL> = {
+        monday: sql`st.monday`,
+        tuesday: sql`st.tuesday`,
+        wednesday: sql`st.wednesday`,
+        thursday: sql`st.thursday`,
+        friday: sql`st.friday`,
+    };
+    const dayConditions = [...new Set(filters.days ?? [])]
+        .filter((day) => Object.hasOwn(weekdayColumns, day))
+        .map((day) => sql`${weekdayColumns[day]} = true`);
+
+    if (description) {
+        conditions.push(
+            sql`c.description ILIKE ${containsPattern(description)} ESCAPE '!'`,
+        );
+    }
+
+    if (
+        instructor ||
+        component ||
+        dayConditions.length > 0 ||
+        filters.openSections ||
+        filters.unitsMin !== undefined ||
+        filters.unitsMax !== undefined ||
+        filters.startTime ||
+        filters.endTime
+    ) {
+        // All section filters must match the same section in the selected semester,
+        // or the course's last-taught semester when no term is selected.
+        const sectionConditions: SQL[] = [
+            sql`sec.course_id = c.id`,
+            filters.semesterId
+                ? sql`sec.semester_id = ${filters.semesterId}`
+                : sql`sec.semester_id = c.semester_last_taught_id`,
+        ];
+
+        if (instructor) {
+            sectionConditions.push(sql`EXISTS (
+                SELECT 1
+                FROM section_instructor si
+                JOIN instructor i ON i.id = si.instructor_id
+                WHERE si.section_id = sec.id
+                  AND i.hidden = false
+                  AND i.full_name ILIKE ${containsPattern(instructor)} ESCAPE '!'
+            )`);
+        }
+
+        if (component) {
+            sectionConditions.push(
+                sql`sec.section_type ILIKE ${containsPattern(component)} ESCAPE '!'`,
+            );
+        }
+        if (dayConditions.length > 0) {
+            sectionConditions.push(sql`EXISTS (
+                SELECT 1 FROM section_time st
+                WHERE st.section_id = sec.id
+                  AND (${sql.join(dayConditions, sql` OR `)})
+            )`);
+        }
+
+        if (filters.openSections) {
+            sectionConditions.push(
+                sql`sec.enrollment_taken < sec.enrollment_limit`,
+            );
+        }
+
+        // Match any available credit value in the requested range.
+        if (filters.unitsMin !== undefined) {
+            sectionConditions.push(
+                sql`sec.units_max >= ${filters.unitsMin}::numeric`,
+            );
+        }
+        if (filters.unitsMax !== undefined) {
+            sectionConditions.push(
+                sql`sec.units_min <= ${filters.unitsMax}::numeric`,
+            );
+        }
+        if (filters.startTime || filters.endTime) {
+            const timeConditions: SQL[] = [];
+            if (filters.startTime) {
+                timeConditions.push(
+                    sql`st.start_time >= ${filters.startTime}::time`,
+                );
+            }
+            if (filters.endTime) {
+                timeConditions.push(
+                    sql`st.end_time <= ${filters.endTime}::time`,
+                );
+            }
+            sectionConditions.push(sql`EXISTS (
+                SELECT 1 FROM section_time st
+                WHERE st.section_id = sec.id
+                  AND ${sql.join(timeConditions, sql` AND `)}
+            )`);
+        }
+
+        conditions.push(sql`EXISTS (
+            SELECT 1
+            FROM section sec
+            WHERE ${sql.join(sectionConditions, sql` AND `)}
+        )`);
+    }
+
     if (filters.semesterId) {
-        conditions.push(sql`c.semester_last_taught_id = ${filters.semesterId}`);
+        conditions.push(sql`EXISTS (
+            SELECT 1 FROM section semester_section
+            WHERE semester_section.course_id = c.id
+              AND semester_section.semester_id = ${filters.semesterId}
+        )`);
+    }
+
+    if (filters.minGpa !== undefined) {
+        conditions.push(sql`(
+            SELECT AVG(cg.average) FROM course_grade cg WHERE cg.course_id = c.id
+        ) >= ${filters.minGpa}`);
     }
 
     if (filters.schoolId) {
@@ -149,34 +287,15 @@ export async function advancedSearch(
         conditions.push(sql`sd.id = ${filters.subdepartmentId}`);
     }
 
-    if (filters.disciplineId) {
-        conditions.push(
-            sql`EXISTS (SELECT 1 FROM course_discipline cd WHERE cd.course_id = c.id AND cd.discipline_id = ${filters.disciplineId})`,
+    if (filters.disciplineIds?.length) {
+        const disciplineIds = sql.join(
+            filters.disciplineIds.map((id) => sql`${id}`),
+            sql`, `,
         );
-    }
-
-    if (filters.days && filters.days.length > 0) {
-        // Only allow known day columns to prevent injection
-        const validDays = new Set([
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday",
-        ]);
-        const safeDays = filters.days.filter((d) => validDays.has(d));
-        if (safeDays.length > 0) {
-            const dayCondition = safeDays
-                .map((day) => `st.${day} = false`)
-                .join(" AND ");
-            conditions.push(
-                sql`EXISTS (
-                    SELECT 1 FROM section sec
-                    JOIN section_time st ON st.section_id = sec.id
-                    WHERE sec.course_id = c.id AND ${sql.raw(dayCondition)}
-                )`,
-            );
-        }
+        conditions.push(sql`EXISTS (
+            SELECT 1 FROM course_discipline cd
+            WHERE cd.course_id = c.id AND cd.discipline_id IN (${disciplineIds})
+        )`);
     }
 
     // Combine conditions with AND
@@ -200,6 +319,9 @@ export async function advancedSearch(
             orderByRaw = `sd.mnemonic ASC, c.number ${sortOrder}`;
             break;
     }
+
+    // Stable ordering prevents equal-valued results from moving across pages.
+    orderByRaw += ", c.id ASC";
 
     // Count
     const countRows = await db.execute<{ cnt: string }>(sql`
@@ -274,7 +396,7 @@ export async function advancedSearch(
             averageDifficulty: r.avg_difficulty
                 ? parseFloat(r.avg_difficulty)
                 : null,
-            averageGpa: r.avg_gpa ? parseFloat(r.avg_gpa) : null,
+            averageGpa: r.avg_gpa != null ? parseFloat(r.avg_gpa) : null,
             href: `/${r.mnemonic}/${r.number}`,
         };
     });

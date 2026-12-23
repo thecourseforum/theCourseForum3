@@ -1,3 +1,4 @@
+import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 import {
     getSchoolsWithDepartments,
@@ -124,6 +125,70 @@ function reorderSchools(schools: BrowseSchool[]): BrowseSchool[] {
 export const load: PageServerLoad = async ({ url, setHeaders }) => {
     const isSearching = hasSearchParams(url);
 
+    function numericFilter(
+        name: string,
+        maximum = Infinity,
+    ): number | undefined {
+        const raw = url.searchParams.get(name)?.trim();
+        if (!raw) return undefined;
+        const value = Number(raw);
+        if (
+            !/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) ||
+            !Number.isFinite(value) ||
+            value < 0 ||
+            value > maximum
+        ) {
+            error(
+                400,
+                `${name} must be a nonnegative number${maximum === Infinity ? "" : ` no greater than ${maximum}`}`,
+            );
+        }
+        return value;
+    }
+
+    function idFilter(name: string): number | undefined {
+        const raw = url.searchParams.get(name)?.trim();
+        if (!raw) return undefined;
+        const id = Number(raw);
+        if (
+            !/^\d+$/.test(raw) ||
+            !Number.isSafeInteger(id) ||
+            id <= 0 ||
+            id > 2147483647
+        ) {
+            error(400, `${name} must be a positive integer ID`);
+        }
+        return id;
+    }
+
+    function timeFilter(name: string): string | undefined {
+        const value = url.searchParams.get(name)?.trim();
+        if (!value) return undefined;
+        if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+            error(400, `${name} must be a valid HH:MM time`);
+        }
+        return value;
+    }
+
+    const semesterId = idFilter("semester");
+    const schoolId = idFilter("school");
+    const subdepartmentId = idFilter("subject");
+    const unitsMin = numericFilter("units_min");
+    const unitsMax = numericFilter("units_max");
+    const minGpa = numericFilter("min_gpa", 4);
+    const startTime = timeFilter("start_time");
+    const endTime = timeFilter("end_time");
+    if (
+        unitsMin !== undefined &&
+        unitsMax !== undefined &&
+        unitsMin > unitsMax
+    ) {
+        error(400, "units_min must be less than or equal to units_max");
+    }
+    if (startTime && endTime && startTime >= endTime) {
+        error(400, "start_time must be earlier than end_time");
+    }
+
     // Always load the schools grid + form choices in parallel
     const [
         schoolsRaw,
@@ -172,26 +237,29 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
             parseInt(url.searchParams.get("page") ?? "1", 10) || 1,
         );
 
-        const filters: AdvancedSearchFilters = {};
+        const filters: AdvancedSearchFilters = {
+            semesterId,
+            schoolId,
+            subdepartmentId,
+            unitsMin,
+            unitsMax,
+            minGpa,
+            startTime,
+            endTime,
+            description: values.description?.trim() || undefined,
+            instructor: values.instructor?.trim() || undefined,
+            component: values.component?.trim() || undefined,
+            openSections: values.open_sections === "on",
+        };
 
-        if (values.semester) {
-            const parsed = parseInt(values.semester, 10);
-            if (!isNaN(parsed)) filters.semesterId = parsed;
-        }
-        if (values.school) {
-            const parsed = parseInt(values.school, 10);
-            if (!isNaN(parsed)) filters.schoolId = parsed;
-        }
-        if (values.subject) {
-            const parsed = parseInt(values.subject, 10);
-            if (!isNaN(parsed)) filters.subdepartmentId = parsed;
-        }
         if (values.discipline) {
             const ids = values.discipline
                 .split(",")
-                .map((s) => parseInt(s, 10))
-                .filter((n) => !isNaN(n));
-            if (ids.length > 0) filters.disciplineId = ids[0];
+                .map((value) => Number(value.trim()));
+            if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) {
+                error(400, "discipline must contain positive integer IDs");
+            }
+            filters.disciplineIds = [...new Set(ids)];
         }
         if (values.days) {
             filters.days = values.days.split(",").filter(Boolean);
@@ -207,16 +275,14 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
                 validSorts.includes(values.sort as (typeof validSorts)[number])
             ) {
                 filters.sort = values.sort as AdvancedSearchFilters["sort"];
+                filters.sortOrder =
+                    values.sort === "rating" || values.sort === "gpa"
+                        ? "desc"
+                        : "asc";
             }
         }
-        if (values.course_number) {
-            filters.query = values.course_number;
-        }
-        if (values.title) {
-            filters.query = filters.query
-                ? `${filters.query} ${values.title}`
-                : values.title;
-        }
+        filters.courseNumber = values.course_number?.trim() || undefined;
+        filters.query = values.title?.trim() || undefined;
 
         searchResults = await advancedSearch(filters, { page });
     }
@@ -224,7 +290,15 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
     // Set public cache headers (anonymous page)
     setPublicCache(setHeaders, [browseTag()]);
 
+    const paginationParams = new URLSearchParams(url.searchParams);
+    paginationParams.delete("page");
+    const paginationQuery = paginationParams.toString();
+    const paginationBaseHref = paginationQuery
+        ? `/browse?${paginationQuery}`
+        : "/browse";
+
     return {
+        paginationBaseHref,
         schools,
         searchResults,
         isSearching,
