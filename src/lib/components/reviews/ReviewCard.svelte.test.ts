@@ -1,3 +1,4 @@
+import "../../../app.css";
 import { describe, it, expect, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
@@ -23,6 +24,54 @@ const baseReview: ReviewData = {
 };
 
 describe("ReviewCard", () => {
+    it.each([280, 1100])(
+        "wraps long reviews and keeps ratings next to their labels at %ipx",
+        async (width) => {
+            const text = "a".repeat(500);
+            const { container } = await render(ReviewCard, {
+                review: { ...baseReview, text },
+                isOwned: true,
+                onDelete: vi.fn(),
+            });
+            const card = container.querySelector("article")!;
+            card.style.width = width + "px";
+            const body = card.querySelector("p")!;
+            expect(body.textContent?.trim()).toBe(text);
+            expect(body.scrollWidth).toBeLessThanOrEqual(body.clientWidth);
+            expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+
+            const label = page
+                .getByText("Instructor", { exact: true })
+                .element();
+            const value = label.nextElementSibling!;
+            expect(value.textContent?.trim()).toBe("4.0");
+            const gap =
+                value.getBoundingClientRect().left -
+                label.getBoundingClientRect().right;
+            expect(gap).toBeGreaterThan(0);
+            expect(gap).toBeLessThanOrEqual(8);
+
+            if (width === 1100) {
+                const row = label.parentElement!.parentElement!;
+                const groups = Array.from(row.children, (el) =>
+                    el.getBoundingClientRect(),
+                );
+                expect(groups).toHaveLength(5);
+                const step = (row.clientWidth + 16) / 5;
+                groups.forEach((group, index) => {
+                    expect(group.top).toBe(groups[0].top);
+                    expect(
+                        Math.abs(group.left - groups[0].left - step * index),
+                    ).toBeLessThan(1);
+                });
+                const divider = card
+                    .querySelector("footer")!
+                    .getBoundingClientRect();
+                expect(divider.top - groups[0].bottom).toBe(16);
+            }
+        },
+    );
+
     it("renders author name, semester, and body text", async () => {
         await render(ReviewCard, { review: baseReview });
 
