@@ -1,4 +1,3 @@
-import "../../../app.css";
 import { describe, it, expect, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
@@ -24,21 +23,6 @@ const baseReview: ReviewData = {
 };
 
 describe("ReviewCard", () => {
-    it("wraps long uninterrupted text inside a narrow review card", async () => {
-        const text = "a".repeat(500);
-        const { container } = await render(ReviewCard, {
-            review: { ...baseReview, text, editedAt: "2026-01-02" },
-            isOwned: true,
-            onDelete: vi.fn(),
-        });
-        const card = container.querySelector("article")!;
-        card.style.width = "280px";
-        const body = card.querySelector("p")!;
-        expect(body.textContent?.trim()).toBe(text);
-        expect(body.scrollWidth).toBeLessThanOrEqual(body.clientWidth);
-        expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
-    });
-
     it("renders author name, semester, and body text", async () => {
         await render(ReviewCard, { review: baseReview });
 

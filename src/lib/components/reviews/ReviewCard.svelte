@@ -137,7 +137,7 @@
 </script>
 
 <article
-    class="min-w-0 wrap-anywhere bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl shadow-sm p-6 mb-4 flex flex-col gap-4"
+    class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl shadow-sm p-6 mb-4 flex flex-col gap-4"
     aria-label="Review by {review.authorName}"
 >
     <!-- Header: semester, grade, average badge -->
