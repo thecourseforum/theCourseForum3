@@ -171,7 +171,9 @@
 
     <!-- Category ratings: Instructor, Enjoyability, Recommend, Difficulty, Hours/Week -->
     {#if categories.length > 0}
-        <div class="grid grid-cols-1 @min-[17rem]:grid-cols-2 @min-[26rem]:grid-cols-3 @min-[44rem]:grid-cols-5 gap-x-4 gap-y-2">
+        <div
+            class="grid grid-cols-1 @min-[17rem]:grid-cols-2 @min-[26rem]:grid-cols-3 @min-[44rem]:grid-cols-5 gap-x-4 gap-y-2"
+        >
             {#each categories as cat, i (i)}
                 <div class="flex items-baseline gap-2">
                     <span
