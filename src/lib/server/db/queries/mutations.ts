@@ -377,18 +377,18 @@ export async function getInstructorsForCourseSemester(
     }));
 }
 
+type ReviewForEdit = EditableReview & {
+    courseId: number;
+    instructorId: number;
+    semesterId: number;
+    mnemonic: string;
+    number: string;
+    title: string;
+    name: string;
+};
+
 export async function getReviewForEdit(id: number, userId: number) {
-    const [review] = await db.execute<
-        EditableReview & {
-            courseId: number;
-            instructorId: number;
-            semesterId: number;
-            mnemonic: string;
-            number: string;
-            title: string;
-            name: string;
-        }
-    >(sql`
+    const [review] = await db.execute<ReviewForEdit>(sql`
         SELECT r.text, r.instructor_rating AS "instructorRating",
             r.difficulty, r.recommendability, r.enjoyability,
             r.amount_reading AS "amountReading", r.amount_writing AS "amountWriting",
