@@ -134,7 +134,7 @@
 </script>
 
 <article
-    class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl shadow-sm p-6 mb-4 flex flex-col gap-4"
+    class="@container min-w-0 wrap-anywhere bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl shadow-sm p-6 mb-4 flex flex-col gap-4"
     aria-label="Review by {review.authorName}"
 >
     <!-- Header: semester, grade, average badge -->
@@ -169,11 +169,13 @@
         </p>
     {/if}
 
-    <!-- Category ratings grid: Instructor, Enjoyability, Recommend, Difficulty, Hours/Week -->
+    <!-- Category ratings: Instructor, Enjoyability, Recommend, Difficulty, Hours/Week -->
     {#if categories.length > 0}
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-y-2 gap-x-4 mb-4">
+        <div
+            class="grid grid-cols-1 @min-[17rem]:grid-cols-2 @min-[26rem]:grid-cols-3 @min-[44rem]:grid-cols-5 gap-x-4 gap-y-2"
+        >
             {#each categories as cat, i (i)}
-                <div class="flex items-baseline justify-between gap-2">
+                <div class="flex items-baseline gap-2">
                     <span
                         class="text-[var(--fg-muted)] text-xs uppercase tracking-wide"
                         >{cat.label}</span
@@ -193,7 +195,7 @@
 
     <!-- Footer: votes + date + owned actions -->
     <footer
-        class="flex items-center justify-between pt-4 border-t border-[var(--border)]"
+        class="flex flex-wrap gap-2 items-center justify-between pt-4 border-t border-[var(--border)]"
     >
         <VoteButtons
             reviewId={review.id}

@@ -510,7 +510,7 @@
     </section>
 
     <!-- Review text (above Ratings per tcf2 order) -->
-    <fieldset class="flex flex-col gap-8" disabled={!logisticsComplete}>
+    <fieldset class="min-w-0 flex flex-col gap-8" disabled={!logisticsComplete}>
         <section
             class="flex flex-col gap-2 transition-opacity duration-200 {logisticsComplete
                 ? 'opacity-100'
@@ -532,7 +532,7 @@
                 maxlength={5000}
                 rows={6}
                 aria-describedby="review-character-count"
-                class="min-h-24 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15 disabled:cursor-not-allowed disabled:opacity-50"
+                class="min-h-24 w-full min-w-0 resize-y wrap-anywhere rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15 disabled:cursor-not-allowed disabled:opacity-50"
             ></textarea>
             <span
                 id="review-character-count"
