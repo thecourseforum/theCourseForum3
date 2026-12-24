@@ -13,6 +13,7 @@ ALTER TABLE public.tcf_website_course RENAME TO course;
 ALTER TABLE public.tcf_website_course_disciplines RENAME TO course_discipline;
 ALTER TABLE public.tcf_website_coursegrade RENAME TO course_grade;
 ALTER TABLE public.tcf_website_courseinstructorgrade RENAME TO course_instructor_grade;
+ALTER TABLE public.tcf_website_courseinstructorsemestergrade RENAME TO course_instructor_semester_grade;
 ALTER TABLE public.tcf_website_department RENAME TO department;
 ALTER TABLE public.tcf_website_discipline RENAME TO discipline;
 ALTER TABLE public.tcf_website_instructor RENAME TO instructor;
@@ -47,6 +48,7 @@ ALTER SEQUENCE public.tcf_website_course_id_seq RENAME TO course_id_seq;
 ALTER SEQUENCE public.tcf_website_course_disciplines_id_seq RENAME TO course_discipline_id_seq;
 ALTER SEQUENCE public.tcf_website_coursegrade_id_seq RENAME TO course_grade_id_seq;
 ALTER SEQUENCE public.tcf_website_courseinstructorgrade_id_seq RENAME TO course_instructor_grade_id_seq;
+ALTER SEQUENCE public.tcf_website_courseinstructorsemestergrade_id_seq RENAME TO course_instructor_semester_grade_id_seq;
 ALTER SEQUENCE public.tcf_website_department_id_seq RENAME TO department_id_seq;
 ALTER SEQUENCE public.tcf_website_discipline_id_seq RENAME TO discipline_id_seq;
 ALTER SEQUENCE public.tcf_website_instructor_id_seq RENAME TO instructor_id_seq;
@@ -81,6 +83,9 @@ ALTER INDEX public.full_name_instructor RENAME TO instructor_full_name_gin_idx;
 ALTER INDEX public.last_name_instructor RENAME TO instructor_last_name_gin_idx;
 ALTER INDEX public.club_combined_name RENAME TO club_combined_name_gin_idx;
 
+-- Keep the Django 0030 composite lookup index without rebuilding it after restore.
+ALTER INDEX public.tcf_website_course__5ae076_idx RENAME TO course_instructor_semester_grade_lookup_idx;
+
 -- =============================================================================
 -- RENAME PRIMARY KEY CONSTRAINTS
 -- =============================================================================
@@ -93,6 +98,7 @@ ALTER TABLE public.course RENAME CONSTRAINT tcf_website_course_pkey TO course_pk
 ALTER TABLE public.course_discipline RENAME CONSTRAINT tcf_website_course_disciplines_pkey TO course_discipline_pkey;
 ALTER TABLE public.course_grade RENAME CONSTRAINT tcf_website_coursegrade_pkey TO course_grade_pkey;
 ALTER TABLE public.course_instructor_grade RENAME CONSTRAINT tcf_website_courseinstructorgrade_pkey TO course_instructor_grade_pkey;
+ALTER TABLE public.course_instructor_semester_grade RENAME CONSTRAINT tcf_website_courseinstructorsemestergrade_pkey TO course_instructor_semester_grade_pkey;
 ALTER TABLE public.department RENAME CONSTRAINT tcf_website_department_pkey TO department_pkey;
 ALTER TABLE public.discipline RENAME CONSTRAINT tcf_website_discipline_pkey TO discipline_pkey;
 ALTER TABLE public.instructor RENAME CONSTRAINT tcf_website_instructor_pkey TO instructor_pkey;
