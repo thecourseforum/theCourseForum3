@@ -1,10 +1,12 @@
 import { redirect, fail } from "@sveltejs/kit";
 import type { PageServerLoad, Actions } from "./$types";
-import { setPrivateNoStore } from "$lib/server/cache";
+import {
+    purgeTags,
+    setPrivateNoStore,
+    tagsForReviewWrite,
+} from "$lib/server/cache";
 import { getReviewsByUser } from "$lib/server/db/queries";
-import { db } from "$lib/server/db";
-import { reviews } from "$lib/server/db/schema";
-import { eq, and } from "drizzle-orm";
+import { softDeleteReview } from "$lib/server/db/queries/mutations";
 
 /**
  * /profile/reviews — My Reviews (PRIVATE page).
@@ -59,16 +61,15 @@ export const actions: Actions = {
             return fail(400, { error: "Invalid review ID" });
         }
 
-        // Verify ownership and delete (soft-delete by setting hidden=true)
-        await db
-            .update(reviews)
-            .set({ hidden: true })
-            .where(
-                and(
-                    eq(reviews.id, reviewId),
-                    eq(reviews.userId, locals.user.id),
-                ),
+        const context = await softDeleteReview(reviewId, locals.user.id);
+        if (context) {
+            await purgeTags(
+                tagsForReviewWrite({
+                    ...context,
+                    userId: String(locals.user.id),
+                }),
             );
+        }
 
         // Redirect back to the reviews page
         redirect(303, "/profile/reviews#reviews");

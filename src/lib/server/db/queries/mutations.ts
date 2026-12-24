@@ -113,11 +113,29 @@ export async function checkDuplicateReview(
 // deleteReview
 // =============================================================================
 
-export interface DeletedReviewContext {
+export type DeletedReviewContext = {
     courseId: number;
     instructorId: number;
     subdeptMnemonic: string;
     deptId: number;
+};
+
+/** Hide an owned review and return purge context only if visibility changed. */
+export async function softDeleteReview(
+    reviewId: number,
+    userId: number,
+): Promise<DeletedReviewContext | null> {
+    const [context] = await db.execute<DeletedReviewContext>(sql`
+        UPDATE review AS r
+        SET hidden = true
+        FROM course c
+        JOIN subdepartment sd ON sd.id = c.subdepartment_id
+        WHERE r.id = ${reviewId} AND r.user_id = ${userId}
+          AND r.hidden = false AND r.course_id = c.id
+        RETURNING r.course_id AS "courseId", r.instructor_id AS "instructorId",
+                  sd.mnemonic AS "subdeptMnemonic", sd.department_id AS "deptId"
+    `);
+    return context ?? null;
 }
 
 /**
