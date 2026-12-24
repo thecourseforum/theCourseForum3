@@ -77,9 +77,7 @@ for f in "${PROJECT_ROOT}/drizzle/0000_old_schema.sql" \
          "${PROJECT_ROOT}/drizzle/0001_drop_django_infra.sql" \
          "${PROJECT_ROOT}/drizzle/0002_rename_tables.sql" \
          "${PROJECT_ROOT}/drizzle/0003_idiomatic_cleanup.sql" \
-         "${PROJECT_ROOT}/drizzle/0004_review_user_nullable.sql" \
-         "${PROJECT_ROOT}/drizzle/0005_hide_duplicate_reviews.sql" \
-         "${PROJECT_ROOT}/drizzle/0006_review_one_per_course_instructor.sql"; do
+         "${PROJECT_ROOT}/drizzle/0004_review_one_per_course_instructor.sql"; do
     echo "  -> $(basename "$f")"
     run_psql < "$f" 2>/dev/null
 done

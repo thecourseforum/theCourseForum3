@@ -33,7 +33,7 @@ done
 
 # Migrations after the 0000-0003 bootstrap chain, in order. Add each new
 # migration's tag here so fresh and already-initialized databases get it.
-LATER_MIGRATIONS="0004_review_user_nullable 0005_hide_duplicate_reviews 0006_review_one_per_course_instructor"
+LATER_MIGRATIONS="0004_review_one_per_course_instructor"
 
 # Apply each later migration not yet in __drizzle_migrations and record it, in
 # one transaction with ON_ERROR_STOP so a failure leaves it unrecorded and exits

@@ -69,8 +69,7 @@ export interface ReviewWriteContext {
     instructorId: number | string;
     subdeptMnemonic: string;
     deptId: number | string;
-    /** Null when the review has no author account (e.g. review drive imports). */
-    userId: string | null;
+    userId: string;
 }
 
 /**
@@ -82,7 +81,7 @@ export interface ReviewWriteContext {
  * - The course-instructor page (course-instructor:C:I)
  * - The subdepartment listing (subdept:MN)
  * - The department listing (dept:D)
- * - The author's "my reviews" page (user-reviews:U), if the review has an author
+ * - The author's "my reviews" page (user-reviews:U)
  * - Search results (search) — aggregates shown in results may change
  * - Browse pages (browse) — aggregates shown in listings may change
  */
@@ -93,7 +92,7 @@ export function tagsForReviewWrite(ctx: ReviewWriteContext): string[] {
         courseInstructorTag(ctx.courseId, ctx.instructorId),
         subdeptTag(ctx.subdeptMnemonic),
         deptTag(ctx.deptId),
-        ...(ctx.userId === null ? [] : [userReviewsTag(ctx.userId)]),
+        userReviewsTag(ctx.userId),
         searchTag(),
         browseTag(),
     ];
