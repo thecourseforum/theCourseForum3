@@ -33,22 +33,8 @@
         {
             "idx": 4,
             "version": "7",
-            "when": 1797389316175,
-            "tag": "0004_review_user_nullable",
-            "breakpoints": true
-        },
-        {
-            "idx": 5,
-            "version": "7",
-            "when": 1797389323467,
-            "tag": "0005_hide_duplicate_reviews",
-            "breakpoints": true
-        },
-        {
-            "idx": 6,
-            "version": "7",
-            "when": 1797389325788,
-            "tag": "0006_review_one_per_course_instructor",
+            "when": 1798078248973,
+            "tag": "0004_review_one_per_course_instructor",
             "breakpoints": true
         }
     ]

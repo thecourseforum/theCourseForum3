@@ -1,6 +1,6 @@
 {
-  "id": "f2b17bd2-de1e-436c-9e2e-7de6ad832d38",
-  "prevId": "ee0038a0-6b4b-4ef0-a3d7-13b39e5a5908",
+  "id": "3ea516d2-7d81-4996-8695-465a29fc72d3",
+  "prevId": "bcbd5482-03ae-40b9-a792-09cdea88cc70",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1452,7 +1452,7 @@
           "name": "user_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "hidden": {
           "name": "hidden",

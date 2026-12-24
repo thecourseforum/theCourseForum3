@@ -8,9 +8,7 @@
 | `0001_drop_django_infra.sql` | Drops pure-Django infrastructure tables (silk_*, django_admin_log, django_content_type, django_migrations, django_session, auth_group/permission, social_auth_*, user_groups/permissions M2M). |
 | `0002_rename_tables.sql` | Renames all `tcf_website_*` tables to idiomatic names (no prefix), renames sequences, PKs, unique constraints, and GIN trigram indexes. |
 | `0003_idiomatic_cleanup.sql` | Drops `review.toxicity_category`/`toxicity_rating`, replaces all Django-named FK/CHECK constraints with drizzle-default names, drops ALL inherited Django indexes and rebuilds a minimal justified set. |
-| `0004_review_user_nullable.sql` | Generated from `schema.ts`: makes `review.user_id` nullable, for reviews not tied to an account (review drive imports). |
-| `0005_hide_duplicate_reviews.sql` | Custom data migration (`drizzle-kit generate --custom`). Sets `user_id` to null on the shared `reviewdrive` account's reviews, then hides all but one visible review per user per course-instructor (the newest with text, else the newest), so the unique index can be built on legacy data. Deletes nothing. |
-| `0006_review_one_per_course_instructor.sql` | Generated from `schema.ts`: partial unique index `review_user_course_instructor_uniq` on visible reviews per (user, course, instructor). |
+| `0004_review_one_per_course_instructor.sql` | Generated from `schema.ts`: partial unique index `review_user_course_instructor_uniq` on visible reviews per (user, course, instructor). |
 
 ## Bootstrap Procedure
 
@@ -32,6 +30,18 @@ DATABASE_URL=postgres://user:pass@host:port/dbname ./scripts/db-bootstrap.sh /pa
 6. **Applies the remaining migrations** in order via `psql`.
 7. **Records all migrations** in `__drizzle_migrations` so `drizzle-kit` considers them applied.
 
+### Review data in tcf2 dumps
+
+`review.user_id` is required, and a user can have only one visible review per
+course-instructor. Older data that broke this was fixed in tcf2:
+
+- **Review drive:** tcf2 used to keep reviews from people without accounts under one shared
+  `reviewdrive` user. Each of those reviews now has its own placeholder user with the email
+  `anon-N@tcf.reviewdrive`. These are not real people and cannot log in.
+
+Dumps taken before these fixes still have duplicates, so building
+`review_user_course_instructor_uniq` fails and the import stops. Use a newer dump.
+
 ### Why not `drizzle-kit migrate`?
 
 Drizzle-kit applies all pending migrations sequentially. We need to interleave a data load
@@ -45,6 +55,10 @@ normally via `pnpm run db:migrate` (which runs `drizzle-kit migrate`).
 add each new migration's tag to `LATER_MIGRATIONS` in that script. It applies any listed
 migration not yet recorded in `__drizzle_migrations`, on fresh and already-initialized
 databases alike.
+
+Dev databases seeded before `0004` contain duplicate reviews, so `0004` fails on them.
+Run `docker compose down -v` and then `docker compose up` to recreate the database. This
+deletes all local data in it.
 
 ## Schema Ownership
 
