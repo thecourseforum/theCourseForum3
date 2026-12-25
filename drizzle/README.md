@@ -4,10 +4,13 @@
 
 | File | Purpose |
 |------|---------|
-| `0000_old_schema.sql` | Reproduces the exact old Django PostgreSQL schema so `pg_restore --data-only` of the production dump loads cleanly. Hand-derived from `pg_restore --schema-only` output. |
+| `0000_old_schema.sql` | Reproduces the Django PostgreSQL schema for `pg_restore --data-only`, including the semester-grade table from Django migration `0030`. Dumps at `0028`/`0029` leave that table empty. |
 | `0001_drop_django_infra.sql` | Drops pure-Django infrastructure tables (silk_*, django_admin_log, django_content_type, django_migrations, django_session, auth_group/permission, social_auth_*, user_groups/permissions M2M). |
-| `0002_rename_tables.sql` | Renames all `tcf_website_*` tables to idiomatic names (no prefix), renames sequences, PKs, unique constraints, and GIN trigram indexes. |
-| `0003_idiomatic_cleanup.sql` | Drops `review.toxicity_category`/`toxicity_rating`, replaces all Django-named FK/CHECK constraints with drizzle-default names, drops ALL inherited Django indexes and rebuilds a minimal justified set. |
+| `0002_rename_tables.sql` | Renames all `tcf_website_*` tables to idiomatic names (no prefix), including `course_instructor_semester_grade`; renames sequences, key constraints, and lookup indexes. |
+| `0003_idiomatic_cleanup.sql` | Drops `review.toxicity_category`/`toxicity_rating`, cleans up Django constraints and indexes, and applies Django `0029`'s Data Science catalog repair after restore. |
+
+These edits apply to fresh databases. Databases that already recorded these migrations
+need a fresh bootstrap or a separate forward migration; `db:migrate` will not rerun them.
 
 ## Bootstrap Procedure
 
@@ -25,7 +28,8 @@ DATABASE_URL=postgres://user:pass@host:port/dbname ./scripts/db-bootstrap.sh /pa
 2. **Loads data** via `pg_restore --data-only --no-owner --disable-triggers` from the dump file.
 3. **Applies `0001_drop_django_infra.sql`** via `psql` — removes Django-only tables.
 4. **Applies `0002_rename_tables.sql`** via `psql` — renames tables to idiomatic names.
-5. **Applies `0003_idiomatic_cleanup.sql`** via `psql` — drops toxicity columns, renames FK/CHECK constraints to drizzle-default, rebuilds indexes.
+5. **Applies `0003_idiomatic_cleanup.sql`** via `psql` — cleans up columns, constraints, and indexes, then moves the `DS` subject under the School of Data Science without changing its ID.
+
 6. **Records all migrations** in `__drizzle_migrations` so `drizzle-kit` considers them applied.
 
 ### Why not `drizzle-kit migrate`?
