@@ -87,9 +87,9 @@ overriding to it would _downgrade_ us. So we satisfy "use the rust version of vi
 
 Chain: `0000_old_schema.sql` (exact Django DDL, dump loads onto it) → `0001_drop_django_infra.sql` → `0002_rename_tables.sql`
 (idiomatic, no `tcf_website_` prefix, trigram GIN indexes preserved). Bootstrap from scratch (`scripts/db-bootstrap.sh`):
-apply 0000 via psql → `pg_restore --data-only --no-owner --disable-triggers latest.dump` → apply 0001+0002 via psql →
-record all three in `__drizzle_migrations` so drizzle-kit sees them applied. (Can't use `drizzle-kit migrate` straight
-through because data must load _between_ 0000 and 0001.) Verified round-trip: 16,511 courses / 36,929 reviews / 14,638 instructors.
+apply 0000 via psql → restore the dump → apply 0001–0003 and record them in `drizzle.__drizzle_migrations`.
+Future migrations go through `pnpm db:migrate`. The import must load data _between_ 0000 and 0001; see the
+[bootstrap procedure](drizzle/README.md#bootstrap-procedure). Verified round-trip: 16,511 courses / 36,929 reviews / 14,638 instructors.
 
 - **(P2)** FK constraint names kept Django-style (cosmetic; rename later if desired).
 - **(P2)** `review.toxicity_category/toxicity_rating` kept NOT NULL for fidelity (drop later if dead).
