@@ -45,34 +45,9 @@ way, start with a fresh database rather than running `db:migrate` over them.
 
 ## Dev Seeding
 
-For development, you can populate the database with a small synthetic dataset instead of
-loading the full production dump. This gives a browsable app with courses, instructors,
-reviews, grades, and all FK relationships intact.
-
-### Two paths to a working dev DB:
-
-| Path | Command | Data |
-|------|---------|------|
-| **Lightweight (synthetic)** | `pnpm run db:seed` | ~25 courses, ~120 reviews, ~40 sections — small, deterministic, no PII |
-| **Full (production dump)** | `./scripts/db-bootstrap.sh /path/to/latest.dump` | Complete production-like data (~21MB dump) |
-
-### From-scratch dev flow (lightweight):
-
-```bash
-# 1. Start a local Postgres (or use docker compose via `pnpm run db:start`)
-# 2. Apply migrations to get the idiomatic schema:
-DATABASE_URL=postgres://tcf:tcf@localhost:5432/tcf pnpm run db:migrate
-# 3. Seed with synthetic dev data:
-DATABASE_URL=postgres://tcf:tcf@localhost:5432/tcf pnpm run db:seed
-```
-
-The seed script is **idempotent** — it truncates the tables it populates before inserting,
-so re-running always produces a clean, identical state.
-
-### Notes:
-- The seed uses `TRUNCATE ... RESTART IDENTITY CASCADE` on in-scope tables only.
-- Out-of-scope tables (clubs, schedules, Q&A, blogposts) are not seeded or truncated.
-- The seed script reads `DATABASE_URL` from the environment (same as all other DB tooling).
+Follow the [local development guide](../docs/development.md) to start Postgres,
+apply migrations, and load the deterministic synthetic dataset. The seed replaces
+existing data using `TRUNCATE ... RESTART IDENTITY CASCADE`.
 
 ## Key Design Notes
 

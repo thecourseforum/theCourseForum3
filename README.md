@@ -4,39 +4,11 @@ theCourseForum, rebuilt with SvelteKit. A read-heavy UVA course-review site:
 SvelteKit (Svelte 5 runes, adapter-auto → SST) · Drizzle ORM + Postgres · Tailwind v4 ·
 Storybook · optional **Nix dev shell** · production deployed to AWS with **SST**.
 
-## Quick start
+## Getting started
 
-Requires Node 22 and Docker. pnpm is pinned via `packageManager` in `package.json`.
-
-```bash
-corepack enable             # provides the pinned pnpm
-pnpm install
-pnpm exec playwright install  # browsers for e2e tests
-docker compose up -d --wait db # local Postgres
-export DATABASE_URL=postgres://tcf:tcf@localhost:5432/tcf
-pnpm run db:migrate            # apply pending migrations
-pnpm run db:seed               # optional; replaces local data with synthetic fixtures
-pnpm run dev                # http://localhost:5173
-pnpm run storybook          # component library, http://localhost:6006
-```
-
-`pnpm run format` formats the repo (prettier 4-space/double-quote).
-
-### Nix users
-
-`nix develop` provides node 22, pnpm 11, the Postgres client, docker-compose, and Nix-built Playwright browsers
-(skip `corepack enable` and `playwright install`). `nix fmt` also runs nixfmt via treefmt; `jj fix` runs the same
-formatters on changed files.
-
-## Run the full stack (Postgres + Varnish + cognito-local, app on the host)
-
-```bash
-docker compose up -d --wait # Postgres, Varnish, cognito-local
-pnpm run db:migrate         # with DATABASE_URL set as above
-pnpm run dev --host         # app on :5173, behind Varnish on :8080
-```
-
-See [`docs/deploy.md`](docs/deploy.md).
+See [local development](docs/development.md) for the Compose stack, database seed,
+and app setup. See [testing](docs/testing.md) for Playwright and the test database,
+or [deployment](docs/deploy.md) for AWS.
 
 ## How it's organized
 
