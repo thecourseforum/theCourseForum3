@@ -64,6 +64,10 @@
         startAngle: number,
         endAngle: number,
     ) {
+        if (endAngle - startAngle >= 360) {
+            return `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx} ${cy + r} A ${r} ${r} 0 1 1 ${cx} ${cy - r} Z`;
+        }
+
         const start = polarToCartesian(cx, cy, r, endAngle);
         const end = polarToCartesian(cx, cy, r, startAngle);
         const largeArc = endAngle - startAngle > 180 ? 1 : 0;

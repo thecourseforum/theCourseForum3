@@ -64,6 +64,23 @@ describe("GradeDistributionChart", () => {
             .toBeInTheDocument();
     });
 
+    it("fills the pie when every student got the same grade", async () => {
+        const screen = await render(GradeDistributionChart, {
+            grades: { ...emptyGrades, a: 12 },
+            averageGpa: 4,
+            totalEnrolled: 12,
+            initialView: "pie",
+        });
+
+        const slices = screen.container.querySelectorAll<SVGPathElement>(
+            'svg[aria-label="Grade distribution pie chart"] path',
+        );
+        expect(slices).toHaveLength(1);
+        const { width, height } = slices[0].getBBox();
+        expect(width).toBeCloseTo(99, 0);
+        expect(height).toBeCloseTo(99, 0);
+    });
+
     it("displays empty state when all grades are zero", async () => {
         await render(GradeDistributionChart, {
             grades: emptyGrades,
