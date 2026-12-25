@@ -9,14 +9,16 @@
     }: {
         label: string;
         value: number | null;
-        max: number;
+        max: number | null;
         colorVariant: "success" | "warning" | "danger";
         compact?: boolean;
         showBar?: boolean;
     } = $props();
 
     let fillPercent = $derived(
-        value !== null ? Math.min(100, Math.max(0, (value / max) * 100)) : 0,
+        value !== null && max
+            ? Math.min(100, Math.max(0, (value / max) * 100))
+            : 0,
     );
 
     let fillColorClass = $derived(
@@ -47,10 +49,12 @@
             role="progressbar"
             aria-valuenow={value ?? undefined}
             aria-valuemin={0}
-            aria-valuemax={max}
+            aria-valuemax={max ?? undefined}
             aria-label="{label}: {value !== null
                 ? value.toFixed(1)
-                : 'N/A'} out of {max}"
+                : 'N/A'}{max !== null
+                ? ` out of ${Number(max.toFixed(1))}`
+                : ''}"
         >
             {#if value !== null}
                 <div
