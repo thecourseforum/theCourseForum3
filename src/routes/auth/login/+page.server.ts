@@ -1,6 +1,11 @@
 import { fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
-import { signIn, setSession } from "$lib/server/auth";
+import {
+    signIn,
+    setSession,
+    syncUserFromClaims,
+    verifyIdToken,
+} from "$lib/server/auth";
 import { setPrivateNoStore } from "$lib/server/cache";
 import {
     parseUvaEmail,
@@ -52,6 +57,14 @@ export const actions: Actions = {
             });
         }
 
+        const claims = await verifyIdToken(result.tokens.idToken);
+        const user = claims && (await syncUserFromClaims(claims));
+        if (!user) {
+            return fail(502, {
+                error: "We couldn't sign you in. Please try again.",
+                email,
+            });
+        }
         setSession(cookies, result.tokens);
 
         redirect(303, localRedirectPath(url.searchParams.get("redirectTo")));
