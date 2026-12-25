@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
+import "../../../app.css";
 import AppHeader from "./AppHeader.svelte";
 import type { MePersonalization } from "$lib/types/me";
 
@@ -8,6 +9,7 @@ describe("AppHeader", () => {
     afterEach(() => {
         localStorage.removeItem("theme");
         document.documentElement.removeAttribute("data-theme");
+        document.documentElement.removeAttribute("data-account-loading");
     });
 
     it("persists both dark and light theme selections", async () => {
@@ -88,6 +90,20 @@ describe("AppHeader", () => {
             'a[href="/auth/login"]',
         );
         expect(signInLink).not.toBeNull();
+    });
+
+    it("hides Sign In without shifting the layout while the account loads", async () => {
+        document.documentElement.setAttribute("data-account-loading", "");
+        const screen = await render(AppHeader);
+
+        const signInLink = screen.container.querySelector<HTMLElement>(
+            'a[href="/auth/login"]',
+        )!;
+        await expect.element(signInLink).not.toBeVisible();
+        expect(signInLink.getBoundingClientRect().width).toBeGreaterThan(0);
+
+        document.documentElement.removeAttribute("data-account-loading");
+        await expect.element(signInLink).toBeVisible();
     });
 
     it("shows user initials avatar when authenticated", async () => {

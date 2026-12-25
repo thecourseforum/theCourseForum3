@@ -190,7 +190,12 @@
                 </div>
             </Dropdown>
         {:else}
-            <Button variant="primary" size="sm" href="/auth/login">
+            <Button
+                variant="primary"
+                size="sm"
+                href="/auth/login"
+                class="in-data-account-loading:invisible"
+            >
                 Sign In
             </Button>
         {/if}
