@@ -8,7 +8,6 @@
 
     export type AutocompleteGroup = {
         label: string;
-        hint?: string;
         items: AutocompleteItem[];
     };
 
@@ -50,7 +49,6 @@
 
         return Object.entries(grouped).map(([key, groupItems]) => ({
             label: labelMap[key] || key,
-            hint: undefined,
             items: groupItems,
         }));
     });
@@ -78,7 +76,7 @@
     <ul
         bind:this={listEl}
         {id}
-        class="absolute left-0 right-0 top-full z-50 mt-1 max-h-[calc(100vh-5rem)] min-w-48 overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--bg-elevated)] p-1 text-sm shadow-lg"
+        class="absolute left-0 right-0 top-full z-50 mt-2 max-h-[min(25rem,calc(100vh-8rem))] overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--bg-elevated)] py-2 text-left shadow-xl"
         role="listbox"
         aria-label="Search suggestions"
         tabindex="-1"
@@ -86,7 +84,7 @@
     >
         {#if !hasResults}
             <li
-                class="px-3 py-2 text-[var(--fg-muted)]"
+                class="px-4 py-2 text-sm text-[var(--fg-muted)]"
                 role="option"
                 aria-disabled="true"
                 aria-selected="false"
@@ -97,16 +95,10 @@
             {#each effectiveGroups as group, gi (gi)}
                 {#if group.items.length > 0}
                     <li
-                        class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-subtle)]"
+                        class="px-4 py-1 text-xs font-bold uppercase tracking-wide text-[var(--primary)] dark:text-blue-400"
                         role="presentation"
                     >
                         {group.label}
-                        {#if group.hint}
-                            <span
-                                class="ml-2 normal-case text-[var(--fg-subtle)]"
-                                >{group.hint}</span
-                            >
-                        {/if}
                     </li>
                     {#each group.items as item, ii (ii)}
                         {@const flatIndex =
@@ -122,7 +114,7 @@
                             <a
                                 href={item.href}
                                 tabindex="-1"
-                                class="flex flex-col gap-0.5 rounded-md px-3 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+                                class="flex items-center gap-3 px-4 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
                                     {activeIndex === flatIndex
                                     ? 'bg-[var(--bg-muted)] text-[var(--fg)] ring-2 ring-inset ring-[var(--ring)]'
                                     : 'text-[var(--fg)] hover:bg-[var(--bg-muted)]'}"
@@ -130,13 +122,13 @@
                             >
                                 {#if item.code}
                                     <span
-                                        class="text-xs font-semibold text-[var(--primary)]"
+                                        class="shrink-0 whitespace-nowrap font-semibold text-[var(--fg)]"
                                     >
                                         {item.code}
                                     </span>
                                 {/if}
                                 <span
-                                    class="text-sm font-medium text-[var(--fg)]"
+                                    class="truncate text-sm text-[var(--fg-muted)]"
                                 >
                                     {item.title}
                                 </span>
