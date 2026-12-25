@@ -164,7 +164,7 @@ and search index regressions.
 ./scripts/test-db.sh
 
 # 2. Export the connection string it prints:
-export DATABASE_URL="postgres://tcf:tcf@localhost:55444/tcf_test"
+export DATABASE_URL="postgres://tcf:tcf@127.0.0.1:55444/tcf_test"
 
 # 3. Run integration tests:
 pnpm test:integration
@@ -173,13 +173,13 @@ pnpm test:integration
 ./scripts/test-db.sh stop
 ```
 
-The `test-db.sh` script is idempotent: re-running it when the container exists
-re-seeds the database. The seed is deterministic so test assertions use exact values.
+Each run of `test-db.sh` replaces the disposable test container and seeds a fresh
+DB. Set `TEST_PG_PORT` to override port `55444`; Playwright uses the same setting.
 
 ### How it works
 
-- `scripts/test-db.sh` starts a Postgres container, applies migrations 0000-0003
-  via `docker exec psql`, runs the base seed, then loads test-only recency fixtures.
+- `scripts/test-db.sh` starts a Postgres container, runs `pnpm db:migrate` and
+  `pnpm db:seed`, then loads test-only recency fixtures.
 - The integration vitest project aliases `$env/dynamic/private` to a mock that reads
   `DATABASE_URL` from `process.env`, allowing the real query modules to execute.
 - A `globalSetup` file verifies DB connectivity before tests run.
