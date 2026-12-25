@@ -32,7 +32,7 @@
     aria-label={title}
 >
     <div
-        class="mb-3 flex h-16 w-16 items-center justify-center rounded-xl bg-[color:var(--color-primary-100)] text-[var(--primary)] dark:bg-[rgba(59,130,246,0.2)]"
+        class="mb-3 flex h-16 w-16 items-center justify-center rounded-xl bg-blue-100 text-[var(--primary)] dark:bg-[rgba(59,130,246,0.2)]"
     >
         <Icon name={iconName} size="lg" ariaHidden={true} />
     </div>
