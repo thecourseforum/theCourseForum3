@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { goto } from "$app/navigation";
     import Icon from "$lib/components/ui/Icon.svelte";
     import AutocompleteDropdown from "$lib/components/ui/AutocompleteDropdown.svelte";
     import type {
@@ -30,46 +31,63 @@
         inline?: boolean;
     } = $props();
 
-    let focused = $state(false);
+    const uid = $props.id();
+    const listboxId = `${uid}-listbox`;
+
+    let open = $state(false);
+    let activeIndex = $state(-1);
     let autocompleteItems = $state<AutocompleteItem[]>([]);
     let autocompleteGroups = $state<AutocompleteGroup[]>([]);
     let autocompleteVisible = $derived(
-        focused && value.length > 0 && autocompleteGroups.length > 0,
+        open && value.length > 0 && autocompleteGroups.length > 0,
     );
 
     let inputEl = $state<HTMLInputElement | null>(null);
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let latestRequest = 0;
+
+    function closeList() {
+        open = false;
+        activeIndex = -1;
+    }
 
     function handleFocus() {
-        focused = true;
+        open = true;
     }
 
     function handleBlur() {
         // Delay to allow click on autocomplete items
-        setTimeout(() => {
-            focused = false;
-        }, 200);
+        setTimeout(closeList, 200);
+    }
+
+    function setGroups(groups: AutocompleteGroup[]) {
+        autocompleteGroups = groups;
+        autocompleteItems = groups.flatMap((g) => g.items);
+        activeIndex = -1;
     }
 
     async function fetchAutocomplete(query: string) {
+        const request = latestRequest;
         if (!query || query.length < 2) {
-            autocompleteItems = [];
-            autocompleteGroups = [];
+            setGroups([]);
             return;
         }
         try {
             const res = await fetch(
                 `/api/search?q=${encodeURIComponent(query)}&mode=${mode}`,
             );
-            if (!res.ok) return;
-            const data = await res.json();
+            const data = res.ok ? await res.json() : {};
+            if (request !== latestRequest) return;
 
             const groups: AutocompleteGroup[] = [];
 
             if (data.courses && data.courses.length > 0) {
                 groups.push({
                     label: "Courses",
-                    hint: groups.length === 0 ? "Tab to select" : undefined,
+                    hint:
+                        groups.length === 0
+                            ? "Arrow keys to select"
+                            : undefined,
                     items: data.courses.map(
                         (c: {
                             mnemonic: string;
@@ -89,7 +107,10 @@
             if (data.instructors && data.instructors.length > 0) {
                 groups.push({
                     label: "Instructors",
-                    hint: groups.length === 0 ? "Tab to select" : undefined,
+                    hint:
+                        groups.length === 0
+                            ? "Arrow keys to select"
+                            : undefined,
                     items: data.instructors.map(
                         (i: { fullName: string; href: string }) => ({
                             type: "instructor" as const,
@@ -118,16 +139,18 @@
                 });
             }
 
-            autocompleteGroups = groups;
-            autocompleteItems = groups.flatMap((g) => g.items);
+            setGroups(groups);
         } catch {
-            // Silently fail on network errors
+            if (request === latestRequest) setGroups([]);
         }
     }
 
     function handleInput(event: Event) {
         const target = event.target as HTMLInputElement;
         value = target.value;
+        open = true;
+        activeIndex = -1;
+        latestRequest++;
 
         // Debounced autocomplete fetch
         if (debounceTimer) clearTimeout(debounceTimer);
@@ -137,9 +160,40 @@
     }
 
     function handleKeydown(event: KeyboardEvent) {
-        if (event.key === "Escape") {
-            focused = false;
-            inputEl?.blur();
+        if (event.isComposing) return;
+
+        const count = autocompleteItems.length;
+
+        switch (event.key) {
+            case "ArrowDown":
+            case "ArrowUp":
+                if (!value || count === 0) return;
+                event.preventDefault();
+                if (!open) {
+                    open = true;
+                } else if (event.key === "ArrowDown") {
+                    activeIndex = (activeIndex + 1) % count;
+                } else {
+                    activeIndex =
+                        activeIndex <= 0 ? count - 1 : activeIndex - 1;
+                }
+                break;
+            case "Enter":
+                if (autocompleteVisible && activeIndex >= 0) {
+                    event.preventDefault();
+                    const { href } = autocompleteItems[activeIndex];
+                    closeList();
+                    goto(href);
+                }
+                break;
+            case "Escape":
+                if (autocompleteVisible) {
+                    event.preventDefault();
+                    closeList();
+                } else {
+                    inputEl?.blur();
+                }
+                break;
         }
     }
 
@@ -169,13 +223,7 @@
         />
     {/if}
 
-    <div
-        class="relative flex items-center"
-        role="combobox"
-        aria-expanded={autocompleteVisible}
-        aria-controls="search-autocomplete"
-        aria-haspopup="listbox"
-    >
+    <div class="relative flex items-center">
         <span
             class="pointer-events-none absolute left-3 text-[var(--fg-subtle)]"
             aria-hidden="true"
@@ -195,7 +243,13 @@
             onkeydown={handleKeydown}
             autocomplete="off"
             aria-label={placeholder}
+            role="combobox"
             aria-autocomplete="list"
+            aria-expanded={autocompleteVisible}
+            aria-controls={listboxId}
+            aria-activedescendant={autocompleteVisible && activeIndex >= 0
+                ? `${listboxId}-opt-${activeIndex}`
+                : undefined}
             class="{isHero
                 ? 'h-14 pl-11 pr-14 text-base rounded-xl shadow-lg'
                 : inline
@@ -218,13 +272,13 @@
         {/if}
     </div>
 
-    <div id="search-autocomplete">
-        <AutocompleteDropdown
-            items={autocompleteItems}
-            groups={autocompleteGroups}
-            visible={autocompleteVisible}
-            emptyText="No results found."
-            action="navigate"
-        />
-    </div>
+    <AutocompleteDropdown
+        id={listboxId}
+        {activeIndex}
+        items={autocompleteItems}
+        groups={autocompleteGroups}
+        visible={autocompleteVisible}
+        emptyText="No results found."
+        action="navigate"
+    />
 </form>
