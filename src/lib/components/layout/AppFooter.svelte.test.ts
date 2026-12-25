@@ -91,7 +91,7 @@ describe("AppFooter", () => {
         );
         expect(instagramLink).not.toBeNull();
         expect(instagramLink!.getAttribute("href")).toBe(
-            "https://www.instagram.com/thecourseforum_uva/",
+            "https://www.instagram.com/thecourseforum/",
         );
 
         const twitterLink = screen.container.querySelector(
