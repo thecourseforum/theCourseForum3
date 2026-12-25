@@ -12,6 +12,20 @@ function captureHeaders(): {
     return { captured, setHeaders };
 }
 
+function requestHeaders() {
+    const headers: Record<string, string> = {};
+    const setHeaders = (values: Record<string, string>) => {
+        for (const [key, value] of Object.entries(values)) {
+            const name = key.toLowerCase();
+            if (name in headers) {
+                throw new Error(`"${key}" header is already set`);
+            }
+            headers[name] = value;
+        }
+    };
+    return { headers, setHeaders };
+}
+
 describe("setPublicCache", () => {
     it("emits default Cache-Control with s-maxage=604800 and swr=86400", () => {
         const { captured, setHeaders } = captureHeaders();
@@ -82,6 +96,41 @@ describe("setPrivateNoStore", () => {
 
         expect(captured["Cache-Tag"]).toBeUndefined();
         expect(captured["xkey"]).toBeUndefined();
+    });
+
+    it("can be called by both the action and the load of one request", () => {
+        const { headers, setHeaders } = requestHeaders();
+        setPrivateNoStore(setHeaders);
+        setPrivateNoStore(setHeaders);
+
+        expect(headers).toEqual({ "cache-control": "private, no-store" });
+    });
+
+    it("sets the header on every request", () => {
+        const first = requestHeaders();
+        const second = requestHeaders();
+        setPrivateNoStore(first.setHeaders);
+        setPrivateNoStore(second.setHeaders);
+
+        expect(second.headers["cache-control"]).toBe("private, no-store");
+    });
+
+    it("still throws when the response is already public", () => {
+        const { setHeaders } = requestHeaders();
+        setPublicCache(setHeaders, ["browse"]);
+
+        expect(() => setPrivateNoStore(setHeaders)).toThrow("already set");
+        expect(() => setPrivateNoStore(setHeaders)).toThrow("already set");
+    });
+
+    it("does not let a private response become public", () => {
+        const { headers, setHeaders } = requestHeaders();
+        setPrivateNoStore(setHeaders);
+
+        expect(() => setPublicCache(setHeaders, ["browse"])).toThrow(
+            "already set",
+        );
+        expect(headers).toEqual({ "cache-control": "private, no-store" });
     });
 });
 
