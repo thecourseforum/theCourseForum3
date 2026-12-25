@@ -1,6 +1,20 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Search", () => {
+    test("the header search is on every page except home", async ({ page }) => {
+        const headerSearch = page.getByRole("banner").getByRole("combobox");
+
+        await page.goto("/");
+        await expect(page.getByRole("combobox")).toHaveCount(1);
+        await expect(headerSearch).toHaveCount(0);
+
+        await page.goto("/about");
+        await expect(headerSearch).toBeVisible();
+
+        await page.goto("/search?q=CS");
+        await expect(headerSearch).toHaveValue("CS");
+    });
+
     test("search page renders with heading", async ({ page }) => {
         await page.goto("/search");
 

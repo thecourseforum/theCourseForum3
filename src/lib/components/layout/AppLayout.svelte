@@ -19,6 +19,7 @@
         mode = "courses",
         currentRoute = undefined,
         showSearch = true,
+        searchQuery = "",
         showAd = false,
         messages = [],
         modalOpen = false,
@@ -35,6 +36,7 @@
         mode?: "courses" | "clubs";
         currentRoute?: string;
         showSearch?: boolean;
+        searchQuery?: string;
         showAd?: boolean;
         messages?: FlashMessage[];
         modalOpen?: boolean;
@@ -50,7 +52,7 @@
 </script>
 
 <div class="flex min-h-screen flex-col bg-[var(--bg)]">
-    <AppHeader {currentRoute} {showSearch} {mode} {me} />
+    <AppHeader {currentRoute} {showSearch} {searchQuery} {mode} {me} />
 
     {#if messages.length > 0}
         <div

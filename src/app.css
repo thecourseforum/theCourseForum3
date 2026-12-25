@@ -144,6 +144,12 @@
    heading scale match theCourseForum2 without per-component classes. */
 @layer base {
     html {
+        scroll-padding-top: 7rem;
+
+        @media (width >= 48rem) {
+            scroll-padding-top: 5rem;
+        }
+
         font-size: 16px;
     }
 
