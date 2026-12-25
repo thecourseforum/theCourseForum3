@@ -59,6 +59,23 @@ test.describe("Header while the account loads", () => {
             await expect(signIn(page)).toHaveCount(0);
         });
 
+        test("shows the saved initials until the account loads", async ({
+            page,
+        }) => {
+            await page.addInitScript(() =>
+                localStorage.setItem("account-initials", "JD"),
+            );
+            const release = await holdMe(page, 500, {});
+            await page.goto("/");
+
+            await expect(page.getByTestId("saved-avatar")).toBeVisible();
+            await expect(signIn(page)).toBeHidden();
+
+            release();
+            await expect(page.getByTestId("saved-avatar")).toBeHidden();
+            await expect(signIn(page)).toBeVisible();
+        });
+
         test("shows Sign In after 15 seconds if the app never loads", async ({
             page,
         }) => {

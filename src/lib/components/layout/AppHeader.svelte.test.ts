@@ -107,6 +107,28 @@ describe("AppHeader", () => {
         await expect.element(signInLink).toBeVisible();
     });
 
+    it("shows the saved initials in place of Sign In while the account loads", async () => {
+        const root = document.documentElement;
+        root.style.setProperty("--account-initials", '"JD"');
+        root.setAttribute("data-account-loading", "avatar");
+        const screen = await render(AppHeader);
+
+        const avatar = screen.getByTestId("saved-avatar");
+        const signIn = screen.container.querySelector<HTMLElement>(
+            'a[href="/auth/login"]',
+        )!;
+        await expect.element(avatar).toBeVisible();
+        await expect.element(signIn).not.toBeVisible();
+        expect(getComputedStyle(avatar.element(), "::before").content).toBe(
+            '"JD"',
+        );
+
+        root.removeAttribute("data-account-loading");
+        await expect.element(avatar).not.toBeVisible();
+        await expect.element(signIn).toBeVisible();
+        root.style.removeProperty("--account-initials");
+    });
+
     it("shows user initials avatar when authenticated", async () => {
         const me: MePersonalization = {
             isAuthenticated: true,

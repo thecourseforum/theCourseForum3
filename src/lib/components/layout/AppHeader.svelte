@@ -3,6 +3,7 @@
     import { afterNavigate, beforeNavigate } from "$app/navigation";
     import type { MePersonalization } from "$lib/types/me";
     import { ANONYMOUS_ME } from "$lib/types/me";
+    import { getAccountInitials } from "$lib/utils/account-initials";
     import PageContainer from "$lib/components/layout/PageContainer.svelte";
     import SearchBar from "$lib/components/ui/SearchBar.svelte";
     import Dropdown from "$lib/components/ui/Dropdown.svelte";
@@ -40,10 +41,7 @@
     let firstName = $derived(me.user?.firstName?.trim() ?? "");
     let lastName = $derived(me.user?.lastName?.trim() ?? "");
     let displayName = $derived(`${firstName} ${lastName}`.trim());
-    let initials = $derived(
-        `${firstName.charAt(0)}${lastName.charAt(0)}` ||
-            (me.user?.email?.charAt(0).toUpperCase() ?? ""),
-    );
+    let initials = $derived(getAccountInitials(me.user));
 
     function toggleTheme() {
         darkMode = !darkMode;
@@ -204,11 +202,16 @@
                 </div>
             </Dropdown>
         {:else}
+            <span
+                class="m-2 hidden h-8 w-8 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-semibold text-white before:content-[var(--account-initials)] in-data-[account-loading=avatar]:flex"
+                data-testid="saved-avatar"
+                aria-hidden="true"
+            ></span>
             <Button
                 variant="primary"
                 size="sm"
                 href="/auth/login"
-                class="in-data-account-loading:invisible"
+                class="in-data-account-loading:invisible in-data-[account-loading=avatar]:hidden"
             >
                 Sign In
             </Button>
