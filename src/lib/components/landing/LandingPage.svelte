@@ -34,22 +34,22 @@
     <section
         class="flex w-full max-w-3xl flex-col items-center gap-6 text-center"
     >
-        <div class="flex items-center justify-center gap-6">
+        <div class="flex items-center justify-center gap-6 max-[480px]:gap-2">
             <img
                 src="/logo.svg"
                 alt="theCourseForum logo"
-                class="h-20 w-20 shrink-0 md:h-44 md:w-44"
+                class="h-20 w-20 shrink-0 max-[480px]:size-[clamp(56px,14vw,80px)] md:h-44 md:w-44"
                 width="180"
                 height="180"
             />
             <div class="text-left">
                 <h1
-                    class="text-4xl font-semibold tracking-tight text-[var(--fg)] sm:text-5xl"
+                    class="text-4xl font-semibold tracking-tight text-[var(--fg)] max-[480px]:text-3xl sm:text-5xl"
                 >
                     theCourseForum
                 </h1>
                 <p
-                    class="text-lg leading-relaxed text-[var(--fg-muted)] md:text-xl"
+                    class="text-lg leading-relaxed text-[var(--fg-muted)] max-[480px]:text-sm md:text-xl"
                 >
                     connecting you to the {modeNoun}s you love.
                 </p>
