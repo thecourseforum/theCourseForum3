@@ -3,6 +3,7 @@
     import Icon from "$lib/components/ui/Icon.svelte";
     import { getRatingColorClass } from "$lib/utils/rating-colors";
     import type { RatingScale } from "$lib/utils/rating-colors";
+    import Trash from "@lucide/svelte/icons/trash";
 
     export interface ReviewData {
         id: string;
@@ -209,7 +210,7 @@
                     aria-label="Delete review"
                     onclick={handleDelete}
                 >
-                    <Icon name="Trash2" size="sm" ariaHidden={true} />
+                    <Icon icon={Trash} size="sm" />
                     <span>Delete</span>
                 </button>
             {/if}

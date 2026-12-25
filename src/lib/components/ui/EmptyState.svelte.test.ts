@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 import EmptyState from "./EmptyState.svelte";
+import SearchX from "@lucide/svelte/icons/search-x";
 
 describe("EmptyState", () => {
     it("renders title only", async () => {
@@ -45,7 +46,7 @@ describe("EmptyState", () => {
     it("renders icon when provided", async () => {
         const screen = await render(EmptyState, {
             title: "No courses found",
-            icon: "SearchX",
+            icon: SearchX,
         });
 
         // Icon renders an SVG with aria-hidden
@@ -101,7 +102,7 @@ describe("EmptyState", () => {
             title: "No search results",
             description:
                 "We couldn't find anything matching your query. Try different keywords or browse by department.",
-            icon: "SearchX",
+            icon: SearchX,
             actionLabel: "Browse Departments",
             actionHref: "/departments",
         });

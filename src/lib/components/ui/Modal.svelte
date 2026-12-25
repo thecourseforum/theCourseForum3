@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
     import Icon from "$lib/components/ui/Icon.svelte";
+    import X from "@lucide/svelte/icons/x";
 
     let {
         open = false,
@@ -76,7 +77,7 @@
                         aria-label="Close dialog"
                         onclick={() => onclose?.()}
                     >
-                        <Icon name="X" size="md" />
+                        <Icon icon={X} size="md" />
                     </button>
                 </div>
             {:else if title}
@@ -95,7 +96,7 @@
                         aria-label="Close dialog"
                         onclick={() => onclose?.()}
                     >
-                        <Icon name="X" size="md" />
+                        <Icon icon={X} size="md" />
                     </button>
                 </div>
             {:else}
@@ -105,7 +106,7 @@
                     aria-label="Close dialog"
                     onclick={() => onclose?.()}
                 >
-                    <Icon name="X" size="md" />
+                    <Icon icon={X} size="md" />
                 </button>
             {/if}
 

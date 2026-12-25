@@ -6,6 +6,10 @@
     import Dropdown from "$lib/components/ui/Dropdown.svelte";
     import Button from "$lib/components/ui/Button.svelte";
     import Icon from "$lib/components/ui/Icon.svelte";
+    import Menu from "@lucide/svelte/icons/menu";
+    import Moon from "@lucide/svelte/icons/moon";
+    import Sun from "@lucide/svelte/icons/sun";
+    import X from "@lucide/svelte/icons/x";
 
     let {
         currentRoute = "/",
@@ -123,7 +127,7 @@
                 ? "Switch to light theme"
                 : "Switch to dark theme"}
         >
-            <Icon name={darkMode ? "Sun" : "Moon"} size="sm" />
+            <Icon icon={darkMode ? Sun : Moon} size="sm" />
         </Button>
 
         <!-- User menu / Sign in -->
@@ -193,7 +197,7 @@
             aria-expanded={mobileMenuOpen}
             onclick={toggleMobileMenu}
         >
-            <Icon name={mobileMenuOpen ? "X" : "Menu"} size="md" />
+            <Icon icon={mobileMenuOpen ? X : Menu} size="md" />
         </button>
     </PageContainer>
 

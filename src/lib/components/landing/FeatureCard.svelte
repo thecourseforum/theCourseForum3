@@ -1,5 +1,10 @@
 <script lang="ts">
     import Icon from "$lib/components/ui/Icon.svelte";
+    import type { LucideIcon } from "@lucide/svelte";
+    import Calendar from "@lucide/svelte/icons/calendar";
+    import Lock from "@lucide/svelte/icons/lock";
+    import PenLine from "@lucide/svelte/icons/pen-line";
+    import Search from "@lucide/svelte/icons/search";
 
     let {
         href,
@@ -17,13 +22,11 @@
         loginMessage?: string;
     } = $props();
 
-    const iconNameMap: Record<string, string> = {
-        search: "Search",
-        calendar: "Calendar",
-        edit: "PenLine",
+    const icons: Record<typeof icon, LucideIcon> = {
+        search: Search,
+        calendar: Calendar,
+        edit: PenLine,
     };
-
-    let iconName = $derived(iconNameMap[icon]);
 </script>
 
 <a
@@ -34,7 +37,7 @@
     <div
         class="mb-3 flex h-16 w-16 items-center justify-center rounded-xl bg-[color:var(--color-primary-100)] text-[var(--primary)] dark:bg-[rgba(59,130,246,0.2)]"
     >
-        <Icon name={iconName} size="lg" ariaHidden={true} />
+        <Icon icon={icons[icon]} size="lg" />
     </div>
 
     <h3 class="text-xl font-semibold text-[var(--fg)]">{title}</h3>
@@ -46,7 +49,7 @@
             class="mt-auto inline-flex items-center gap-1 text-xs font-medium text-[var(--fg-subtle)]"
             aria-label={loginMessage}
         >
-            <Icon name="Lock" size="xs" ariaHidden={true} />
+            <Icon icon={Lock} size="xs" />
             {loginMessage}
         </span>
     {/if}

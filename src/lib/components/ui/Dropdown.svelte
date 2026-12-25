@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
     import Icon from "./Icon.svelte";
+    import EllipsisVertical from "@lucide/svelte/icons/ellipsis-vertical";
 
     let {
         id,
@@ -65,7 +66,7 @@
         {#if trigger}
             {@render trigger()}
         {:else}
-            <Icon name="EllipsisVertical" size="sm" />
+            <Icon icon={EllipsisVertical} size="sm" />
         {/if}
     </button>
 

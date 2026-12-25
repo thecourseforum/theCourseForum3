@@ -1,6 +1,7 @@
 <script lang="ts">
     import { untrack } from "svelte";
-    import { ChevronDown, GraduationCap } from "@lucide/svelte";
+    import ChevronDown from "@lucide/svelte/icons/chevron-down";
+    import GraduationCap from "@lucide/svelte/icons/graduation-cap";
     import DepartmentCard from "./DepartmentCard.svelte";
 
     let {

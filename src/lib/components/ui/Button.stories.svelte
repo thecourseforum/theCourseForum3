@@ -2,6 +2,7 @@
     import { defineMeta } from "@storybook/addon-svelte-csf";
     import Button from "./Button.svelte";
     import Icon from "./Icon.svelte";
+    import Search from "@lucide/svelte/icons/search";
 
     const { Story } = defineMeta({
         title: "ui/Button",
@@ -54,7 +55,7 @@
 >
     {#snippet template(args)}
         <Button {...args}>
-            <Icon name="Search" size="sm" />
+            <Icon icon={Search} size="sm" />
         </Button>
     {/snippet}
 </Story>

@@ -1,16 +1,17 @@
 <script lang="ts">
-    import { icons, type LucideIcon } from "@lucide/svelte";
+    import type { LucideIcon } from "@lucide/svelte";
 
     let {
-        name,
+        icon: IconComponent,
         size = "md",
         class: className = "",
-        ariaHidden = true,
+        label,
     }: {
-        name: string;
+        icon: LucideIcon;
         size?: "xs" | "sm" | "md" | "lg" | number;
         class?: string;
-        ariaHidden?: boolean;
+        /** Accessible name. Leave unset for decorative icons, which are hidden from screen readers. */
+        label?: string;
     } = $props();
 
     const sizeMap: Record<string, number> = {
@@ -21,17 +22,12 @@
     };
 
     let pixelSize = $derived(typeof size === "number" ? size : sizeMap[size]);
-
-    let IconComponent = $derived(
-        (icons as Partial<Record<string, LucideIcon>>)[name] ?? null,
-    );
 </script>
 
-{#if IconComponent}
-    <IconComponent
-        size={pixelSize}
-        class={className}
-        aria-hidden={ariaHidden}
-        aria-label={ariaHidden ? undefined : name}
-    />
-{/if}
+<IconComponent
+    size={pixelSize}
+    class={className}
+    role={label ? "img" : undefined}
+    aria-hidden={label ? undefined : true}
+    aria-label={label}
+/>

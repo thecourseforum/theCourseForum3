@@ -37,6 +37,7 @@ export default defineConfig({
                         ).pathname,
                     },
                 },
+                optimizeDeps: { exclude: ["@lucide/svelte"] },
                 test: {
                     name: "components",
                     include: ["src/lib/components/**/*.svelte.{test,spec}.ts"],

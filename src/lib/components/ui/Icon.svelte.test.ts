@@ -1,26 +1,18 @@
 import { describe, it, expect } from "vitest";
 import { render } from "vitest-browser-svelte";
 import Icon from "./Icon.svelte";
+import Search from "@lucide/svelte/icons/search";
 
 describe("Icon", () => {
-    it("renders an SVG element for a valid icon name", async () => {
-        const screen = await render(Icon, { name: "Search" });
+    it("renders an SVG element for the given icon", async () => {
+        const screen = await render(Icon, { icon: Search });
 
         const svg = screen.container.querySelector("svg");
         expect(svg).not.toBeNull();
     });
 
-    it("renders nothing for an invalid icon name", async () => {
-        const screen = await render(Icon, {
-            name: "NonExistentIconXYZ123",
-        });
-
-        const svg = screen.container.querySelector("svg");
-        expect(svg).toBeNull();
-    });
-
     it("applies default md size (20px)", async () => {
-        const screen = await render(Icon, { name: "Search" });
+        const screen = await render(Icon, { icon: Search });
 
         const svg = screen.container.querySelector("svg");
         expect(svg).not.toBeNull();
@@ -29,7 +21,7 @@ describe("Icon", () => {
     });
 
     it("applies xs size (12px)", async () => {
-        const screen = await render(Icon, { name: "Search", size: "xs" });
+        const screen = await render(Icon, { icon: Search, size: "xs" });
 
         const svg = screen.container.querySelector("svg");
         expect(svg).not.toBeNull();
@@ -38,7 +30,7 @@ describe("Icon", () => {
     });
 
     it("applies lg size (24px)", async () => {
-        const screen = await render(Icon, { name: "Search", size: "lg" });
+        const screen = await render(Icon, { icon: Search, size: "lg" });
 
         const svg = screen.container.querySelector("svg");
         expect(svg).not.toBeNull();
@@ -47,7 +39,7 @@ describe("Icon", () => {
     });
 
     it("applies custom numeric size", async () => {
-        const screen = await render(Icon, { name: "Search", size: 32 });
+        const screen = await render(Icon, { icon: Search, size: 32 });
 
         const svg = screen.container.querySelector("svg");
         expect(svg).not.toBeNull();
@@ -56,28 +48,29 @@ describe("Icon", () => {
     });
 
     it("is aria-hidden by default", async () => {
-        const screen = await render(Icon, { name: "Search" });
+        const screen = await render(Icon, { icon: Search });
 
         const svg = screen.container.querySelector("svg");
         expect(svg).not.toBeNull();
         expect(svg!.getAttribute("aria-hidden")).toBe("true");
     });
 
-    it("sets aria-label when ariaHidden is false", async () => {
+    it("exposes the icon to screen readers when a label is given", async () => {
         const screen = await render(Icon, {
-            name: "Search",
-            ariaHidden: false,
+            icon: Search,
+            label: "Search courses",
         });
 
         const svg = screen.container.querySelector("svg");
         expect(svg).not.toBeNull();
-        expect(svg!.getAttribute("aria-hidden")).toBe("false");
-        expect(svg!.getAttribute("aria-label")).toBe("Search");
+        expect(svg!.hasAttribute("aria-hidden")).toBe(false);
+        expect(svg!.getAttribute("role")).toBe("img");
+        expect(svg!.getAttribute("aria-label")).toBe("Search courses");
     });
 
     it("passes custom class to the SVG element", async () => {
         const screen = await render(Icon, {
-            name: "Search",
+            icon: Search,
             class: "text-red-500",
         });
 

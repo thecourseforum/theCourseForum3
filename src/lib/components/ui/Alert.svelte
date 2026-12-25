@@ -1,5 +1,11 @@
 <script lang="ts">
     import Icon from "$lib/components/ui/Icon.svelte";
+    import type { LucideIcon } from "@lucide/svelte";
+    import CircleCheck from "@lucide/svelte/icons/circle-check";
+    import CircleX from "@lucide/svelte/icons/circle-x";
+    import Info from "@lucide/svelte/icons/info";
+    import TriangleExclamationPoint from "@lucide/svelte/icons/triangle-exclamation-point";
+    import X from "@lucide/svelte/icons/x";
 
     let {
         variant = "info",
@@ -17,31 +23,31 @@
 
     const variantStyles: Record<
         string,
-        { container: string; icon: string; iconName: string }
+        { container: string; icon: string; iconComponent: LucideIcon }
     > = {
         info: {
             container:
                 "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
             icon: "text-blue-500 dark:text-blue-400",
-            iconName: "Info",
+            iconComponent: Info,
         },
         success: {
             container:
                 "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
             icon: "text-green-500 dark:text-green-400",
-            iconName: "CircleCheck",
+            iconComponent: CircleCheck,
         },
         warning: {
             container:
                 "bg-yellow-50 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-300",
             icon: "text-yellow-500 dark:text-yellow-400",
-            iconName: "TriangleAlert",
+            iconComponent: TriangleExclamationPoint,
         },
         danger: {
             container:
                 "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
             icon: "text-red-500 dark:text-red-400",
-            iconName: "CircleX",
+            iconComponent: CircleX,
         },
     };
 
@@ -51,7 +57,7 @@
 {#if !dismissed}
     <div role="alert" class="flex gap-3 p-4 rounded-lg {styles.container}">
         <div class="shrink-0 {styles.icon}">
-            <Icon name={styles.iconName} size={20} />
+            <Icon icon={styles.iconComponent} size={20} />
         </div>
         <div class="flex-1 min-w-0">
             {#if title}
@@ -66,7 +72,7 @@
                 aria-label="Dismiss alert"
                 onclick={() => (dismissed = true)}
             >
-                <Icon name="X" size={16} />
+                <Icon icon={X} size={16} />
             </button>
         {/if}
     </div>
