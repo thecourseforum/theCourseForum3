@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import MyReviewsPage from "./MyReviewsPage.svelte";
 import type { MePersonalization } from "$lib/types/me";
 import { ANONYMOUS_ME } from "$lib/types/me";
@@ -208,5 +208,84 @@ describe("MyReviewsPage", () => {
         await expect
             .element(page.getByRole("button", { name: "Delete review" }))
             .toBeInTheDocument();
+    });
+
+    describe("delete confirmation", () => {
+        async function openDialog() {
+            const onDelete = vi.fn();
+            await render(MyReviewsPage, {
+                reviews: {
+                    items: [
+                        makeReview("r1"),
+                        makeReview("r2", { subjectLabel: "ECON 2010" }),
+                    ],
+                    currentPage: 1,
+                    totalPages: 1,
+                },
+                me: authenticatedMe,
+                onDelete,
+            });
+            const opener = page
+                .getByRole("button", { name: "Delete review" })
+                .nth(1);
+            await opener.click();
+            const dialog = page.getByRole("dialog", { name: "Delete Review" });
+            return { onDelete, opener, dialog };
+        }
+
+        it("asks before deleting and moves focus into the dialog", async () => {
+            const { onDelete, dialog } = await openDialog();
+
+            await expect.element(dialog).toHaveFocus();
+            await expect
+                .element(dialog.getByText(/your review of ECON 2010/))
+                .toBeInTheDocument();
+            expect(onDelete).not.toHaveBeenCalled();
+        });
+
+        it("cancels without deleting and returns focus", async () => {
+            const { onDelete, opener, dialog } = await openDialog();
+
+            await dialog.getByRole("button", { name: "Cancel" }).click();
+
+            await expect.element(dialog).not.toBeInTheDocument();
+            await expect.element(opener).toHaveFocus();
+            expect(onDelete).not.toHaveBeenCalled();
+        });
+
+        it("closes on Escape without deleting and returns focus", async () => {
+            const { onDelete, opener, dialog } = await openDialog();
+
+            await userEvent.keyboard("{Escape}");
+
+            await expect.element(dialog).not.toBeInTheDocument();
+            await expect.element(opener).toHaveFocus();
+            expect(onDelete).not.toHaveBeenCalled();
+        });
+
+        it("deletes the chosen review once when confirmed twice", async () => {
+            const { onDelete, dialog } = await openDialog();
+            const confirm = dialog
+                .getByRole("button", { name: "Delete", exact: true })
+                .element() as HTMLButtonElement;
+
+            confirm.click();
+            confirm.click();
+
+            expect(onDelete).toHaveBeenCalledExactlyOnceWith("r2");
+        });
+
+        it("resets when the browser restores the page after a delete", async () => {
+            const { dialog } = await openDialog();
+            await dialog
+                .getByRole("button", { name: "Delete", exact: true })
+                .click();
+
+            window.dispatchEvent(
+                new PageTransitionEvent("pageshow", { persisted: true }),
+            );
+
+            await expect.element(dialog).not.toBeInTheDocument();
+        });
     });
 });

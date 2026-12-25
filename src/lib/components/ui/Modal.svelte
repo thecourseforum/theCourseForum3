@@ -42,10 +42,39 @@
         }
     }
 
-    function handleKeydown(e: KeyboardEvent) {
+    function handleKeydown(e: KeyboardEvent & { currentTarget: HTMLElement }) {
         if (e.key === "Escape") {
             onclose?.();
+        } else if (e.key === "Tab") {
+            keepFocusInside(e);
         }
+    }
+
+    function keepFocusInside(
+        e: KeyboardEvent & { currentTarget: HTMLElement },
+    ) {
+        const focusable = e.currentTarget.querySelectorAll<HTMLElement>(
+            "a[href], button:enabled, input:enabled, select:enabled, textarea:enabled",
+        );
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const onDialog = e.target === e.currentTarget;
+
+        if (e.shiftKey && (onDialog || e.target === first)) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && (onDialog || e.target === last)) {
+            e.preventDefault();
+            first.focus();
+        }
+    }
+
+    function manageFocus(dialog: HTMLElement) {
+        const opener = document.activeElement;
+        dialog.focus();
+        return () => {
+            if (opener instanceof HTMLElement) opener.focus();
+        };
     }
 
     let titleId = $derived(ariaLabelledBy ?? `${id}-title`);
@@ -58,7 +87,8 @@
         aria-modal="true"
         aria-labelledby={titleId}
         tabindex="-1"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm dark:bg-black/70"
+        class="fixed inset-0 z-300 flex items-center justify-center bg-black/50 backdrop-blur-sm dark:bg-black/70 outline-none"
+        {@attach manageFocus}
         onclick={handleBackdropClick}
         onkeydown={handleKeydown}
     >

@@ -4,6 +4,8 @@
     import ReviewStatCard from "$lib/components/account/ReviewStatCard.svelte";
     import ReviewCard from "$lib/components/reviews/ReviewCard.svelte";
     import type { ReviewData } from "$lib/components/reviews/ReviewCard.svelte";
+    import Button from "$lib/components/ui/Button.svelte";
+    import Modal from "$lib/components/ui/Modal.svelte";
     import Pagination from "$lib/components/ui/Pagination.svelte";
 
     export interface UserReview extends ReviewData {
@@ -44,15 +46,31 @@
     );
 
     let isAuthenticated = $derived(me.isAuthenticated);
+    let reviewToDelete = $state<UserReview | null>(null);
+    let isDeleting = $state(false);
 
     function handlePageChange(page: number) {
         onPageChange?.(page);
     }
 
-    function handleDelete(id: string) {
-        onDelete?.(id);
+    function handleDeleteClose() {
+        if (!isDeleting) reviewToDelete = null;
+    }
+
+    function handleDeleteConfirm() {
+        if (!reviewToDelete || isDeleting) return;
+        isDeleting = true;
+        onDelete?.(reviewToDelete.id);
+    }
+
+    function handlePageShow(e: PageTransitionEvent) {
+        if (!e.persisted) return;
+        isDeleting = false;
+        reviewToDelete = null;
     }
 </script>
+
+<svelte:window onpageshow={handlePageShow} />
 
 <section class="mx-auto max-w-4xl px-4 py-8" aria-label="My Reviews">
     {#if !isAuthenticated}
@@ -136,7 +154,7 @@
                         isOwned={me.ownedReviewIds.has(review.id)}
                         userVote={me.votes[review.id] ?? 0}
                         {onVote}
-                        onDelete={handleDelete}
+                        onDelete={() => (reviewToDelete = review)}
                     />
                 {/each}
             </div>
@@ -156,3 +174,34 @@
         {/if}
     {/if}
 </section>
+
+<Modal
+    open={reviewToDelete !== null}
+    id="delete-review"
+    title="Delete Review"
+    size="sm"
+    onclose={handleDeleteClose}
+>
+    <p class="text-sm text-[var(--fg-muted)]">
+        Are you sure you want to delete your review of {reviewToDelete?.subjectLabel}?
+        You won't be able to restore it.
+    </p>
+    {#snippet footer()}
+        <div class="flex justify-end gap-3">
+            <Button
+                variant="secondary"
+                disabled={isDeleting}
+                onclick={handleDeleteClose}
+            >
+                Cancel
+            </Button>
+            <Button
+                variant="danger"
+                loading={isDeleting}
+                onclick={handleDeleteConfirm}
+            >
+                Delete
+            </Button>
+        </div>
+    {/snippet}
+</Modal>
