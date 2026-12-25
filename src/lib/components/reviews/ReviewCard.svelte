@@ -9,6 +9,7 @@
         authorName: string;
         semester: string;
         createdAt: string;
+        editedAt?: string | null;
         text?: string | null;
         instructor?: number | null;
         difficulty?: number | null;
@@ -28,6 +29,7 @@
         review,
         subjectLink,
         categoryLabels = { instructor: "Instructor", difficulty: "Difficulty" },
+        returnUrl = "/profile/reviews",
         isOwned = false,
         userVote = 0,
         onVote,
@@ -43,6 +45,7 @@
         >;
         subjectLink?: { href: string; label: string };
         categoryLabels?: { instructor: string; difficulty: string };
+        returnUrl?: string;
         isOwned?: boolean;
         userVote?: -1 | 0 | 1;
         onVote?: (id: string, action: "upvote" | "downvote") => void;
@@ -204,7 +207,15 @@
             onVote={handleVote}
         />
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap justify-end items-center gap-3">
+            {#if isOwned}
+                <a
+                    class="text-sm font-medium hover:underline"
+                    aria-label="Edit review"
+                    href={`/reviews/${review.id}/edit?from=${encodeURIComponent(returnUrl)}`}
+                    >Edit</a
+                >
+            {/if}
             {#if isOwned && onDelete}
                 <button
                     type="button"
@@ -221,7 +232,7 @@
                 class="text-[var(--fg-subtle)] text-xs"
                 datetime={review.createdAt}
             >
-                {formattedDate}
+                {formattedDate}{review.editedAt ? " (edited)" : ""}
             </time>
         </div>
     </footer>
