@@ -53,10 +53,17 @@
     onMount(() => {
         // The logged_in cookie is only a client-readable hint. The /api/me
         // endpoint still authenticates from the httpOnly session cookie.
-        if (!document.cookie.split("; ").includes("logged_in=1")) return;
+        if (!document.cookie.split("; ").includes("logged_in=1")) {
+            showAccountState();
+            return;
+        }
 
         void meContext.refresh();
     });
+
+    function showAccountState() {
+        document.documentElement.removeAttribute("data-account-loading");
+    }
 
     async function hydrateMe(): Promise<void> {
         try {
@@ -86,6 +93,8 @@
             me.ownedReviewIds = new SvelteSet(data.ownedReviewIds);
         } catch {
             // Keep the anonymous shell if personalization is unavailable.
+        } finally {
+            showAccountState();
         }
     }
 </script>

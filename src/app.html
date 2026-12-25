@@ -45,6 +45,17 @@
                     // Use the default when browser storage is unavailable.
                 }
                 document.documentElement.setAttribute("data-theme", theme);
+                if (document.cookie.split("; ").includes("logged_in=1")) {
+                    document.documentElement.setAttribute(
+                        "data-account-loading",
+                        "",
+                    );
+                    setTimeout(function () {
+                        document.documentElement.removeAttribute(
+                            "data-account-loading",
+                        );
+                    }, 15000);
+                }
             })();
         </script>
         %sveltekit.head%
