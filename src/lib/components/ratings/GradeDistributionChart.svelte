@@ -46,6 +46,40 @@
     const maxValue = $derived(Math.max(...gradeEntries.map((e) => e.value), 1));
     const isEmpty = $derived(total === 0);
 
+    const RADIUS = 50;
+    const MIN_LABEL_SHARE = 0.06;
+    const DARK_SLICES = ["A+", "A", "C-", "DFW"];
+
+    let highlighted = $state<string | null>(null);
+
+    function formatShare(value: number) {
+        const percent = (value / total) * 100;
+        return percent < 1 ? "<1%" : `${Math.round(percent)}%`;
+    }
+
+    function highlightOn(label: string) {
+        return {
+            onpointerenter: (event: PointerEvent) => {
+                if (event.pointerType !== "touch") highlighted = label;
+            },
+            onpointerleave: (event: PointerEvent) => {
+                if (event.pointerType !== "touch") highlighted = null;
+            },
+            onpointerup: (event: PointerEvent) => {
+                if (event.pointerType === "touch") {
+                    highlighted = highlighted === label ? null : label;
+                }
+            },
+        };
+    }
+
+    function closeTooltipOutsidePie(event: PointerEvent) {
+        const target = event.target;
+        if (!(target instanceof Element && target.closest("[data-slice]"))) {
+            highlighted = null;
+        }
+    }
+
     // Pie chart arc calculations
     function polarToCartesian(
         cx: number,
@@ -88,15 +122,27 @@
                     path: describeArc(
                         50,
                         50,
-                        49.5, // fill the viewBox edge-to-edge (0.5 leaves room for the slice stroke)
+                        RADIUS,
                         startAngle,
                         startAngle + sliceAngle,
                     ),
-                    percentage: ((entry.value / total) * 100).toFixed(1),
+                    center: polarToCartesian(
+                        50,
+                        50,
+                        RADIUS / 2,
+                        startAngle + sliceAngle / 2,
+                    ),
+                    share: formatShare(entry.value),
                 };
             });
     });
+
+    const highlightedSlice = $derived(
+        pieSlices.find((slice) => slice.label === highlighted),
+    );
 </script>
+
+<svelte:window onpointerdown={closeTooltipOutsidePie} />
 
 <Card class="flex h-full flex-col" shadow={false}>
     <!-- Header: title + toggle button (matches tcf2 grades-panel__header) -->
@@ -108,8 +154,10 @@
             <button
                 type="button"
                 class="rounded-lg border border-[var(--border)] px-3 py-1 text-sm font-medium text-[var(--fg-muted)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
-                onclick={() =>
-                    (viewModeOverride = viewMode === "pie" ? "bar" : "pie")}
+                onclick={() => {
+                    highlighted = null;
+                    viewModeOverride = viewMode === "pie" ? "bar" : "pie";
+                }}
             >
                 {viewMode === "pie" ? "Bar" : "Pie"}
             </button>
@@ -169,31 +217,73 @@
             {/each}
         </div>
     {:else}
-        <!-- Pie chart — fills the available panel height like tcf2's Chart.js
-             canvas (flex:1, min 280px; no legend; hover tooltips via <title>). -->
-        <div
-            class="flex flex-1 items-center justify-center"
-            style="min-height: 280px;"
-        >
-            <svg
-                viewBox="0 0 100 100"
-                class="h-full max-h-[340px] w-auto max-w-full"
-                role="img"
-                aria-label="Grade distribution pie chart"
-            >
-                {#each pieSlices as slice (slice.label)}
-                    <path
-                        d={slice.path}
-                        fill={slice.color}
-                        stroke="var(--bg-elevated)"
-                        stroke-width="0.5"
+        <div class="flex flex-1 items-center justify-center">
+            <div class="relative w-full max-w-[340px]">
+                <svg
+                    viewBox="0 0 100 100"
+                    class="block w-full"
+                    role="img"
+                    aria-label="Grade distribution pie chart"
+                >
+                    {#each pieSlices as slice (slice.label)}
+                        <path
+                            d={slice.path}
+                            data-slice
+                            fill={slice.color}
+                            class={highlighted === slice.label
+                                ? "brightness-90"
+                                : ""}
+                            {...highlightOn(slice.label)}
+                        />
+                    {/each}
+                    {#each pieSlices as slice (slice.label)}
+                        {#if slice.value / total >= MIN_LABEL_SHARE && highlighted !== slice.label}
+                            <text
+                                x={slice.center.x}
+                                y={slice.center.y}
+                                text-anchor="middle"
+                                dominant-baseline="central"
+                                font-size="3.6"
+                                class="pointer-events-none font-bold"
+                                fill={DARK_SLICES.includes(slice.label)
+                                    ? "#ffffff"
+                                    : "#1c1917"}>{slice.label}</text
+                            >
+                        {/if}
+                    {/each}
+                </svg>
+                {#if highlightedSlice}
+                    {@const onLeft = highlightedSlice.center.x <= 50}
+                    <div
+                        class="pointer-events-none absolute z-10 -translate-y-1/2 rounded-md bg-stone-900 px-2.5 py-1.5 text-xs whitespace-nowrap text-white
+                            {onLeft
+                            ? 'translate-x-1.5'
+                            : '-translate-x-[calc(100%+0.375rem)]'}"
+                        style="left: {highlightedSlice.center
+                            .x}%; top: {highlightedSlice.center.y}%;"
+                        data-testid="grade-tooltip"
+                        aria-hidden="true"
                     >
-                        <title
-                            >{slice.label}: {slice.value} ({slice.percentage}%)</title
-                        >
-                    </path>
+                        <span
+                            class="absolute top-1/2 h-2 w-2 -translate-y-1/2 rotate-45 bg-stone-900
+                                {onLeft ? '-left-1' : '-right-1'}"
+                        ></span>
+                        <div class="font-bold">{highlightedSlice.label}</div>
+                        <div class="mt-1 flex items-center gap-1.5">
+                            <span
+                                class="h-3 w-3 border border-white"
+                                style="background-color: {highlightedSlice.color};"
+                            ></span>
+                            {highlightedSlice.share}
+                        </div>
+                    </div>
+                {/if}
+            </div>
+            <ul class="sr-only" aria-label="Share of students by grade">
+                {#each pieSlices as slice (slice.label)}
+                    <li>{slice.label}: {slice.share}</li>
                 {/each}
-            </svg>
+            </ul>
         </div>
     {/if}
 
