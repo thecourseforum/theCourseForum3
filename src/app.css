@@ -92,6 +92,7 @@
     --fg-muted: var(--color-stone-500);
     --fg-subtle: var(--color-stone-400);
     --primary: var(--color-blue-500);
+    --primary-hover: var(--color-blue-600);
     --accent: var(--color-orange-500);
     --border: var(--color-stone-200);
     --ring: var(--color-blue-500);
@@ -109,6 +110,7 @@
     --fg-muted: var(--color-stone-400);
     --fg-subtle: var(--color-stone-500);
     --primary: var(--color-blue-800);
+    --primary-hover: var(--color-blue-700);
     --accent: var(--color-orange-500);
     --border: var(--color-stone-800);
     --ring: var(--color-blue-500);
@@ -127,6 +129,7 @@
         --fg-muted: var(--color-stone-400);
         --fg-subtle: var(--color-stone-500);
         --primary: var(--color-blue-800);
+        --primary-hover: var(--color-blue-700);
         --accent: var(--color-orange-500);
         --border: var(--color-stone-800);
         --ring: var(--color-blue-500);

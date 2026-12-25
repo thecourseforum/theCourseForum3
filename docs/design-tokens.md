@@ -26,6 +26,7 @@ This is authored into `src/app.css`. Key facts for component authors:
 | `--fg-muted`                       | stone-500                    | stone-400                    | secondary text       |
 | `--fg-subtle`                      | stone-400                    | stone-500                    | placeholder/tertiary |
 | `--primary`                        | blue-500                     | blue-800                     | primary action       |
+| `--primary-hover`                  | blue-600                     | blue-700                     | primary action hover |
 | `--accent`                         | orange-500                   | orange-500                   | accent action        |
 | `--border`                         | stone-200                    | stone-800                    | default border       |
 | `--ring`                           | blue-500                     | blue-500                     | focus ring           |
