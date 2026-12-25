@@ -23,6 +23,14 @@
     let userDropdownOpen = $state(false);
     let darkMode = $state(false);
 
+    let firstName = $derived(me.user?.firstName?.trim() ?? "");
+    let lastName = $derived(me.user?.lastName?.trim() ?? "");
+    let displayName = $derived(`${firstName} ${lastName}`.trim());
+    let initials = $derived(
+        `${firstName.charAt(0)}${lastName.charAt(0)}` ||
+            (me.user?.email?.charAt(0).toUpperCase() ?? ""),
+    );
+
     function toggleTheme() {
         darkMode = !darkMode;
         if (typeof document !== "undefined") {
@@ -138,16 +146,15 @@
                     <span
                         class="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-semibold text-white"
                     >
-                        {me.user?.firstName?.charAt(
-                            0,
-                        )}{me.user?.lastName?.charAt(0)}
+                        {initials}
                     </span>
                 {/snippet}
                 <div class="px-3 py-2 border-b border-[var(--border)]">
-                    <p class="text-sm font-medium text-[var(--fg)]">
-                        {me.user?.firstName}
-                        {me.user?.lastName}
-                    </p>
+                    {#if displayName}
+                        <p class="text-sm font-medium text-[var(--fg)]">
+                            {displayName}
+                        </p>
+                    {/if}
                     <p class="text-xs text-[var(--fg-muted)]">
                         {me.user?.email}
                     </p>

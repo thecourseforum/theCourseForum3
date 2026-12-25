@@ -64,6 +64,67 @@ describe("ProfileCard", () => {
         expect(avatar!.textContent?.trim()).toBe("A");
     });
 
+    it.each([
+        {
+            case: "no names",
+            firstName: "",
+            lastName: "",
+            heading: "mst3k@virginia.edu",
+            initial: "M",
+        },
+        {
+            case: "only a first name",
+            firstName: "Jane",
+            lastName: "",
+            heading: "Jane",
+            initial: "J",
+        },
+        {
+            case: "only a last name",
+            firstName: "",
+            lastName: "Doe",
+            heading: "Doe",
+            initial: "D",
+        },
+        {
+            case: "both names",
+            firstName: "Jane",
+            lastName: "Doe",
+            heading: "Jane Doe",
+            initial: "J",
+        },
+    ])(
+        "shows the heading and avatar for a logged-in user with $case",
+        async ({ firstName, lastName, heading, initial }) => {
+            const screen = await render(ProfileCard, {
+                firstName,
+                lastName,
+                graduationYear: "",
+                me: {
+                    isAuthenticated: true,
+                    user: {
+                        id: 1,
+                        firstName,
+                        lastName,
+                        email: "mst3k@virginia.edu",
+                    },
+                    votes: {},
+                    ownedReviewIds: new Set<string>(),
+                },
+                onSave: () => {},
+                onDeleteClick: () => {},
+            });
+
+            await expect
+                .element(page.getByRole("heading", { level: 2 }))
+                .toHaveTextContent(heading);
+            const avatar = screen.container.querySelector(
+                "[aria-hidden='true']",
+            );
+            expect(avatar!.textContent?.trim()).toBe(initial);
+        },
+    );
+
     it("displays validation errors for form fields", async () => {
         await render(ProfileCard, {
             firstName: "",
