@@ -77,8 +77,51 @@ describe("GradeDistributionChart", () => {
         );
         expect(slices).toHaveLength(1);
         const { width, height } = slices[0].getBBox();
-        expect(width).toBeCloseTo(99, 0);
-        expect(height).toBeCloseTo(99, 0);
+        expect(width).toBeCloseTo(100, 0);
+        expect(height).toBeCloseTo(100, 0);
+    });
+
+    it("labels only slices of at least 6%", async () => {
+        const screen = await render(GradeDistributionChart, {
+            grades: { ...emptyGrades, a: 120, b: 57, c: 12, dfw: 11 },
+            averageGpa: 3.6,
+            totalEnrolled: 200,
+            initialView: "pie",
+        });
+
+        const labels = [...screen.container.querySelectorAll("svg text")].map(
+            (text) => text.textContent,
+        );
+        expect(labels).toEqual(["A", "B", "C"]);
+    });
+
+    it("shows a slice's percentage in a tooltip on hover and tap", async () => {
+        const screen = await render(GradeDistributionChart, {
+            grades: { ...emptyGrades, a: 150, b: 49, dfw: 1 },
+            averageGpa: 3.7,
+            totalEnrolled: 200,
+            initialView: "pie",
+        });
+        const [a, , dfw] = screen.container.querySelectorAll("svg path");
+        const tooltip = screen.getByTestId("grade-tooltip");
+        const send = (slice: Element, type: string, pointerType: string) =>
+            slice.dispatchEvent(
+                new PointerEvent(type, { pointerType, bubbles: true }),
+            );
+
+        send(a, "pointerenter", "mouse");
+        await expect.element(tooltip).toHaveTextContent("A 75%");
+        expect(
+            screen.container.querySelector("svg")?.textContent,
+        ).not.toContain("A");
+        send(a, "pointerleave", "mouse");
+        await expect.element(tooltip).not.toBeInTheDocument();
+        send(dfw, "pointerup", "touch");
+        await expect.element(tooltip).toHaveTextContent("DFW <1%");
+        send(dfw, "pointerdown", "touch");
+        await expect.element(tooltip).toBeInTheDocument();
+        send(document.body, "pointerdown", "touch");
+        await expect.element(tooltip).not.toBeInTheDocument();
     });
 
     it("displays empty state when all grades are zero", async () => {
