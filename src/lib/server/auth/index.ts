@@ -39,6 +39,7 @@ export {
     confirmForgotPassword,
     refresh,
     globalSignOut,
+    deleteLogin,
     type AuthTokens,
     type SignInResult,
     type SignUpResult,

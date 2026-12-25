@@ -171,6 +171,17 @@ describe("getSessionUser", () => {
         expect(cookies.delete).not.toHaveBeenCalled();
     });
 
+    it("does not recreate a deleted user from an old token", async () => {
+        verifyIdToken.mockResolvedValue(claims("abc1de@virginia.edu"));
+        queries.findUserByComputingId.mockResolvedValue(null);
+        const cookies = cookieJar();
+        expect(await getSessionUser(cookies)).toBeNull();
+        expect(queries.createUser).not.toHaveBeenCalled();
+        expect(cookies.delete).toHaveBeenCalledWith("tcf_id_token", {
+            path: "/",
+        });
+    });
+
     it.each([
         ["a non-UVA email", claims("abc1de@gmail.com")],
         ["an unverified email", claims("abc1de@virginia.edu", false)],

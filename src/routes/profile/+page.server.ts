@@ -1,15 +1,22 @@
-import { redirect, fail } from "@sveltejs/kit";
+import { error, redirect, fail } from "@sveltejs/kit";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { PageServerLoad, Actions } from "./$types";
-import { setPrivateNoStore } from "$lib/server/cache";
-import { globalSignOut, clearSession } from "$lib/server/auth";
+import {
+    purgeTags,
+    setPrivateNoStore,
+    tagsForReviewWrite,
+} from "$lib/server/cache";
+import { clearSession, deleteLogin } from "$lib/server/auth";
 import { db } from "$lib/server/db";
+import { deleteUser } from "$lib/server/db/queries/users";
 import { users } from "$lib/server/db/schema";
 
 // =============================================================================
 // Validation
 // =============================================================================
+
+const PURGE_BATCH_SIZE = 100;
 
 const profileSchema = z.object({
     firstName: z
@@ -137,18 +144,25 @@ export const actions: Actions = {
 
         setPrivateNoStore(setHeaders);
 
-        // Soft-delete: mark user as inactive
-        await db
-            .update(users)
-            .set({ isActive: false })
-            .where(eq(users.id, locals.user.id));
-
-        // Best-effort sign out from Cognito
         const accessToken = cookies.get("tcf_access_token");
-        if (accessToken) {
-            await globalSignOut(accessToken).catch(() => {
-                // Swallow — stale token is fine, we clear cookies anyway
-            });
+        const affectedReviews = await deleteUser(locals.user.id, async () => {
+            const result = accessToken
+                ? await deleteLogin(accessToken)
+                : undefined;
+            if (result?.ok || result?.code === "USER_NOT_FOUND") return;
+
+            console.error(
+                "[profile] Cognito login not deleted:",
+                result?.code ?? "no access token",
+            );
+            error(
+                502,
+                "We couldn't delete your account, so nothing was removed. Please try again.",
+            );
+        });
+        const tags = [...new Set(affectedReviews.flatMap(tagsForReviewWrite))];
+        for (let i = 0; i < tags.length; i += PURGE_BATCH_SIZE) {
+            await purgeTags(tags.slice(i, i + PURGE_BATCH_SIZE));
         }
 
         clearSession(cookies);
