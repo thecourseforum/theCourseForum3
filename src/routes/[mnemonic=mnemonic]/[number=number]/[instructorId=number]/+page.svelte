@@ -352,7 +352,7 @@
                 <!-- Sort Control (hidden when no reviews) -->
                 {#if data.reviews.length > 0}
                     <select
-                        class="w-44 shrink-0 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm text-[var(--fg)]"
+                        class="w-44 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm text-[var(--fg)]"
                         aria-label="Sort reviews"
                         bind:this={sortSelect}
                         value={data.sort}
