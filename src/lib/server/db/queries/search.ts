@@ -4,6 +4,7 @@
  */
 import { db } from "../index";
 import { sql } from "drizzle-orm";
+import { formatSemesterLabel } from "./helpers";
 
 // =============================================================================
 // Search Result Types
@@ -15,6 +16,7 @@ export interface CourseSearchResult {
     number: number;
     title: string;
     combinedMnemonicNumber: string;
+    semesterLastTaught: string;
     averageRating: number | null;
     averageDifficulty: number | null;
     averageGpa: number | null;
@@ -65,6 +67,8 @@ export async function searchCourses(
         number: number;
         title: string;
         combined_mnemonic_number: string;
+        semester_season: string;
+        semester_year: number;
         avg_rating: string | null;
         avg_difficulty: string | null;
         avg_gpa: string | null;
@@ -76,6 +80,8 @@ export async function searchCourses(
             c.number,
             c.title,
             c.combined_mnemonic_number,
+            sem.season AS semester_season,
+            sem.year AS semester_year,
             (
                 SELECT AVG((r.instructor_rating + r.enjoyability + r.recommendability) / 3.0)
                 FROM review r WHERE r.course_id = c.id AND r.hidden = false
@@ -94,6 +100,7 @@ export async function searchCourses(
             ) AS sim
         FROM course c
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
+        JOIN semester sem ON sem.id = c.semester_last_taught_id
         WHERE c.combined_mnemonic_number % ${query}
            OR c.title % ${query}
         ORDER BY sim DESC
@@ -106,6 +113,10 @@ export async function searchCourses(
         number: r.number,
         title: r.title,
         combinedMnemonicNumber: r.combined_mnemonic_number,
+        semesterLastTaught: formatSemesterLabel({
+            season: r.semester_season,
+            year: r.semester_year,
+        }),
         averageRating: r.avg_rating ? parseFloat(r.avg_rating) : null,
         averageDifficulty: r.avg_difficulty
             ? parseFloat(r.avg_difficulty)

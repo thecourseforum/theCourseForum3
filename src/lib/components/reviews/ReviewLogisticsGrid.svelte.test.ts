@@ -123,7 +123,7 @@ describe("ReviewLogisticsGrid", () => {
         expect(fieldset!.disabled).toBe(true);
     });
 
-    it("shows 'Select a course first' when disabled", async () => {
+    it("shows 'Select a course first' in both dropdowns when disabled", async () => {
         await render(ReviewLogisticsGrid, {
             mode: "course",
             semesters,
@@ -131,8 +131,40 @@ describe("ReviewLogisticsGrid", () => {
         });
 
         await expect
-            .element(page.getByText("Select a course first"))
-            .toBeInTheDocument();
+            .element(page.getByLabelText("When did you take this?"))
+            .toHaveTextContent("Select a course first");
+        await expect
+            .element(page.getByLabelText("Instructor"))
+            .toHaveTextContent("Select a course first");
+    });
+
+    it("keeps a preselected instructor visible when no course is picked", async () => {
+        const screen = await render(ReviewLogisticsGrid, {
+            mode: "course",
+            semesters,
+            instructors: [instructors[0]],
+            selectedInstructor: "1",
+            disabled: true,
+        });
+
+        const select = screen.container.querySelector<HTMLSelectElement>(
+            "#logistics-instructor",
+        );
+        expect(select!.selectedOptions[0]?.textContent).toBe("Smith, Jane");
+    });
+
+    it("asks for a term before loading instructors", async () => {
+        const screen = await render(ReviewLogisticsGrid, {
+            mode: "course",
+            semesters,
+            instructors: undefined,
+            selectedSemester: "",
+        });
+
+        await expect
+            .element(page.getByLabelText("Instructor"))
+            .toHaveTextContent("Select a term first");
+        expect(screen.container.querySelector(".animate-spin")).toBeNull();
     });
 
     it("shows 'Loading terms...' when loading is true", async () => {

@@ -100,7 +100,11 @@
                         ? "logistics-instructor-error"
                         : undefined}
                 >
-                    {#if !instructors}
+                    {#if !instructors && disabled}
+                        <option value="" disabled>Select a course first</option>
+                    {:else if !instructors && !selectedSemester}
+                        <option value="" disabled>Select a term first</option>
+                    {:else if !instructors}
                         <option value="" disabled>Loading...</option>
                     {:else if instructors.length === 0}
                         <option value="" disabled

@@ -1,3 +1,4 @@
+import "../../../app.css";
 import { describe, it, expect } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
@@ -69,6 +70,31 @@ describe("LandingPage", () => {
             .element(page.getByRole("heading", { name: "Write a Review" }))
             .toBeInTheDocument();
     });
+
+    it.each(["course", "club"] as const)(
+        "fills the features row with two equal cards in %s mode",
+        async (modeNoun) => {
+            await page.viewport(1440, 900);
+            const screen = await render(LandingPage, {
+                modeNoun,
+                spotlightReviews: [],
+            });
+
+            const section = screen.container.querySelector(
+                'section[aria-label="Features"]',
+            )!;
+            const row = section.getBoundingClientRect();
+            const cards = Array.from(section.children).map((card) =>
+                card.getBoundingClientRect(),
+            );
+
+            expect(cards).toHaveLength(2);
+            expect(cards[0].top).toBeCloseTo(cards[1].top, 0);
+            expect(cards[0].width).toBeCloseTo(cards[1].width, 0);
+            expect(cards[0].left).toBeCloseTo(row.left, 0);
+            expect(cards[1].right).toBeCloseTo(row.right, 0);
+        },
+    );
 
     it("renders spotlight reviews section when reviews provided", async () => {
         const screen = await render(LandingPage, {
