@@ -24,7 +24,7 @@ export interface ReviewListItem {
     created: string;
     semesterLabel: string;
     sumVotes: number;
-    userId: number | null;
+    userId: number;
 }
 
 /**
@@ -100,7 +100,7 @@ export async function getReviewsForCourseInstructor(
         semester_season: string;
         semester_year: number;
         sum_votes: string;
-        user_id: number | null;
+        user_id: number;
     }>(query);
 
     return rows.map((r) => ({
@@ -293,7 +293,7 @@ export async function getPaginatedReviewsForCourseInstructor(
         semester_season: string;
         semester_year: number;
         sum_votes: string;
-        user_id: number | null;
+        user_id: number;
     }>(query);
 
     const items = rows.map((r) => ({

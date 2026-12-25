@@ -2,7 +2,6 @@
  * Integration tests for mutation queries (review create/vote/delete).
  * Uses transactions or cleanup to keep the seeded DB consistent for other tests.
  */
-import { readFileSync } from "node:fs";
 import { describe, it, expect, afterAll, afterEach, beforeAll } from "vitest";
 import {
     createReview,
@@ -267,92 +266,6 @@ describe("createReview: one visible review per user per course-instructor", () =
         } finally {
             await db.execute(sql`DROP INDEX IF EXISTS review_test_text_uniq`);
         }
-    });
-
-    it("migration 0005 detaches review drive reviews and keeps the newest written review", async () => {
-        const migration = readFileSync(
-            new URL(
-                "../../../../../drizzle/0005_hide_duplicate_reviews.sql",
-                import.meta.url,
-            ),
-            "utf8",
-        );
-        const rollback = new Error("rollback");
-        await client
-            .begin(async (tx) => {
-                // Dropping the index lets legacy duplicates exist; the
-                // rollback restores it.
-                await tx`DROP INDEX review_user_course_instructor_uniq`;
-                // Copy review `id` as a new review, `days` older, with the
-                // given text and (optionally) author.
-                const copy = async (
-                    id: number,
-                    days: number,
-                    text: string,
-                    userId: number | null = null,
-                ) => {
-                    const [row] = await tx<{ id: number }[]>`
-                        INSERT INTO review
-                        SELECT (jsonb_populate_record(r, jsonb_build_object(
-                            'id', nextval(pg_get_serial_sequence('review', 'id')),
-                            'created', r.created - ${days} * interval '1 day',
-                            'text', ${text}::text,
-                            'user_id', COALESCE(${userId}::integer, r.user_id)
-                        ))).*
-                        FROM review r WHERE r.id = ${id}
-                        RETURNING id
-                    `;
-                    return row.id;
-                };
-                const [a, b] = await tx<{ id: number }[]>`
-                    SELECT id FROM review
-                    WHERE hidden = false AND user_id IS NOT NULL
-                      AND course_id IS NOT NULL AND instructor_id IS NOT NULL
-                    ORDER BY id LIMIT 2
-                `;
-                await tx`UPDATE review SET text = '' WHERE id IN (${a.id}, ${b.id})`;
-                // Pair A: the newest review is rating-only, two older ones
-                // have text. The newer of the written ones is kept.
-                const aWritten = await copy(a.id, 1, "older written review");
-                const aOldest = await copy(a.id, 2, "oldest written review");
-                // Pair B: no review has text, so the newest is kept.
-                const bOlder = await copy(b.id, 1, "");
-                // Review drive: reviews under the shared account become
-                // authorless and stay visible.
-                const [drive] = await tx<{ id: number }[]>`
-                    INSERT INTO users (password, is_superuser, username,
-                        first_name, last_name, email, is_staff, is_active,
-                        date_joined, computing_id)
-                    VALUES ('!', false, 'reviewdrive', 'Review', 'Drive',
-                        'drive@example.com', false, true, now(), 'reviewdrive')
-                    RETURNING id
-                `;
-                const drive1 = await copy(a.id, 3, "drive review 1", drive.id);
-                const drive2 = await copy(a.id, 4, "drive review 2", drive.id);
-                await tx.unsafe(migration);
-                const rows = await tx<
-                    { id: number; hidden: boolean; user_id: number | null }[]
-                >`
-                    SELECT id, hidden, user_id FROM review
-                    WHERE id IN (${a.id}, ${aWritten}, ${aOldest}, ${b.id},
-                                 ${bOlder}, ${drive1}, ${drive2})
-                `;
-                const byId = new Map(rows.map((r) => [r.id, r]));
-                const hidden = (id: number) => byId.get(id)?.hidden;
-                expect(
-                    [a.id, aWritten, aOldest, b.id, bOlder].map(hidden),
-                ).toEqual([true, false, true, false, true]);
-                for (const id of [drive1, drive2]) {
-                    expect(byId.get(id)).toMatchObject({
-                        hidden: false,
-                        user_id: null,
-                    });
-                }
-                throw rollback;
-            })
-            .catch((e: unknown) => {
-                if (e !== rollback) throw e;
-            });
     });
 
     it("declares the unique index on visible reviews", async () => {
