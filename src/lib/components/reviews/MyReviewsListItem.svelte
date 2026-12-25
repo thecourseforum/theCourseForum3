@@ -4,6 +4,7 @@
     import ReviewCard from "./ReviewCard.svelte";
     import type { ReviewData } from "./ReviewCard.svelte";
     import Icon from "$lib/components/ui/Icon.svelte";
+    import TriangleExclamationPoint from "@lucide/svelte/icons/triangle-exclamation-point";
 
     export interface UserReviewData {
         id: string;
@@ -104,7 +105,7 @@
                     class="h-10 w-10 rounded-full bg-red-500/10 flex items-center justify-center"
                 >
                     <Icon
-                        name="TriangleExclamationPoint"
+                        icon={TriangleExclamationPoint}
                         size="md"
                         class="text-[var(--danger)]"
                     />

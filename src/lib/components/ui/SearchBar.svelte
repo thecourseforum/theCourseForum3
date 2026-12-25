@@ -5,6 +5,8 @@
         AutocompleteItem,
         AutocompleteGroup,
     } from "$lib/components/ui/AutocompleteDropdown.svelte";
+    import ArrowRight from "@lucide/svelte/icons/arrow-right";
+    import Search from "@lucide/svelte/icons/search";
 
     let {
         variant = "default",
@@ -178,7 +180,7 @@
             class="pointer-events-none absolute left-3 text-[var(--fg-subtle)]"
             aria-hidden="true"
         >
-            <Icon name="Search" size={isHero ? "md" : "sm"} />
+            <Icon icon={Search} size={isHero ? "md" : "sm"} />
         </span>
 
         <input
@@ -211,7 +213,7 @@
                 class="absolute right-3 flex h-8 w-8 items-center justify-center rounded bg-[var(--primary)] text-white transition-colors hover:bg-[var(--primary)]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
                 aria-label="Submit search"
             >
-                <Icon name="ArrowRight" size="sm" />
+                <Icon icon={ArrowRight} size="sm" />
             </button>
         {/if}
     </div>

@@ -1,6 +1,7 @@
 <script lang="ts">
-    import Icon, { type IconName } from "$lib/components/ui/Icon.svelte";
+    import Icon from "$lib/components/ui/Icon.svelte";
     import Button from "$lib/components/ui/Button.svelte";
+    import type { LucideIcon } from "@lucide/svelte";
 
     let {
         title,
@@ -11,7 +12,7 @@
     }: {
         title: string;
         description?: string;
-        icon?: IconName;
+        icon?: LucideIcon;
         actionLabel?: string;
         actionHref?: string;
     } = $props();
@@ -23,7 +24,7 @@
 >
     {#if icon}
         <div class="mb-4 text-[var(--fg-subtle)]">
-            <Icon name={icon} size={48} ariaHidden={true} />
+            <Icon {icon} size={48} />
         </div>
     {/if}
 

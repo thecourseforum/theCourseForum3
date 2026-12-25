@@ -2,6 +2,8 @@
     import { defineMeta } from "@storybook/addon-svelte-csf";
     import type { ComponentProps } from "svelte";
     import EmptyState from "./EmptyState.svelte";
+    import FileQuestionMark from "@lucide/svelte/icons/file-question-mark";
+    import SearchX from "@lucide/svelte/icons/search-x";
 
     const { Story } = defineMeta({
         title: "ui/EmptyState",
@@ -45,7 +47,7 @@
         title: "No courses found",
         description:
             "Try adjusting your search filters or browse all departments.",
-        icon: "Search",
+        icon: SearchX,
     }}
 >
     {#snippet template(args: StoryArgs)}
@@ -82,7 +84,7 @@
         title: "No search results",
         description:
             "We couldn't find anything matching your query. Try different keywords or browse by department.",
-        icon: "BookOpen",
+        icon: FileQuestionMark,
         actionLabel: "Browse Departments",
         actionHref: "/departments",
     }}

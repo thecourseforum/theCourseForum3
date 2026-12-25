@@ -2,6 +2,10 @@
     import { defineMeta } from "@storybook/addon-svelte-csf";
     import Dropdown from "./Dropdown.svelte";
     import Icon from "./Icon.svelte";
+    import ChevronDown from "@lucide/svelte/icons/chevron-down";
+    import EllipsisVertical from "@lucide/svelte/icons/ellipsis-vertical";
+    import Menu from "@lucide/svelte/icons/menu";
+    import Trash from "@lucide/svelte/icons/trash";
 
     const { Story } = defineMeta({
         title: "ui/Dropdown",
@@ -15,7 +19,7 @@
         <div class="p-8">
             <Dropdown {...args}>
                 {#snippet trigger()}
-                    <Icon name="ChevronDown" size="sm" />
+                    <Icon icon={ChevronDown} size="sm" />
                 {/snippet}
                 <button
                     role="menuitem"
@@ -48,7 +52,7 @@
         <div class="p-8 flex justify-end">
             <Dropdown {...args}>
                 {#snippet trigger()}
-                    <Icon name="EllipsisVertical" size="sm" />
+                    <Icon icon={EllipsisVertical} size="sm" />
                 {/snippet}
                 <button
                     role="menuitem"
@@ -81,7 +85,7 @@
         <div class="p-8">
             <Dropdown {...args}>
                 {#snippet trigger()}
-                    <Icon name="Menu" size="sm" />
+                    <Icon icon={Menu} size="sm" />
                 {/snippet}
                 <div
                     class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
@@ -128,7 +132,7 @@
         <div class="p-8">
             <Dropdown {...args}>
                 {#snippet trigger()}
-                    <Icon name="EllipsisVertical" size="sm" />
+                    <Icon icon={EllipsisVertical} size="sm" />
                 {/snippet}
                 <button
                     role="menuitem"
@@ -151,7 +155,7 @@
                     class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--danger)] hover:bg-red-50 dark:hover:bg-red-950"
                 >
                     <span class="inline-flex items-center gap-2">
-                        <Icon name="Trash" size="xs" />
+                        <Icon icon={Trash} size="xs" />
                         Delete
                     </span>
                 </button>
@@ -165,7 +169,7 @@
         <div class="p-8">
             <Dropdown {...args}>
                 {#snippet trigger()}
-                    <Icon name="ChevronDown" size="sm" />
+                    <Icon icon={ChevronDown} size="sm" />
                 {/snippet}
                 {#each ["Dashboard", "Courses", "Instructors", "Reviews", "Schedule", "Bookmarks", "History", "Settings"] as item (item)}
                     <button
@@ -192,7 +196,7 @@
                         class="inline-flex items-center gap-1 text-sm font-medium text-[var(--fg)]"
                     >
                         Options
-                        <Icon name="ChevronDown" size="xs" />
+                        <Icon icon={ChevronDown} size="xs" />
                     </span>
                 {/snippet}
                 <button

@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
     import Icon from "./Icon.svelte";
+    import LoaderCircle from "@lucide/svelte/icons/loader-circle";
 
     let {
         variant = "primary",
@@ -80,7 +81,7 @@
     <a {href} class={classes} aria-label={ariaLabel}>
         {#if loading}
             <Icon
-                name="LoaderCircle"
+                icon={LoaderCircle}
                 size={size === "sm" ? "xs" : "sm"}
                 class="animate-spin"
             />
@@ -100,7 +101,7 @@
     >
         {#if loading}
             <Icon
-                name="LoaderCircle"
+                icon={LoaderCircle}
                 size={size === "sm" ? "xs" : "sm"}
                 class="animate-spin"
             />

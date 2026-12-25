@@ -1,5 +1,7 @@
 <script lang="ts">
     import Icon from "$lib/components/ui/Icon.svelte";
+    import ChevronDown from "@lucide/svelte/icons/chevron-down";
+    import ChevronUp from "@lucide/svelte/icons/chevron-up";
 
     let {
         reviewId,
@@ -42,7 +44,7 @@
         disabled={!onVote}
         onclick={handleUpvote}
     >
-        <Icon name="ChevronUp" size="sm" ariaHidden={true} />
+        <Icon icon={ChevronUp} size="sm" />
         <span
             class="text-sm font-medium select-none
                 {sumVotes > 0
@@ -68,6 +70,6 @@
         disabled={!onVote}
         onclick={handleDownvote}
     >
-        <Icon name="ChevronDown" size="sm" ariaHidden={true} />
+        <Icon icon={ChevronDown} size="sm" />
     </button>
 </div>

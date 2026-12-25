@@ -1,5 +1,9 @@
 <script lang="ts">
     import Icon from "$lib/components/ui/Icon.svelte";
+    import BookOpen from "@lucide/svelte/icons/book-open";
+    import GraduationCap from "@lucide/svelte/icons/graduation-cap";
+    import Heart from "@lucide/svelte/icons/heart";
+    import Users from "@lucide/svelte/icons/users";
 
     let {
         activeTab = "history",
@@ -10,14 +14,14 @@
     } = $props();
 
     const tabs = [
-        { id: "history", label: "History", icon: "BookOpen" },
-        { id: "team", label: "Current Team", icon: "Users" },
+        { id: "history", label: "History", icon: BookOpen },
+        { id: "team", label: "Current Team", icon: Users },
         {
             id: "contributors",
             label: "Past Contributors",
-            icon: "GraduationCap",
+            icon: GraduationCap,
         },
-        { id: "sponsors", label: "Sponsors", icon: "Heart" },
+        { id: "sponsors", label: "Sponsors", icon: Heart },
     ] as const;
 </script>
 
@@ -39,7 +43,7 @@
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
             onclick={() => onTabChange(tab.id)}
         >
-            <Icon name={tab.icon} size="sm" ariaHidden={true} />
+            <Icon icon={tab.icon} size="sm" />
             <span>{tab.label}</span>
         </button>
     {/each}
