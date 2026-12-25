@@ -21,11 +21,11 @@
     {/snippet}
 </Story>
 
-<Story name="UserIcon" args={{ name: "User", size: "md" }}>
+<Story name="UsersIcon" args={{ name: "Users", size: "md" }}>
     {#snippet template(args: StoryArgs)}
         <div class="flex items-center gap-2 p-4">
             <Icon {...args} />
-            <span class="text-sm text-[var(--fg-muted)]">User</span>
+            <span class="text-sm text-[var(--fg-muted)]">Users</span>
         </div>
     {/snippet}
 </Story>
@@ -54,14 +54,14 @@
     {/snippet}
 </Story>
 
-<Story name="SocialIcons" args={{ name: "Globe", size: "md" }}>
+<Story name="MultipleIcons" args={{ name: "BookOpen", size: "md" }}>
     {#snippet template()}
         <div class="flex items-center gap-4 p-4">
-            <Icon name="Globe" size="md" />
-            <Icon name="Mail" size="md" />
+            <Icon name="BookOpen" size="md" />
+            <Icon name="Calendar" size="md" />
             <Icon name="Heart" size="md" />
-            <Icon name="Star" size="md" />
-            <Icon name="ExternalLink" size="md" />
+            <Icon name="Users" size="md" />
+            <Icon name="GraduationCap" size="md" />
         </div>
     {/snippet}
 </Story>

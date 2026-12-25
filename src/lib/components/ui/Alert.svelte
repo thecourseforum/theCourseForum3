@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Icon from "$lib/components/ui/Icon.svelte";
+    import Icon, { type IconName } from "$lib/components/ui/Icon.svelte";
 
     let {
         variant = "info",
@@ -17,7 +17,7 @@
 
     const variantStyles: Record<
         string,
-        { container: string; icon: string; iconName: string }
+        { container: string; icon: string; iconName: IconName }
     > = {
         info: {
             container:
@@ -35,7 +35,7 @@
             container:
                 "bg-yellow-50 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-300",
             icon: "text-yellow-500 dark:text-yellow-400",
-            iconName: "TriangleAlert",
+            iconName: "TriangleExclamationPoint",
         },
         danger: {
             container:

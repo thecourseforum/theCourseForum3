@@ -10,15 +10,6 @@ describe("Icon", () => {
         expect(svg).not.toBeNull();
     });
 
-    it("renders nothing for an invalid icon name", async () => {
-        const screen = await render(Icon, {
-            name: "NonExistentIconXYZ123",
-        });
-
-        const svg = screen.container.querySelector("svg");
-        expect(svg).toBeNull();
-    });
-
     it("applies default md size (20px)", async () => {
         const screen = await render(Icon, { name: "Search" });
 

@@ -45,7 +45,7 @@ describe("EmptyState", () => {
     it("renders icon when provided", async () => {
         const screen = await render(EmptyState, {
             title: "No courses found",
-            icon: "SearchX",
+            icon: "Search",
         });
 
         // Icon renders an SVG with aria-hidden
@@ -101,7 +101,7 @@ describe("EmptyState", () => {
             title: "No search results",
             description:
                 "We couldn't find anything matching your query. Try different keywords or browse by department.",
-            icon: "SearchX",
+            icon: "Search",
             actionLabel: "Browse Departments",
             actionHref: "/departments",
         });

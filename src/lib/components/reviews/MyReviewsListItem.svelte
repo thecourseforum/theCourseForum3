@@ -104,7 +104,7 @@
                     class="h-10 w-10 rounded-full bg-red-500/10 flex items-center justify-center"
                 >
                     <Icon
-                        name="AlertTriangle"
+                        name="TriangleExclamationPoint"
                         size="md"
                         class="text-[var(--danger)]"
                     />

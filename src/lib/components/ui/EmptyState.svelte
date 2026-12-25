@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Icon from "$lib/components/ui/Icon.svelte";
+    import Icon, { type IconName } from "$lib/components/ui/Icon.svelte";
     import Button from "$lib/components/ui/Button.svelte";
 
     let {
@@ -11,7 +11,7 @@
     }: {
         title: string;
         description?: string;
-        icon?: string;
+        icon?: IconName;
         actionLabel?: string;
         actionHref?: string;
     } = $props();

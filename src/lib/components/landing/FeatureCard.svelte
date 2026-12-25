@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Icon from "$lib/components/ui/Icon.svelte";
+    import Icon, { type IconName } from "$lib/components/ui/Icon.svelte";
 
     let {
         href,
@@ -17,7 +17,7 @@
         loginMessage?: string;
     } = $props();
 
-    const iconNameMap: Record<string, string> = {
+    const iconNameMap: Record<typeof icon, IconName> = {
         search: "Search",
         calendar: "Calendar",
         edit: "PenLine",

@@ -10,14 +10,14 @@
     } = $props();
 
     const tabs = [
-        { id: "history", label: "History", icon: "book-open" },
-        { id: "team", label: "Current Team", icon: "users" },
+        { id: "history", label: "History", icon: "BookOpen" },
+        { id: "team", label: "Current Team", icon: "Users" },
         {
             id: "contributors",
             label: "Past Contributors",
-            icon: "graduation-cap",
+            icon: "GraduationCap",
         },
-        { id: "sponsors", label: "Sponsors", icon: "heart" },
+        { id: "sponsors", label: "Sponsors", icon: "Heart" },
     ] as const;
 </script>
 

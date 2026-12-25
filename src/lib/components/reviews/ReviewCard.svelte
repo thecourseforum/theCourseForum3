@@ -209,7 +209,7 @@
                     aria-label="Delete review"
                     onclick={handleDelete}
                 >
-                    <Icon name="Trash2" size="sm" ariaHidden={true} />
+                    <Icon name="Trash" size="sm" ariaHidden={true} />
                     <span>Delete</span>
                 </button>
             {/if}

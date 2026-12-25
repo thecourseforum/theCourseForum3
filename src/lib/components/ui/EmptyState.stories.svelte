@@ -45,7 +45,7 @@
         title: "No courses found",
         description:
             "Try adjusting your search filters or browse all departments.",
-        icon: "SearchX",
+        icon: "Search",
     }}
 >
     {#snippet template(args: StoryArgs)}
@@ -82,7 +82,7 @@
         title: "No search results",
         description:
             "We couldn't find anything matching your query. Try different keywords or browse by department.",
-        icon: "FileQuestion",
+        icon: "BookOpen",
         actionLabel: "Browse Departments",
         actionHref: "/departments",
     }}

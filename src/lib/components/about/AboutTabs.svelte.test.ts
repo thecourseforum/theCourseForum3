@@ -18,6 +18,19 @@ describe("AboutTabs", () => {
         await expect.element(page.getByText("Sponsors")).toBeInTheDocument();
     });
 
+    it("shows an icon in every tab", async () => {
+        const screen = await render(AboutTabs, {
+            activeTab: "history",
+            onTabChange: () => {},
+        });
+
+        const tabs = [...screen.container.querySelectorAll('[role="tab"]')];
+        expect(tabs).toHaveLength(4);
+        for (const tab of tabs) {
+            expect(tab.querySelector("svg")).not.toBeNull();
+        }
+    });
+
     it("marks the active tab with aria-selected true", async () => {
         const screen = await render(AboutTabs, {
             activeTab: "team",

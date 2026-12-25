@@ -151,7 +151,7 @@
                     class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--danger)] hover:bg-red-50 dark:hover:bg-red-950"
                 >
                     <span class="inline-flex items-center gap-2">
-                        <Icon name="Trash2" size="xs" />
+                        <Icon name="Trash" size="xs" />
                         Delete
                     </span>
                 </button>
