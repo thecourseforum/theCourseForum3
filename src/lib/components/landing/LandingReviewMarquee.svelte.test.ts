@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import LandingReviewMarquee from "./LandingReviewMarquee.svelte";
 
 const sampleItems = [
@@ -111,5 +111,58 @@ describe("LandingReviewMarquee", () => {
         expect(track!.getAttribute("style")).toContain(
             "animation-play-state: running",
         );
+    });
+
+    it("keeps moving while the mouse is over it", async () => {
+        const screen = await render(LandingReviewMarquee, {
+            items: sampleItems,
+        });
+
+        const track = screen.container.querySelector(".marquee-track")!;
+        const marquee = page.getByRole("marquee", { name: "Recent reviews" });
+        await userEvent.hover(marquee);
+
+        expect(marquee.element().matches(":hover")).toBe(true);
+        expect(getComputedStyle(track).animationPlayState).toBe("running");
+        const before = getComputedStyle(track).transform;
+        await expect
+            .poll(() => getComputedStyle(track).transform)
+            .not.toBe(before);
+    });
+
+    it("pauses while a review link has keyboard focus", async () => {
+        const screen = await render(LandingReviewMarquee, {
+            items: sampleItems,
+        });
+
+        const track = screen.container.querySelector(".marquee-track")!;
+        const link = screen.container.querySelector("a")!;
+
+        await userEvent.tab();
+        expect(document.activeElement).toBe(link);
+        await expect
+            .poll(() => getComputedStyle(track).animationPlayState)
+            .toBe("paused");
+
+        link.blur();
+        await expect
+            .poll(() => getComputedStyle(track).animationPlayState)
+            .toBe("running");
+    });
+
+    it("keeps moving after a review is clicked with the mouse", async () => {
+        const screen = await render(LandingReviewMarquee, {
+            items: sampleItems,
+        });
+
+        const track = screen.container.querySelector(".marquee-track")!;
+        screen.container.addEventListener("click", (event) =>
+            event.preventDefault(),
+        );
+        const link = screen.container.querySelector("a")!;
+        await userEvent.click(link, { force: true });
+
+        expect(document.activeElement).toBe(link);
+        expect(getComputedStyle(track).animationPlayState).toBe("running");
     });
 });

@@ -106,11 +106,12 @@
     {/snippet}
 </Story>
 
-<Story name="PausedOnHover" args={{ items: sampleItems, speed: "slow" }}>
+<Story name="PausedOnFocus" args={{ items: sampleItems, speed: "slow" }}>
     {#snippet template(args: Props)}
         <div class="w-full max-w-5xl">
             <p class="mb-2 text-sm text-[var(--fg-muted)]">
-                Hover over the marquee to pause the animation.
+                Tab to a review card to pause the animation. Hovering does not
+                pause it.
             </p>
             <LandingReviewMarquee {...args} />
         </div>

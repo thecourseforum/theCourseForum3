@@ -17,9 +17,8 @@
         aria-label="Recent reviews"
         class="relative w-full overflow-hidden py-6"
         role="marquee"
-        onmouseenter={() => (isPaused = true)}
-        onmouseleave={() => (isPaused = false)}
-        onfocusin={() => (isPaused = true)}
+        onfocusin={(event) =>
+            (isPaused = (event.target as Element).matches(":focus-visible"))}
         onfocusout={() => (isPaused = false)}
     >
         <!-- Fade edges -->
@@ -31,7 +30,7 @@
         ></div>
 
         <div
-            class="marquee-track flex w-max gap-4 motion-reduce:animate-none"
+            class="marquee-track flex w-max gap-4 motion-reduce:animate-none!"
             style:animation-duration={duration}
             style:animation-play-state={isPaused ? "paused" : "running"}
         >
