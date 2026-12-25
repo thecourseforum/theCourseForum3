@@ -44,7 +44,7 @@ const authenticatedMe: MePersonalization = {
 const baseProps = {
     review: baseReview,
     subject: baseSubject,
-    deleteUrl: "/api/reviews/rev-101/delete",
+    deleteUrl: "?/delete&reviewId=rev-101",
     csrfToken: "tok_abc123",
     returnUrl: "/my-reviews",
 };

@@ -110,60 +110,6 @@ export async function checkDuplicateReview(
 }
 
 // =============================================================================
-// deleteReview
-// =============================================================================
-
-export interface DeletedReviewContext {
-    courseId: number;
-    instructorId: number;
-    subdeptMnemonic: string;
-    deptId: number;
-}
-
-/**
- * Delete a review by ID if owned by the given user.
- * Returns the cache-purge context on success, or null if not found/not owned.
- */
-export async function deleteReview(
-    reviewId: number,
-    userId: number,
-): Promise<DeletedReviewContext | null> {
-    // Use a transaction: look up context, then delete
-    const rows = await db.execute<{
-        course_id: number;
-        instructor_id: number;
-        subdept_mnemonic: string;
-        dept_id: number;
-    }>(sql`
-        WITH target AS (
-            SELECT r.id, r.course_id, r.instructor_id, sd.mnemonic AS subdept_mnemonic, sd.department_id AS dept_id
-            FROM review r
-            JOIN course c ON c.id = r.course_id
-            JOIN subdepartment sd ON sd.id = c.subdepartment_id
-            WHERE r.id = ${reviewId} AND r.user_id = ${userId}
-        ),
-        deleted AS (
-            DELETE FROM vote WHERE review_id IN (SELECT id FROM target)
-        ),
-        removed AS (
-            DELETE FROM review WHERE id IN (SELECT id FROM target)
-            RETURNING course_id, instructor_id
-        )
-        SELECT t.course_id, t.instructor_id, t.subdept_mnemonic, t.dept_id
-        FROM target t
-    `);
-
-    if (rows.length === 0) return null;
-
-    return {
-        courseId: rows[0].course_id,
-        instructorId: rows[0].instructor_id,
-        subdeptMnemonic: rows[0].subdept_mnemonic,
-        deptId: rows[0].dept_id,
-    };
-}
-
-// =============================================================================
 // upsertVote / clearVote
 // =============================================================================
 
