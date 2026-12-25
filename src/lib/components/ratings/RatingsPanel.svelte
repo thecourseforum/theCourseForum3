@@ -64,28 +64,28 @@
         <RatingBar
             label="Reading"
             value={amountReading}
-            max={5}
+            max={totalHours}
             colorVariant="warning"
             compact
         />
         <RatingBar
             label="Writing"
             value={amountWriting}
-            max={5}
+            max={totalHours}
             colorVariant="warning"
             compact
         />
         <RatingBar
             label="Group Work"
             value={amountGroup}
-            max={5}
+            max={totalHours}
             colorVariant="warning"
             compact
         />
         <RatingBar
             label="Other"
             value={amountHomework}
-            max={5}
+            max={totalHours}
             colorVariant="warning"
             compact
         />
