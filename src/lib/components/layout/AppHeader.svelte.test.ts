@@ -114,6 +114,67 @@ describe("AppHeader", () => {
         await expect.element(signInLocator).not.toBeInTheDocument();
     });
 
+    it.each([
+        {
+            case: "no names",
+            firstName: "",
+            lastName: "",
+            initials: "M",
+            lines: ["mst3k@virginia.edu"],
+        },
+        {
+            case: "only a first name",
+            firstName: "Jane",
+            lastName: "",
+            initials: "J",
+            lines: ["Jane", "mst3k@virginia.edu"],
+        },
+        {
+            case: "only a last name",
+            firstName: "",
+            lastName: "Doe",
+            initials: "D",
+            lines: ["Doe", "mst3k@virginia.edu"],
+        },
+        {
+            case: "both names",
+            firstName: "Jane",
+            lastName: "Doe",
+            initials: "JD",
+            lines: ["Jane Doe", "mst3k@virginia.edu"],
+        },
+    ])(
+        "shows the avatar and dropdown identity with $case",
+        async ({ firstName, lastName, initials, lines }) => {
+            const screen = await render(AppHeader, {
+                me: {
+                    isAuthenticated: true,
+                    user: {
+                        id: 1,
+                        firstName,
+                        lastName,
+                        email: "mst3k@virginia.edu",
+                    },
+                    votes: {},
+                    ownedReviewIds: new Set<string>(),
+                },
+            });
+
+            const userMenu = page.getByRole("button", { name: "User menu" });
+            await expect.element(userMenu).toHaveTextContent(initials);
+            expect(userMenu.element().textContent?.trim()).toBe(initials);
+
+            await userMenu.click();
+            await expect
+                .element(page.getByText("mst3k@virginia.edu"))
+                .toBeInTheDocument();
+            const identity = [...screen.container.querySelectorAll("p")].map(
+                (line) => line.textContent?.trim(),
+            );
+            expect(identity).toEqual(lines);
+        },
+    );
+
     it("shows My Profile and My Reviews in user dropdown", async () => {
         const me: MePersonalization = {
             isAuthenticated: true,

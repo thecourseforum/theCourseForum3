@@ -40,7 +40,7 @@
 
     let displayName = $derived(
         me.isAuthenticated && me.user
-            ? `${me.user.firstName} ${me.user.lastName}`
+            ? `${me.user.firstName} ${me.user.lastName}`.trim() || me.user.email
             : `${firstName} ${lastName}`.trim() || "Anonymous",
     );
 
@@ -69,7 +69,7 @@
         >
             {displayName.charAt(0).toUpperCase()}
         </div>
-        <h2 class="mt-2 text-lg font-semibold text-[var(--fg)]">
+        <h2 class="mt-2 text-lg font-semibold break-words text-[var(--fg)]">
             {displayName}
         </h2>
     </div>
