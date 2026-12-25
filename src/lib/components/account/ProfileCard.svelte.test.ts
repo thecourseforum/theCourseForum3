@@ -9,7 +9,6 @@ describe("ProfileCard", () => {
             firstName: "Jane",
             lastName: "Doe",
             graduationYear: "2025",
-            onSave: () => {},
             onDeleteClick: () => {},
         });
 
@@ -25,7 +24,6 @@ describe("ProfileCard", () => {
             firstName: "",
             lastName: "",
             graduationYear: "",
-            onSave: () => {},
             onDeleteClick: () => {},
         });
 
@@ -53,7 +51,6 @@ describe("ProfileCard", () => {
                 votes: {},
                 ownedReviewIds: new Set<string>(),
             },
-            onSave: () => {},
             onDeleteClick: () => {},
         });
 
@@ -111,7 +108,6 @@ describe("ProfileCard", () => {
                     votes: {},
                     ownedReviewIds: new Set<string>(),
                 },
-                onSave: () => {},
                 onDeleteClick: () => {},
             });
 
@@ -135,7 +131,6 @@ describe("ProfileCard", () => {
                 lastName: "Last name is required.",
                 graduationYear: "Must be a valid year.",
             },
-            onSave: () => {},
             onDeleteClick: () => {},
         });
 
@@ -156,7 +151,6 @@ describe("ProfileCard", () => {
             lastName: "Doe",
             graduationYear: "2025",
             submitting: true,
-            onSave: () => {},
             onDeleteClick: () => {},
         });
 
@@ -171,7 +165,6 @@ describe("ProfileCard", () => {
             lastName: "Doe",
             graduationYear: "2025",
             submitting: false,
-            onSave: () => {},
             onDeleteClick: () => {},
         });
 
@@ -187,7 +180,6 @@ describe("ProfileCard", () => {
             firstName: "Jane",
             lastName: "Doe",
             graduationYear: "2025",
-            onSave: () => {},
             onDeleteClick,
         });
 

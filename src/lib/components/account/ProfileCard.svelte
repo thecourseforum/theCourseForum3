@@ -3,19 +3,12 @@
     import Card from "$lib/components/ui/Card.svelte";
     import FormField from "$lib/components/ui/forms/FormField.svelte";
 
-    export interface ProfileData {
-        firstName: string;
-        lastName: string;
-        graduationYear: string;
-    }
-
     let {
         firstName = "",
         lastName = "",
         graduationYear = "",
         errors = {},
         submitting = false,
-        onSave,
         onDeleteClick,
         me = {
             isAuthenticated: false,
@@ -29,14 +22,9 @@
         graduationYear: string;
         errors?: Record<string, string>;
         submitting?: boolean;
-        onSave: (data: ProfileData) => void;
         onDeleteClick: () => void;
         me?: MePersonalization;
     } = $props();
-
-    let editFirstName = $derived(firstName);
-    let editLastName = $derived(lastName);
-    let editGraduationYear = $derived(graduationYear);
 
     let displayName = $derived(
         me.isAuthenticated && me.user
@@ -46,15 +34,6 @@
 
     const inputClass =
         "h-10 bg-[var(--bg-elevated)] text-[var(--fg)] placeholder:text-[var(--fg-subtle)]";
-
-    function handleSubmit(e: SubmitEvent) {
-        e.preventDefault();
-        onSave({
-            firstName: editFirstName,
-            lastName: editLastName,
-            graduationYear: editGraduationYear,
-        });
-    }
 </script>
 
 <Card class="w-full max-w-md overflow-hidden" padding="none" shadow>
@@ -74,13 +53,13 @@
         </h2>
     </div>
 
-    <form class="space-y-4 px-8 pt-4 pb-8" onsubmit={handleSubmit}>
+    <div class="space-y-4 px-8 pt-4 pb-8">
         <FormField
             id="profile-first-name"
             label="First Name"
             name="firstName"
             type="text"
-            value={editFirstName}
+            value={firstName}
             error={errors.firstName}
             hint="Your name is never public."
             {inputClass}
@@ -91,7 +70,7 @@
             label="Last Name"
             name="lastName"
             type="text"
-            value={editLastName}
+            value={lastName}
             error={errors.lastName}
             {inputClass}
         />
@@ -101,7 +80,7 @@
             label="Graduation Year"
             name="graduationYear"
             type="text"
-            value={editGraduationYear}
+            value={graduationYear}
             error={errors.graduationYear}
             {inputClass}
         />
@@ -126,5 +105,5 @@
                 {/if}
             </button>
         </div>
-    </form>
+    </div>
 </Card>

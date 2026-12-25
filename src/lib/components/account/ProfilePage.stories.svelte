@@ -37,7 +37,6 @@
     args={{
         user: { firstName: "Jane", lastName: "Doe", graduationYear: "2025" },
         me: authenticatedMe,
-        onSave: (data) => console.log("save", data),
         onDelete: () => console.log("delete confirmed"),
     }}
 >
@@ -58,7 +57,6 @@
             graduationYear: "Must be a valid year.",
         },
         me: authenticatedMe,
-        onSave: (data) => console.log("save", data),
         onDelete: () => console.log("delete confirmed"),
     }}
 >
@@ -74,7 +72,6 @@
     args={{
         user: { firstName: "Jane", lastName: "Doe", graduationYear: "2025" },
         me: authenticatedMe,
-        onSave: (data) => console.log("save", data),
         onDelete: () => console.log("delete confirmed"),
     }}
 >
@@ -94,7 +91,6 @@
         user: { firstName: "Jane", lastName: "Doe", graduationYear: "2025" },
         saving: true,
         me: authenticatedMe,
-        onSave: (data) => console.log("save", data),
         onDelete: () => console.log("delete confirmed"),
     }}
 >
@@ -110,7 +106,6 @@
     args={{
         user: { firstName: "Jane", lastName: "Doe", graduationYear: "2025" },
         me: authenticatedMe,
-        onSave: (data) => console.log("save", data),
         onDelete: () => console.log("delete confirmed"),
     }}
 >
@@ -153,7 +148,6 @@
             votes: {},
             ownedReviewIds: new Set<string>(),
         },
-        onSave: (data) => console.log("save", data),
         onDelete: () => console.log("delete confirmed"),
     }}
 >

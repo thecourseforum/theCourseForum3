@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, onTestFinished } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import ProfilePage from "./ProfilePage.svelte";
 import type { MePersonalization } from "$lib/types/me";
 
@@ -17,7 +17,73 @@ const authenticatedMe: MePersonalization = {
     ownedReviewIds: new Set(),
 };
 
+async function renderInForm() {
+    const form = document.createElement("form");
+    const onSubmit = vi.fn((e: SubmitEvent) => {
+        e.preventDefault();
+        return Object.fromEntries(new FormData(form));
+    });
+    form.addEventListener("submit", onSubmit);
+    document.body.appendChild(form);
+    onTestFinished(() => form.remove());
+
+    await render(
+        ProfilePage,
+        {
+            target: form,
+            props: {
+                user: {
+                    firstName: "Jane",
+                    lastName: "Doe",
+                    graduationYear: "2025",
+                },
+                me: authenticatedMe,
+            },
+        },
+        { baseElement: form },
+    );
+
+    return onSubmit;
+}
+
 describe("ProfilePage", () => {
+    it("submits typed values through the surrounding form", async () => {
+        const onSubmit = await renderInForm();
+
+        await page.getByLabelText("First Name").fill("Alex");
+        await page.getByRole("button", { name: "Save Changes" }).click();
+
+        expect(onSubmit).toHaveBeenCalledOnce();
+        expect(onSubmit).toHaveReturnedWith({
+            firstName: "Alex",
+            lastName: "Doe",
+            graduationYear: "2025",
+        });
+    });
+
+    it("submits the surrounding form when Enter is pressed", async () => {
+        const onSubmit = await renderInForm();
+
+        await page.getByLabelText("Last Name").fill("Smith");
+        await userEvent.keyboard("{Enter}");
+
+        expect(onSubmit).toHaveBeenCalledOnce();
+        expect(onSubmit).toHaveReturnedWith({
+            firstName: "Jane",
+            lastName: "Smith",
+            graduationYear: "2025",
+        });
+    });
+
+    it("opens the delete confirmation without submitting", async () => {
+        const onSubmit = await renderInForm();
+
+        await page.getByRole("button", { name: "Delete Account" }).click();
+
+        await expect.element(page.getByRole("dialog")).toBeInTheDocument();
+        expect(onSubmit).not.toHaveBeenCalled();
+    });
+
     it("shows sign-in prompt when anonymous (default me)", async () => {
         await render(ProfilePage);
 

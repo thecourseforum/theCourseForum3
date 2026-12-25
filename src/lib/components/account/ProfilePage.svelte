@@ -3,7 +3,6 @@
     import { ANONYMOUS_ME } from "$lib/types/me";
     import PageContainer from "$lib/components/layout/PageContainer.svelte";
     import ProfileCard from "./ProfileCard.svelte";
-    import type { ProfileData } from "./ProfileCard.svelte";
     import DeleteProfileModal from "./DeleteProfileModal.svelte";
 
     export interface UserProfile {
@@ -16,14 +15,12 @@
         user = { firstName: "", lastName: "", graduationYear: "" },
         formErrors = {},
         saving = false,
-        onSave,
         onDelete,
         me = ANONYMOUS_ME,
     }: {
         user?: UserProfile;
         formErrors?: Record<string, string>;
         saving?: boolean;
-        onSave?: (data: ProfileData) => void;
         onDelete?: () => void;
         me?: MePersonalization;
     } = $props();
@@ -32,10 +29,6 @@
     let isDeleting = $state(false);
 
     let isAuthenticated = $derived(me.isAuthenticated);
-
-    function handleSave(data: ProfileData) {
-        onSave?.(data);
-    }
 
     function handleDeleteClick() {
         deleteModalOpen = true;
@@ -68,7 +61,6 @@
                     graduationYear={user.graduationYear}
                     errors={formErrors}
                     submitting={saving}
-                    onSave={handleSave}
                     onDeleteClick={handleDeleteClick}
                     {me}
                 />

@@ -191,9 +191,8 @@ export async function syncUserFromClaims(
         // Update attributes if they've changed
         const updates: UserUpdate = {};
         if (user.email !== email) updates.email = email;
-        if (firstName && user.firstName !== firstName)
-            updates.firstName = firstName;
-        if (lastName && user.lastName !== lastName) updates.lastName = lastName;
+        if (firstName && !user.firstName) updates.firstName = firstName;
+        if (lastName && !user.lastName) updates.lastName = lastName;
         updates.lastLogin = new Date().toISOString();
 
         if (Object.keys(updates).length > 0) {
