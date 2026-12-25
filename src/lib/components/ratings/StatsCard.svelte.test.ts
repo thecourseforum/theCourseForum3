@@ -86,7 +86,7 @@ describe("StatsCard", () => {
         expect(valueEl!.textContent?.trim()).toBe("4.2");
     });
 
-    it("applies success background for high rating quality", async () => {
+    it("keeps the value color without a tinted background", async () => {
         const screen = await render(StatsCard, {
             value: 4.5,
             label: "Rating",
@@ -94,8 +94,9 @@ describe("StatsCard", () => {
             colorScale: "rating",
         });
 
-        const valueEl = screen.container.querySelector(".bg-green-500\\/10");
-        expect(valueEl).not.toBeNull();
+        const valueEl = screen.getByText("4.5").element();
+        expect(valueEl.classList.contains("text-[var(--success)]")).toBe(true);
+        expect(valueEl.className).not.toMatch(/(^|[\s:])bg-/);
     });
 
     it("uses aria-label combining label and formatted value", async () => {
