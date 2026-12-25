@@ -7,6 +7,7 @@
     import type { MeContext, MePersonalization } from "$lib/types/me";
     import { ME_CONTEXT } from "$lib/types/me";
     import { ANONYMOUS_ME } from "$lib/types/me";
+    import { rememberAccountInitials } from "$lib/utils/account-initials";
 
     let { children } = $props();
 
@@ -29,6 +30,7 @@
         },
         ready: () => hydration,
         clear() {
+            rememberAccountInitials(null);
             me.isAuthenticated = false;
             me.user = null;
             me.votes = {};
@@ -89,6 +91,7 @@
 
             me.isAuthenticated = true;
             me.user = data.user;
+            rememberAccountInitials(data.user);
             me.votes = data.votes;
             me.ownedReviewIds = new SvelteSet(data.ownedReviewIds);
         } catch {
