@@ -30,7 +30,7 @@ export async function resolveLegacyRedirect(
 
     // ─── Trailing-slash normalization (except root) ────────────────────────────
     if (pathname.length > 1 && pathname.endsWith("/")) {
-        const stripped = pathname.slice(0, -1);
+        const stripped = pathname.slice(0, -1).replace(/^\/+/, "/");
         const search = url.search;
         return { location: stripped + search, status: 301 };
     }

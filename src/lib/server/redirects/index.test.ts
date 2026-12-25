@@ -60,6 +60,19 @@ describe("resolveLegacyRedirect", () => {
             });
         });
 
+        it.each([
+            ["//evil.example/", "/evil.example"],
+            ["///evil.example/", "/evil.example"],
+            ["/.//evil.example/", "/evil.example"],
+            ["/\\evil.example/", "/evil.example"],
+            ["//evil.example//", "/evil.example/"],
+            ["//", "/"],
+            ["///", "/"],
+        ])("keeps %s on this site", async (path, location) => {
+            const result = await resolveLegacyRedirect(url(path));
+            expect(result).toEqual({ location, status: 301 });
+        });
+
         it("does NOT strip the root path slash", async () => {
             const result = await resolveLegacyRedirect(url("/"));
             expect(result).toBeNull();
