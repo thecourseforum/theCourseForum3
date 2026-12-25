@@ -16,6 +16,11 @@
     let isUpvoted = $derived(userVote === 1);
     let isDownvoted = $derived(userVote === -1);
 
+    const activeClass =
+        "border-[var(--primary)] bg-[var(--primary)] text-white";
+    const inactiveClass =
+        "border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--primary)] hover:text-[var(--primary)] dark:hover:border-blue-400 dark:hover:text-blue-400";
+
     function handleUpvote() {
         onVote?.(reviewId, "upvote");
     }
@@ -26,17 +31,15 @@
 </script>
 
 <div
-    class="inline-flex items-center gap-1"
+    class="inline-flex items-center gap-2"
     role="group"
     aria-label="Vote on review"
 >
     <button
         type="button"
-        class="inline-flex items-center justify-center gap-1 h-8 rounded px-2 transition-colors duration-150 disabled:pointer-events-none
+        class="inline-flex items-center justify-center gap-1 h-9 rounded-[var(--radius-lg)] border px-3 transition-colors duration-150 disabled:pointer-events-none
             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
-            {isUpvoted
-            ? 'text-[var(--success)] bg-green-500/10'
-            : 'text-[var(--fg-muted)] hover:text-[var(--success)] hover:bg-[var(--bg-muted)]'}"
+            {isUpvoted ? activeClass : inactiveClass}"
         aria-label="Upvote review"
         aria-pressed={isUpvoted}
         disabled={!onVote}
@@ -44,12 +47,7 @@
     >
         <Icon name="ChevronUp" size="sm" ariaHidden={true} />
         <span
-            class="text-sm font-medium select-none
-                {sumVotes > 0
-                ? 'text-[var(--success)]'
-                : sumVotes < 0
-                  ? 'text-[var(--danger)]'
-                  : 'text-[var(--fg-muted)]'}"
+            class="text-sm select-none"
             aria-label="{sumVotes} {sumVotes === 1 ? 'vote' : 'votes'}"
         >
             {sumVotes}
@@ -58,11 +56,9 @@
 
     <button
         type="button"
-        class="inline-flex items-center justify-center h-8 w-8 rounded transition-colors duration-150 disabled:pointer-events-none
+        class="inline-flex items-center justify-center h-9 rounded-[var(--radius-lg)] border px-3 transition-colors duration-150 disabled:pointer-events-none
             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
-            {isDownvoted
-            ? 'text-[var(--danger)] bg-red-500/10'
-            : 'text-[var(--fg-muted)] hover:text-[var(--danger)] hover:bg-[var(--bg-muted)]'}"
+            {isDownvoted ? activeClass : inactiveClass}"
         aria-label="Downvote review"
         aria-pressed={isDownvoted}
         disabled={!onVote}

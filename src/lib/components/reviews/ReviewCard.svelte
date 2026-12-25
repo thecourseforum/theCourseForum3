@@ -1,8 +1,6 @@
 <script lang="ts">
     import VoteButtons from "$lib/components/reviews/VoteButtons.svelte";
     import Icon from "$lib/components/ui/Icon.svelte";
-    import { getRatingColorClass } from "$lib/utils/rating-colors";
-    import type { RatingScale } from "$lib/utils/rating-colors";
 
     export interface ReviewData {
         id: string;
@@ -67,7 +65,6 @@
     interface CategoryItem {
         label: string;
         value: number;
-        scale: RatingScale;
     }
 
     /** Exactly the 5 categories tcf2 shows: Instructor, Enjoyability, Recommend, Difficulty, Hours/Week */
@@ -78,35 +75,30 @@
                     ? {
                           label: categoryLabels.instructor,
                           value: review.instructor,
-                          scale: "rating" as RatingScale,
                       }
                     : null,
                 review.enjoyability != null
                     ? {
                           label: "Enjoyability",
                           value: review.enjoyability,
-                          scale: "rating" as RatingScale,
                       }
                     : null,
                 review.recommendability != null
                     ? {
                           label: "Recommend",
                           value: review.recommendability,
-                          scale: "rating" as RatingScale,
                       }
                     : null,
                 review.difficulty != null
                     ? {
                           label: categoryLabels.difficulty,
                           value: review.difficulty,
-                          scale: "difficulty" as RatingScale,
                       }
                     : null,
                 review.totalHours != null
                     ? {
                           label: "Hours/Week",
                           value: review.totalHours,
-                          scale: "difficulty" as RatingScale,
                       }
                     : null,
             ] as (CategoryItem | null)[]
@@ -176,12 +168,7 @@
                         class="text-[var(--fg-muted)] text-xs uppercase tracking-wide"
                         >{cat.label}</span
                     >
-                    <span
-                        class="text-sm font-semibold {getRatingColorClass(
-                            cat.value,
-                            cat.scale,
-                        )}"
-                    >
+                    <span class="text-sm font-semibold text-[var(--fg)]">
                         {cat.value?.toFixed(1)}
                     </span>
                 </div>

@@ -26,16 +26,6 @@
               ? "bg-yellow-500"
               : "bg-red-500",
     );
-
-    let textColorClass = $derived(
-        value === null
-            ? "text-[var(--fg-subtle)]"
-            : colorVariant === "success"
-              ? "text-[var(--success)]"
-              : colorVariant === "warning"
-                ? "text-[var(--warning)]"
-                : "text-[var(--danger)]",
-    );
 </script>
 
 <div
@@ -74,7 +64,7 @@
     <span
         class="shrink-0 tabular-nums text-right {compact
             ? 'text-sm font-bold w-10'
-            : 'text-lg font-bold w-10'} {textColorClass}"
+            : 'text-lg font-bold w-10'} text-[var(--fg)]"
     >
         {#if value !== null}
             {value.toFixed(1)}

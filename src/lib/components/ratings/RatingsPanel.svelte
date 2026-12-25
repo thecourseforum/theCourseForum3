@@ -1,7 +1,6 @@
 <script lang="ts">
     import Card from "$lib/components/ui/Card.svelte";
     import RatingBar from "$lib/components/ratings/RatingBar.svelte";
-    import { getRatingQuality } from "$lib/utils/rating-colors";
 
     let {
         instructor,
@@ -26,14 +25,6 @@
         totalHours: number | null;
         embedded?: boolean;
     } = $props();
-
-    function ratingVariant(
-        value: number | null,
-        scale: "rating" | "difficulty" | "gpa",
-    ): "success" | "warning" | "danger" {
-        const quality = getRatingQuality(value, scale);
-        return quality ?? "warning";
-    }
 </script>
 
 {#snippet content()}
@@ -43,25 +34,25 @@
             label="Instructor"
             value={instructor}
             max={5}
-            colorVariant={ratingVariant(instructor, "rating")}
+            colorVariant="success"
         />
         <RatingBar
             label="Enjoyability"
             value={enjoyability}
             max={5}
-            colorVariant={ratingVariant(enjoyability, "rating")}
+            colorVariant="success"
         />
         <RatingBar
             label="Difficulty"
             value={difficulty}
             max={5}
-            colorVariant={ratingVariant(difficulty, "difficulty")}
+            colorVariant="warning"
         />
         <RatingBar
             label="Recommend"
             value={recommendability}
             max={5}
-            colorVariant={ratingVariant(recommendability, "rating")}
+            colorVariant="success"
         />
     </section>
 
@@ -74,28 +65,28 @@
             label="Reading"
             value={amountReading}
             max={5}
-            colorVariant={ratingVariant(amountReading, "difficulty")}
+            colorVariant="warning"
             compact
         />
         <RatingBar
             label="Writing"
             value={amountWriting}
             max={5}
-            colorVariant={ratingVariant(amountWriting, "difficulty")}
+            colorVariant="warning"
             compact
         />
         <RatingBar
             label="Group Work"
             value={amountGroup}
             max={5}
-            colorVariant={ratingVariant(amountGroup, "difficulty")}
+            colorVariant="warning"
             compact
         />
         <RatingBar
             label="Other"
             value={amountHomework}
             max={5}
-            colorVariant={ratingVariant(amountHomework, "difficulty")}
+            colorVariant="warning"
             compact
         />
     </section>
@@ -114,7 +105,7 @@
             label="Hours"
             value={totalHours}
             max={40}
-            colorVariant={ratingVariant(totalHours, "difficulty")}
+            colorVariant="warning"
             showBar={false}
         />
     </section>

@@ -32,7 +32,7 @@ describe("VoteButtons", () => {
         );
         expect(upBtn).not.toBeNull();
         expect(upBtn!.getAttribute("aria-pressed")).toBe("true");
-        expect(upBtn!.className).toContain("text-[var(--success)]");
+        expect(upBtn!.className).toContain("bg-[var(--primary)]");
 
         const downBtn = screen.container.querySelector(
             'button[aria-label="Downvote review"]',
@@ -52,7 +52,7 @@ describe("VoteButtons", () => {
         );
         expect(downBtn).not.toBeNull();
         expect(downBtn!.getAttribute("aria-pressed")).toBe("true");
-        expect(downBtn!.className).toContain("text-[var(--danger)]");
+        expect(downBtn!.className).toContain("bg-[var(--primary)]");
 
         const upBtn = screen.container.querySelector(
             'button[aria-label="Upvote review"]',
@@ -60,46 +60,12 @@ describe("VoteButtons", () => {
         expect(upBtn!.getAttribute("aria-pressed")).toBe("false");
     });
 
-    it("applies success color to positive vote count and danger to negative", async () => {
-        const screen = await render(VoteButtons, {
-            reviewId: "r-pos",
-            sumVotes: 10,
-            userVote: 0,
-        });
+    it.each([10, 0, -3])("doesn't color a total of %i", async (sumVotes) => {
+        const screen = await render(VoteButtons, { reviewId: "r", sumVotes });
 
-        const voteSpan = screen.container.querySelector(
-            'span[aria-label="10 votes"]',
-        );
-        expect(voteSpan).not.toBeNull();
-        expect(voteSpan!.className).toContain("text-[var(--success)]");
-    });
-
-    it("applies danger color to negative vote count", async () => {
-        const screen = await render(VoteButtons, {
-            reviewId: "r-neg",
-            sumVotes: -3,
-            userVote: 0,
-        });
-
-        const voteSpan = screen.container.querySelector(
-            'span[aria-label="-3 votes"]',
-        );
-        expect(voteSpan).not.toBeNull();
-        expect(voteSpan!.className).toContain("text-[var(--danger)]");
-    });
-
-    it("applies muted color to zero vote count", async () => {
-        const screen = await render(VoteButtons, {
-            reviewId: "r-zero",
-            sumVotes: 0,
-            userVote: 0,
-        });
-
-        const voteSpan = screen.container.querySelector(
-            'span[aria-label="0 votes"]',
-        );
-        expect(voteSpan).not.toBeNull();
-        expect(voteSpan!.className).toContain("text-[var(--fg-muted)]");
+        const total = screen.container.querySelector("span[aria-label]");
+        expect(total!.textContent?.trim()).toBe(String(sumVotes));
+        expect(total!.className).not.toMatch(/success|danger/);
     });
 
     it("calls onVote with reviewId and 'upvote' when upvote clicked", async () => {
