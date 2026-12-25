@@ -120,7 +120,7 @@
                                             mnemonic={course.mnemonic}
                                             number={String(course.number)}
                                             title={course.title}
-                                            semesterLastTaught={null}
+                                            semesterLastTaught={course.semesterLastTaught}
                                             description={null}
                                             averageRating={course.averageRating}
                                             averageDifficulty={course.averageDifficulty}

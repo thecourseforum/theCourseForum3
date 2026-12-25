@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import SearchPage from "../../../routes/search/+page.svelte";
 
-describe("search page pagination", () => {
-    it("links to page 2 without cancelling navigation", async () => {
+describe("search page", () => {
+    it("shows the last taught semester and links to page 2 without cancelling navigation", async () => {
         const screen = await render(SearchPage, {
             data: {
                 q: "CS",
@@ -20,6 +20,7 @@ describe("search page pagination", () => {
                             number: 2100,
                             title: "Data Structures",
                             combinedMnemonicNumber: "CS 2100",
+                            semesterLastTaught: "Fall 2025",
                             averageRating: null,
                             averageDifficulty: null,
                             averageGpa: null,
@@ -32,6 +33,8 @@ describe("search page pagination", () => {
                 },
             },
         });
+
+        await expect.element(screen.getByText("Fall 2025")).toBeInTheDocument();
 
         const page2Link = screen.container.querySelector<HTMLAnchorElement>(
             'a[aria-label="Go to page 2"]',
