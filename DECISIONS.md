@@ -132,7 +132,7 @@ and DB integration (aggregate formulas, search, /me, grades, mutations). ~494 de
 synthetic dev-data realism, NOT product code; integration tests assert against actual seeded values so they pass. Fix the seed later if dev data needs to be instructor-accurate.
 
 **Playwright e2e (Track C):** `pnpm test:e2e` — Playwright on the SAME Chromium as component tests (pinned 1.60.0),
-target = built `node build/index.js` + ephemeral seeded PG launched by `webServer`/`scripts/e2e-server.sh`, torn down by globalTeardown.
+target = built `node build/index.js` + ephemeral seeded PG started by Playwright's `webServer` command via `scripts/test-db.sh`, torn down by globalTeardown.
 Specs (e2e/): home, browse→subject→course→course-instructor, search, **donut-hole-cache** (asserts `/CS/2100` returns
 `Cache-Control: public, s-maxage=604800, swr` + `Cache-Tag: course:1, subdept:CS, dept:1` + `xkey`; `/api/me` unauth = `private, no-store`
 anonymous JSON), auth (native login form + validation). **19 pass, 2 skip** (live-login + review-flow gated on cognito-local,
