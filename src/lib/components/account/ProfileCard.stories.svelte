@@ -18,7 +18,6 @@
         firstName: "Jane",
         lastName: "Doe",
         graduationYear: "2025",
-        onSave: (data) => console.log("save", data),
         onDeleteClick: () => console.log("delete clicked"),
     }}
 >
@@ -40,7 +39,6 @@
             lastName: "Last name is required.",
             graduationYear: "Must be a valid year.",
         },
-        onSave: (data) => console.log("save", data),
         onDeleteClick: () => console.log("delete clicked"),
     }}
 >
@@ -58,7 +56,6 @@
         lastName: "Doe",
         graduationYear: "2025",
         submitting: true,
-        onSave: (data) => console.log("save", data),
         onDeleteClick: () => console.log("delete clicked"),
     }}
 >
@@ -75,7 +72,6 @@
         firstName: "Jane",
         lastName: "Doe",
         graduationYear: "2025",
-        onSave: (data) => console.log("save", data),
         onDeleteClick: () => console.log("delete clicked"),
     }}
 >
@@ -95,7 +91,6 @@
         firstName: "Jane",
         lastName: "Doe",
         graduationYear: "2025",
-        onSave: (data) => console.log("save", data),
         onDeleteClick: () => alert("onDeleteClick fired"),
     }}
 >
@@ -115,7 +110,6 @@
         firstName: "",
         lastName: "",
         graduationYear: "",
-        onSave: (data) => console.log("save", data),
         onDeleteClick: () => console.log("delete clicked"),
     }}
 >
@@ -144,7 +138,6 @@
             votes: {},
             ownedReviewIds: new Set(),
         },
-        onSave: (data) => console.log("save", data),
         onDeleteClick: () => console.log("delete clicked"),
     }}
 >

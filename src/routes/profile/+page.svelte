@@ -1,8 +1,12 @@
 <script lang="ts">
+    import { getContext } from "svelte";
+    import type { SubmitFunction } from "@sveltejs/kit";
     import { enhance } from "$app/forms";
     import ProfilePage from "$lib/components/account/ProfilePage.svelte";
+    import { ME_CONTEXT, type MeContext } from "$lib/types/me";
 
     let { data, form } = $props();
+    const { refresh } = getContext<MeContext>(ME_CONTEXT);
 
     let user = $derived(form?.user ?? data.user) as {
         firstName: string;
@@ -14,37 +18,23 @@
         (form?.formErrors ?? {}) as Record<string, string>,
     );
 
-    let me = $derived({
-        ...data.me,
-        user: data.me.user
-            ? {
-                  ...data.me.user,
-                  firstName: user.firstName,
-                  lastName: user.lastName,
-                  graduationYear: user.graduationYear || undefined,
-              }
-            : null,
-    });
-
-    let saveForm: HTMLFormElement | undefined;
+    const handleSave: SubmitFunction =
+        () =>
+        async ({ result, update }) => {
+            await update({ reset: false });
+            if (result.type === "success") await refresh();
+        };
 </script>
 
 <svelte:head>
     <title>My Profile | theCourseForum</title>
 </svelte:head>
 
-<form
-    method="POST"
-    action="?/save"
-    use:enhance
-    bind:this={saveForm}
-    class="contents"
->
+<form method="POST" action="?/save" use:enhance={handleSave} class="contents">
     <ProfilePage
         {user}
         {formErrors}
-        {me}
-        onSave={() => saveForm?.requestSubmit()}
+        me={data.me}
         onDelete={() => {
             const deleteForm = document.createElement("form");
             deleteForm.method = "POST";

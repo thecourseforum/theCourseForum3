@@ -84,6 +84,34 @@ describe("syncUserFromClaims", () => {
         );
     });
 
+    it("keeps names the user changed on their profile", async () => {
+        queries.findUserByComputingId.mockResolvedValue({
+            ...existingRow,
+            firstName: "Alex",
+            lastName: "Smith",
+        });
+
+        const user = await syncUserFromClaims(claims("abc1de@virginia.edu"));
+        expect(user).toMatchObject({ firstName: "Alex", lastName: "Smith" });
+        expect(queries.updateUser).toHaveBeenCalledWith(7, {
+            lastLogin: expect.any(String),
+        });
+    });
+
+    it("fills in missing names from the token", async () => {
+        queries.findUserByComputingId.mockResolvedValue({
+            ...existingRow,
+            firstName: "",
+            lastName: "",
+        });
+
+        await syncUserFromClaims(claims("abc1de@virginia.edu"));
+        expect(queries.updateUser).toHaveBeenCalledWith(
+            7,
+            expect.objectContaining({ firstName: "Real", lastName: "User" }),
+        );
+    });
+
     it("accepts email_verified encoded as a string", async () => {
         const user = await syncUserFromClaims(
             claims("abc1de@virginia.edu", "true"),
