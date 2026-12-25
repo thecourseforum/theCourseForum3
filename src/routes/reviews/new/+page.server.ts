@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders, url }) => {
     if (!locals.user) {
         redirect(
             302,
-            `/auth/login?next=${encodeURIComponent(url.pathname + url.search)}`,
+            `/auth/login?redirectTo=${encodeURIComponent(url.pathname + url.search)}`,
         );
     }
 

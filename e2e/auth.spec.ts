@@ -92,4 +92,14 @@ test.describe("Auth login page", () => {
         expect(meBody.isAuthenticated).toBe(true);
         expect(meBody.user).not.toBeNull();
     });
+
+    test("sends logged-out visitors to login with a way back to the review form", async ({
+        page,
+    }) => {
+        await page.goto("/reviews/new?course=1");
+
+        await expect(page).toHaveURL(
+            `/auth/login?redirectTo=${encodeURIComponent("/reviews/new?course=1")}`,
+        );
+    });
 });
