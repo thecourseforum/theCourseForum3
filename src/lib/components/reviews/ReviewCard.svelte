@@ -49,10 +49,6 @@
         onDelete?: (id: string) => void;
     } = $props();
 
-    function handleVote(reviewId: string, action: "upvote" | "downvote") {
-        onVote?.(reviewId, action);
-    }
-
     function handleDelete() {
         onDelete?.(review.id);
     }
@@ -201,7 +197,7 @@
             reviewId={review.id}
             sumVotes={review.sumVotes}
             {userVote}
-            onVote={handleVote}
+            {onVote}
         />
 
         <div class="flex items-center gap-3">
