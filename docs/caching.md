@@ -25,6 +25,11 @@ Private responses (per-user data) emit only:
 Cache-Control: private, no-store
 ```
 
+`setPrivateNoStore()` may be called more than once per request. Without
+JavaScript, a form POST runs the action and then the page's `load` in the same
+request, and both must mark the response private. Mixing it with
+`setPublicCache()` in one request still throws.
+
 ---
 
 ## Donut-Hole Rule
