@@ -8,7 +8,7 @@ import {
 } from "$lib/server/cache";
 import {
     createReview,
-    checkDuplicateReview,
+    DuplicateReviewError,
 } from "$lib/server/db/queries/mutations";
 
 const createReviewSchema = z.object({
@@ -55,23 +55,20 @@ export const POST: RequestHandler = async ({ request, locals, setHeaders }) => {
 
     const data = parsed.data;
 
-    // Enforce one review per user per course-instructor
-    const isDuplicate = await checkDuplicateReview(
-        locals.user.id,
-        data.courseId,
-        data.instructorId,
-    );
-    if (isDuplicate) {
-        return json(
-            { error: "You have already reviewed this course-instructor pair" },
-            { status: 409 },
-        );
+    // One review per user per course-instructor. createReview checks and
+    // inserts in one statement, so a double submit cannot slip past the check.
+    let created;
+    try {
+        created = await createReview({
+            ...data,
+            userId: locals.user.id,
+        });
+    } catch (err) {
+        if (err instanceof DuplicateReviewError) {
+            return json({ error: err.message }, { status: 409 });
+        }
+        throw err;
     }
-
-    const created = await createReview({
-        ...data,
-        userId: locals.user.id,
-    });
 
     // Purge affected cache tags
     await purgeTags(

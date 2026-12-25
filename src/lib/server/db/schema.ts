@@ -3,6 +3,7 @@ import {
     serial,
     integer,
     index,
+    uniqueIndex,
     check,
     varchar,
     smallint,
@@ -245,9 +246,9 @@ export const reviews = pgTable(
         semesterId: integer()
             .notNull()
             .references(() => semesters.id),
-        userId: integer()
-            .notNull()
-            .references(() => users.id),
+        // Null for reviews not tied to an account, such as review drive
+        // imports. The unique index below ignores them.
+        userId: integer().references(() => users.id),
         hidden: boolean().notNull(),
         email: varchar(),
         clubId: integer().references(() => clubs.id),
@@ -258,6 +259,11 @@ export const reviews = pgTable(
             table.instructorId,
         ),
         index("review_user_created_idx").on(table.userId, table.created.desc()),
+        // One visible review per user per course-instructor. Stops a double
+        // submit from storing two reviews (issue #34).
+        uniqueIndex("review_user_course_instructor_uniq")
+            .on(table.userId, table.courseId, table.instructorId)
+            .where(sql`hidden = false`),
         check("review_amount_group_check", sql`amount_group >= 0`),
         check("review_amount_homework_check", sql`amount_homework >= 0`),
         check("review_amount_reading_check", sql`amount_reading >= 0`),

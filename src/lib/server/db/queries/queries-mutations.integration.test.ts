@@ -2,16 +2,20 @@
  * Integration tests for mutation queries (review create/vote/delete).
  * Uses transactions or cleanup to keep the seeded DB consistent for other tests.
  */
-import { describe, it, expect, afterAll } from "vitest";
+import { readFileSync } from "node:fs";
+import { describe, it, expect, afterAll, afterEach, beforeAll } from "vitest";
 import {
     createReview,
     checkDuplicateReview,
     deleteReview,
     upsertVote,
     clearVote,
+    DuplicateReviewError,
+    type CreateReviewInput,
 } from "./mutations";
 import { getReviewsForCourseInstructor } from "./reviews";
 import { client, db } from "../test-client";
+import { reviews } from "../schema";
 import { sql } from "drizzle-orm";
 
 afterAll(async () => {
@@ -154,6 +158,210 @@ describe("checkDuplicateReview", () => {
         `);
         const isDuplicate = await checkDuplicateReview(eve.id, sys2010.id, 6);
         expect(isDuplicate).toBe(false);
+    });
+});
+
+describe("createReview: one visible review per user per course-instructor", () => {
+    const TEXT = "Duplicate-protection integration test review";
+    let testIds: Awaited<ReturnType<typeof getTestIds>>;
+
+    const review = (overrides: Partial<CreateReviewInput> = {}) => ({
+        text: TEXT,
+        instructorRating: 3,
+        difficulty: 3,
+        recommendability: 3,
+        enjoyability: 3,
+        hoursPerWeek: 5,
+        amountReading: 1,
+        amountWriting: 1,
+        amountGroup: 1,
+        amountHomework: 2,
+        ...testIds,
+        ...overrides,
+    });
+
+    const cleanup = () =>
+        db.execute(sql`DELETE FROM review WHERE text = ${TEXT}`);
+
+    beforeAll(async () => {
+        testIds = await getTestIds();
+        await cleanup();
+    });
+
+    afterEach(cleanup);
+
+    it("rejects a second review of the same pair until the first is hidden", async () => {
+        const first = await createReview(review());
+        await expect(createReview(review())).rejects.toBeInstanceOf(
+            DuplicateReviewError,
+        );
+        await db.execute(
+            sql`UPDATE review SET hidden = true WHERE id = ${first.id}`,
+        );
+        const second = await createReview(review());
+        expect(second.id).not.toBe(first.id);
+    });
+
+    it("lets exactly one of two concurrent submissions through", async () => {
+        const results = await Promise.allSettled([
+            createReview(review()),
+            createReview(review()),
+        ]);
+        expect(results.map((r) => r.status).sort()).toEqual([
+            "fulfilled",
+            "rejected",
+        ]);
+        const rejected = results.find(
+            (r): r is PromiseRejectedResult => r.status === "rejected",
+        );
+        expect(rejected?.reason).toBeInstanceOf(DuplicateReviewError);
+
+        const [{ count }] = await db.execute<{ count: string }>(
+            sql`SELECT COUNT(*)::text AS count FROM review WHERE text = ${TEXT}`,
+        );
+        expect(count).toBe("1");
+    });
+
+    it("has the database reject a duplicate insert that skips the app check", async () => {
+        const now = new Date().toISOString();
+        const insert = () =>
+            db.insert(reviews).values({
+                ...review(),
+                hidden: false,
+                created: now,
+                modified: now,
+            });
+        await insert();
+        await expect(insert()).rejects.toThrow();
+    });
+
+    it("rejects a new review when a seeded review covers the pair", async () => {
+        const [seeded] = await db.execute<{ user_id: number }>(sql`
+            SELECT user_id FROM review
+            WHERE course_id = ${testIds.courseId}
+              AND instructor_id = ${testIds.instructorId} AND hidden = false
+            LIMIT 1
+        `);
+        await expect(
+            createReview(review({ userId: seeded.user_id })),
+        ).rejects.toBeInstanceOf(DuplicateReviewError);
+    });
+
+    it("reports other unique violations instead of calling them duplicates", async () => {
+        // Frank has no review of the pair, so a temporary index on the text
+        // makes his insert fail for another reason.
+        const [frank] = await db.execute<{ id: number }>(sql`
+            SELECT id FROM users WHERE username = 'zab6cd' LIMIT 1
+        `);
+        await db.execute(sql`
+            CREATE UNIQUE INDEX review_test_text_uniq ON review (text)
+            WHERE text = 'Duplicate-protection integration test review'
+        `);
+        try {
+            await createReview(review());
+            const error = await createReview(
+                review({ userId: frank.id }),
+            ).catch((e: unknown) => e);
+            expect(error).toBeInstanceOf(Error);
+            expect(error).not.toBeInstanceOf(DuplicateReviewError);
+        } finally {
+            await db.execute(sql`DROP INDEX IF EXISTS review_test_text_uniq`);
+        }
+    });
+
+    it("migration 0005 detaches review drive reviews and keeps the newest written review", async () => {
+        const migration = readFileSync(
+            new URL(
+                "../../../../../drizzle/0005_hide_duplicate_reviews.sql",
+                import.meta.url,
+            ),
+            "utf8",
+        );
+        const rollback = new Error("rollback");
+        await client
+            .begin(async (tx) => {
+                // Dropping the index lets legacy duplicates exist; the
+                // rollback restores it.
+                await tx`DROP INDEX review_user_course_instructor_uniq`;
+                // Copy review `id` as a new review, `days` older, with the
+                // given text and (optionally) author.
+                const copy = async (
+                    id: number,
+                    days: number,
+                    text: string,
+                    userId: number | null = null,
+                ) => {
+                    const [row] = await tx<{ id: number }[]>`
+                        INSERT INTO review
+                        SELECT (jsonb_populate_record(r, jsonb_build_object(
+                            'id', nextval(pg_get_serial_sequence('review', 'id')),
+                            'created', r.created - ${days} * interval '1 day',
+                            'text', ${text}::text,
+                            'user_id', COALESCE(${userId}::integer, r.user_id)
+                        ))).*
+                        FROM review r WHERE r.id = ${id}
+                        RETURNING id
+                    `;
+                    return row.id;
+                };
+                const [a, b] = await tx<{ id: number }[]>`
+                    SELECT id FROM review
+                    WHERE hidden = false AND user_id IS NOT NULL
+                      AND course_id IS NOT NULL AND instructor_id IS NOT NULL
+                    ORDER BY id LIMIT 2
+                `;
+                await tx`UPDATE review SET text = '' WHERE id IN (${a.id}, ${b.id})`;
+                // Pair A: the newest review is rating-only, two older ones
+                // have text. The newer of the written ones is kept.
+                const aWritten = await copy(a.id, 1, "older written review");
+                const aOldest = await copy(a.id, 2, "oldest written review");
+                // Pair B: no review has text, so the newest is kept.
+                const bOlder = await copy(b.id, 1, "");
+                // Review drive: reviews under the shared account become
+                // authorless and stay visible.
+                const [drive] = await tx<{ id: number }[]>`
+                    INSERT INTO users (password, is_superuser, username,
+                        first_name, last_name, email, is_staff, is_active,
+                        date_joined, computing_id)
+                    VALUES ('!', false, 'reviewdrive', 'Review', 'Drive',
+                        'drive@example.com', false, true, now(), 'reviewdrive')
+                    RETURNING id
+                `;
+                const drive1 = await copy(a.id, 3, "drive review 1", drive.id);
+                const drive2 = await copy(a.id, 4, "drive review 2", drive.id);
+                await tx.unsafe(migration);
+                const rows = await tx<
+                    { id: number; hidden: boolean; user_id: number | null }[]
+                >`
+                    SELECT id, hidden, user_id FROM review
+                    WHERE id IN (${a.id}, ${aWritten}, ${aOldest}, ${b.id},
+                                 ${bOlder}, ${drive1}, ${drive2})
+                `;
+                const byId = new Map(rows.map((r) => [r.id, r]));
+                const hidden = (id: number) => byId.get(id)?.hidden;
+                expect(
+                    [a.id, aWritten, aOldest, b.id, bOlder].map(hidden),
+                ).toEqual([true, false, true, false, true]);
+                for (const id of [drive1, drive2]) {
+                    expect(byId.get(id)).toMatchObject({
+                        hidden: false,
+                        user_id: null,
+                    });
+                }
+                throw rollback;
+            })
+            .catch((e: unknown) => {
+                if (e !== rollback) throw e;
+            });
+    });
+
+    it("declares the unique index on visible reviews", async () => {
+        const [row] = await db.execute<{ indexdef: string }>(sql`
+            SELECT indexdef FROM pg_indexes
+            WHERE indexname = 'review_user_course_instructor_uniq'
+        `);
+        expect(row?.indexdef).toContain("(user_id, course_id, instructor_id)");
+        expect(row?.indexdef).toContain("WHERE (hidden = false)");
     });
 });
 
