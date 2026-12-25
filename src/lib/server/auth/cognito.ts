@@ -13,6 +13,7 @@ import {
     ForgotPasswordCommand,
     ConfirmForgotPasswordCommand,
     GlobalSignOutCommand,
+    DeleteUserCommand,
     type AuthenticationResultType,
 } from "@aws-sdk/client-cognito-identity-provider";
 import { createHmac } from "node:crypto";
@@ -406,6 +407,19 @@ export async function globalSignOut(
     try {
         await getClient().send(
             new GlobalSignOutCommand({ AccessToken: accessToken }),
+        );
+        return { ok: true };
+    } catch (err) {
+        return { ok: false, ...mapCognitoError(err) };
+    }
+}
+
+export async function deleteLogin(
+    accessToken: string,
+): Promise<GenericAuthResult> {
+    try {
+        await getClient().send(
+            new DeleteUserCommand({ AccessToken: accessToken }),
         );
         return { ok: true };
     } catch (err) {

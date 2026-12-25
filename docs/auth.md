@@ -19,7 +19,8 @@ Client (forms) → SvelteKit routes → src/lib/server/auth/** → AWS Cognito (
 1. Client POSTs email + password to a login route.
 2. Route calls `signIn(email, password)` → SDK `InitiateAuth` (USER_PASSWORD_AUTH).
 3. On success, route calls `setSession(cookies, tokens)` to set httpOnly cookies.
-4. On challenge (e.g. NEW_PASSWORD_REQUIRED), route returns challenge info to client.
+4. The login route also creates the `users` row on first sign-in. Other requests never create one, so an old token can't bring back a deleted account.
+5. On challenge (e.g. NEW_PASSWORD_REQUIRED), route returns challenge info to client.
 
 ### Sign Up
 
@@ -41,6 +42,13 @@ Client (forms) → SvelteKit routes → src/lib/server/auth/** → AWS Cognito (
 
 1. Route calls `globalSignOut(accessToken)` to invalidate tokens at Cognito.
 2. Route calls `clearSession(cookies)` to delete cookies.
+
+### Delete Account
+
+1. `deleteUser(id, beforeCommit)` deletes the `users` row and everything that belongs to it in one transaction.
+2. Before the transaction commits, `deleteLogin(accessToken)` deletes the Cognito user. If that fails, nothing is deleted and the user is asked to try again.
+3. The route purges the cached pages that showed the user's reviews or votes.
+4. Route calls `clearSession(cookies)` to delete cookies.
 
 ## Cookie / Session Model
 

@@ -31,7 +31,7 @@ src/routes/
   api/reviews/check-zero-hours/+server.ts      # POST
   api/reviews/semesters/+server.ts             # GET ?course=
   api/reviews/instructors/+server.ts           # GET ?course=&semester=
-  api/profile/+server.ts  api/profile/delete/+server.ts
+  api/profile/+server.ts
 ```
 
 ## Browse term filtering
