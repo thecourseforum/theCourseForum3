@@ -151,6 +151,8 @@
         font-family: var(--font-sans);
         color: var(--fg);
         background-color: var(--bg);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
         transition:
             background-color 200ms ease,
             color 200ms ease;

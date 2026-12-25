@@ -1,3 +1,4 @@
+import "../../../app.css";
 import { describe, it, expect } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -88,7 +89,7 @@ describe("LandingReviewMarquee", () => {
         );
     });
 
-    it("uses 60s duration for slow speed", async () => {
+    it("uses 72s duration for slow speed", async () => {
         const screen = await render(LandingReviewMarquee, {
             items: sampleItems,
             speed: "slow",
@@ -97,7 +98,7 @@ describe("LandingReviewMarquee", () => {
         const track = screen.container.querySelector(".marquee-track");
         expect(track).not.toBeNull();
         expect(track!.getAttribute("style")).toContain(
-            "animation-duration: 60s",
+            "animation-duration: 72s",
         );
     });
 
@@ -164,5 +165,35 @@ describe("LandingReviewMarquee", () => {
 
         expect(document.activeElement).toBe(link);
         expect(getComputedStyle(track).animationPlayState).toBe("running");
+    });
+
+    it("loops by exactly one set of cards so the wrap does not jump", async () => {
+        const screen = await render(LandingReviewMarquee, {
+            items: sampleItems,
+        });
+
+        const track =
+            screen.container.querySelector<HTMLElement>(".marquee-track")!;
+        const links = screen.container.querySelectorAll("a");
+        const setWidth =
+            links[sampleItems.length].getBoundingClientRect().left -
+            links[0].getBoundingClientRect().left;
+
+        const [animation] = track.getAnimations();
+        animation.pause();
+        animation.currentTime = 0;
+        const start = links[0].getBoundingClientRect().left;
+        animation.currentTime = 40_000 - 0.001;
+        const end = links[0].getBoundingClientRect().left;
+
+        expect(start - end).toBeCloseTo(setWidth, 0);
+    });
+
+    it("wraps quotes around the review text", async () => {
+        await render(LandingReviewMarquee, { items: sampleItems });
+
+        await expect
+            .element(page.getByText(`“${sampleItems[2].text}”`).first())
+            .toBeInTheDocument();
     });
 });
