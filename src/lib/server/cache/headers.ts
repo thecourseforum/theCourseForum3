@@ -27,6 +27,8 @@ export interface PublicCacheOptions {
 const DEFAULT_S_MAX_AGE = 604_800; // 7 days
 const DEFAULT_SWR = 86_400; // 1 day
 
+const alreadyPrivate = new WeakSet<SetHeadersFn>();
+
 /**
  * Set public cache headers + cache tags on a SvelteKit response.
  *
@@ -76,9 +78,12 @@ export function setPublicCache(
  * ```
  */
 export function setPrivateNoStore(setHeaders: SetHeadersFn): void {
+    if (alreadyPrivate.has(setHeaders)) return;
+
     setHeaders({
         "Cache-Control": "private, no-store",
     });
+    alreadyPrivate.add(setHeaders);
 }
 
 /**

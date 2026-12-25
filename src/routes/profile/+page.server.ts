@@ -106,16 +106,16 @@ export const actions: Actions = {
         }
 
         const { firstName, lastName, graduationYear } = result.data;
+        const changes = {
+            firstName,
+            lastName,
+            graduationYear:
+                graduationYear === "" ? null : Number(graduationYear),
+        };
 
-        await db
-            .update(users)
-            .set({
-                firstName,
-                lastName,
-                graduationYear:
-                    graduationYear === "" ? null : Number(graduationYear),
-            })
-            .where(eq(users.id, locals.user.id));
+        await db.update(users).set(changes).where(eq(users.id, locals.user.id));
+
+        locals.user = { ...locals.user, ...changes };
 
         return {
             user: {
