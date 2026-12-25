@@ -74,6 +74,28 @@ describe("RatingsPanel", () => {
         await expect.element(page.getByText("3.4")).toBeInTheDocument();
     });
 
+    it("sizes workload bars by their share of the total hours", async () => {
+        const screen = await render(RatingsPanel, {
+            instructor: null,
+            enjoyability: null,
+            difficulty: null,
+            recommendability: null,
+            amountReading: 6,
+            amountWriting: 3,
+            amountGroup: 0,
+            amountHomework: null,
+            totalHours: 12,
+        });
+
+        const width = (name: string) =>
+            screen.container.querySelector<HTMLElement>(
+                `[role="progressbar"][aria-label="${name}"] > div`,
+            )?.style.width;
+        expect(width("Reading: 6.0 out of 12")).toBe("50%");
+        expect(width("Writing: 3.0 out of 12")).toBe("25%");
+        expect(width("Group Work: 0.0 out of 12")).toBe("0%");
+    });
+
     it("renders a dash for null values", async () => {
         const screen = await render(RatingsPanel, {
             instructor: null,
