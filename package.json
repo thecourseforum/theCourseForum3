@@ -73,7 +73,7 @@
         "vitest-browser-svelte": "2.2.1"
     },
     "dependencies": {
-        "@aws-sdk/client-cloudfront": "^3.1189.0",
+        "@aws-sdk/client-cloudfront": "^3.1193.0",
         "@aws-sdk/client-cognito-identity-provider": "^3.1192.0",
         "@fontsource/inter": "^5.3.2",
         "@lucide/svelte": "^1.94.0",
