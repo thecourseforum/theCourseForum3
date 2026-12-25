@@ -12,9 +12,10 @@ Requires Node 22 and Docker. pnpm is pinned via `packageManager` in `package.jso
 corepack enable             # provides the pinned pnpm
 pnpm install
 pnpm exec playwright install  # browsers for e2e tests
-docker compose up -d db     # local Postgres
-pnpm run db:migrate         # apply migrations 0000→0003 (idiomatic schema)
-pnpm run db:seed            # small synthetic dev dataset (no 21MB dump needed)
+docker compose up -d --wait db # local Postgres
+export DATABASE_URL=postgres://tcf:tcf@localhost:5432/tcf
+pnpm run db:migrate            # apply pending migrations
+pnpm run db:seed               # optional; replaces local data with synthetic fixtures
 pnpm run dev                # http://localhost:5173
 pnpm run storybook          # component library, http://localhost:6006
 ```
@@ -30,7 +31,8 @@ formatters on changed files.
 ## Run the full stack (Postgres + Varnish + cognito-local, app on the host)
 
 ```bash
-docker compose up -d        # Postgres, Varnish, cognito-local
+docker compose up -d --wait # Postgres, Varnish, cognito-local
+pnpm run db:migrate         # with DATABASE_URL set as above
 pnpm run dev --host         # app on :5173, behind Varnish on :8080
 ```
 
