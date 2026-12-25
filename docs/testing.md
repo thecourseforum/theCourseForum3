@@ -179,7 +179,7 @@ DB. Set `TEST_PG_PORT` to override port `55444`; Playwright uses the same settin
 ### How it works
 
 - `scripts/test-db.sh` starts a Postgres container, runs `pnpm db:migrate` and
-  `pnpm db:seed`, then loads test-only recency fixtures.
+  `pnpm db:seed`, then loads the [recency fixtures](../tests/fixtures/recency.ts).
 - The integration vitest project aliases `$env/dynamic/private` to a mock that reads
   `DATABASE_URL` from `process.env`, allowing the real query modules to execute.
 - A `globalSetup` file verifies DB connectivity before tests run.
