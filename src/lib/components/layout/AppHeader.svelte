@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { untrack } from "svelte";
+    import { afterNavigate, beforeNavigate } from "$app/navigation";
     import type { MePersonalization } from "$lib/types/me";
     import { ANONYMOUS_ME } from "$lib/types/me";
     import PageContainer from "$lib/components/layout/PageContainer.svelte";
@@ -14,14 +16,26 @@
     let {
         currentRoute = "/",
         showSearch = true,
+        searchQuery = "",
         mode = "courses",
         me = ANONYMOUS_ME,
     }: {
         currentRoute?: string;
         showSearch?: boolean;
+        searchQuery?: string;
         mode?: "courses" | "clubs";
         me?: MePersonalization;
     } = $props();
+
+    let searchText = $state(untrack(() => searchQuery));
+    let textBeforeNavigation = untrack(() => searchQuery);
+
+    beforeNavigate(() => {
+        textBeforeNavigation = searchText;
+    });
+    afterNavigate(() => {
+        if (searchText === textBeforeNavigation) searchText = searchQuery;
+    });
 
     let mobileMenuOpen = $state(false);
     let userDropdownOpen = $state(false);
@@ -76,9 +90,11 @@
 </script>
 
 <header
-    class="sticky top-0 z-200 h-16 border-b border-[var(--border)] bg-[var(--bg)]"
+    class="sticky top-0 z-200 border-b border-[var(--border)] bg-[var(--bg)]"
 >
-    <PageContainer class="flex h-full items-center gap-4">
+    <PageContainer
+        class="flex min-h-[calc(4rem-1px)] flex-wrap items-center gap-x-4 gap-y-2 max-md:py-2 md:flex-nowrap"
+    >
         <!-- Logo -->
         <a
             href="/"
@@ -111,17 +127,19 @@
         </nav>
 
         <!-- Spacer -->
-        <div class="flex-1"></div>
+        <div class="flex-1 {showSearch ? 'md:hidden' : ''}"></div>
 
-        <!-- Search bar (desktop) -->
         {#if showSearch}
-            <div class="hidden w-64 lg:block">
-                <SearchBar
-                    variant="default"
-                    placeholder="Search {mode}..."
-                    action="/search"
-                    {mode}
-                />
+            <div
+                class="order-last flex min-w-0 basis-full justify-end md:order-none md:flex-1 md:basis-0"
+            >
+                <div class="w-full md:max-w-96">
+                    <SearchBar
+                        placeholder="Search..."
+                        bind:value={searchText}
+                        {mode}
+                    />
+                </div>
             </div>
         {/if}
 
@@ -219,17 +237,6 @@
             class="border-b border-[var(--border)] bg-[var(--bg)] px-4 py-3 md:hidden"
             aria-label="Mobile navigation"
         >
-            {#if showSearch}
-                <div class="mb-3">
-                    <SearchBar
-                        variant="default"
-                        placeholder="Search {mode}..."
-                        action="/search"
-                        {mode}
-                    />
-                </div>
-            {/if}
-
             <div class="flex flex-col gap-1">
                 {#each navLinks as link (link.href)}
                     <a

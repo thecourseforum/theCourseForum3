@@ -6,7 +6,8 @@ import AppHeader from "./AppHeader.svelte";
 import type { MePersonalization } from "$lib/types/me";
 
 describe("AppHeader", () => {
-    afterEach(() => {
+    afterEach(async () => {
+        await page.viewport(414, 896);
         localStorage.removeItem("theme");
         document.documentElement.removeAttribute("data-theme");
         document.documentElement.removeAttribute("data-account-loading");
@@ -267,9 +268,8 @@ describe("AppHeader", () => {
             mode: "courses",
         });
 
-        // Search bar should have the placeholder with mode
         const searchInput = screen.container.querySelector(
-            'input[placeholder="Search courses..."]',
+            'input[type="search"]',
         );
         expect(searchInput).not.toBeNull();
     });
@@ -283,16 +283,35 @@ describe("AppHeader", () => {
         expect(searchInput).toBeNull();
     });
 
-    it("displays clubs mode in search placeholder", async () => {
+    it.each([390, 800, 1280])(
+        "keeps the search bar inside the header at %ipx",
+        async (width) => {
+            await page.viewport(width, 800);
+            const screen = await render(AppHeader, { searchQuery: "CS 2100" });
+
+            const input = page.getByRole("combobox");
+            await expect.element(input).toBeVisible();
+            await expect.element(input).toHaveValue("CS 2100");
+
+            const header = screen.container.querySelector("header")!;
+            const box = input.element().getBoundingClientRect();
+            expect(box.width).toBeGreaterThan(200);
+            expect(box.bottom).toBeLessThan(
+                header.getBoundingClientRect().bottom,
+            );
+            expect(header.scrollWidth).toBeLessThanOrEqual(width);
+        },
+    );
+
+    it("searches clubs in clubs mode", async () => {
         const screen = await render(AppHeader, {
             showSearch: true,
             mode: "clubs",
         });
 
-        const searchInput = screen.container.querySelector(
-            'input[placeholder="Search clubs..."]',
-        );
-        expect(searchInput).not.toBeNull();
+        const searchInput =
+            screen.container.querySelector('input[name="mode"]');
+        expect(searchInput).toHaveProperty("value", "clubs");
     });
 
     it("has a theme toggle button", async () => {
