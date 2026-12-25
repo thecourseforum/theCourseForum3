@@ -45,10 +45,29 @@
                     // Use the default when browser storage is unavailable.
                 }
                 document.documentElement.setAttribute("data-theme", theme);
-                if (document.cookie.split("; ").includes("logged_in=1")) {
+                var loggedIn = document.cookie
+                    .split("; ")
+                    .includes("logged_in=1");
+                var initials = null;
+                try {
+                    if (loggedIn) {
+                        initials = localStorage.getItem("account-initials");
+                    } else {
+                        localStorage.removeItem("account-initials");
+                    }
+                } catch {
+                    initials = null;
+                }
+                if (loggedIn) {
+                    if (initials) {
+                        document.documentElement.style.setProperty(
+                            "--account-initials",
+                            JSON.stringify(initials),
+                        );
+                    }
                     document.documentElement.setAttribute(
                         "data-account-loading",
-                        "",
+                        initials ? "avatar" : "",
                     );
                     setTimeout(function () {
                         document.documentElement.removeAttribute(
