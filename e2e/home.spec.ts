@@ -10,7 +10,7 @@ test.describe("Landing page", () => {
         ).toBeVisible();
 
         // Hero search input has a more specific label than the nav one
-        const heroSearch = page.getByRole("searchbox", {
+        const heroSearch = page.getByRole("combobox", {
             name: /search courses, instructors/i,
         });
         await expect(heroSearch).toBeVisible();

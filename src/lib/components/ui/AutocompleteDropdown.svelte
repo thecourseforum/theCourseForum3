@@ -1,6 +1,4 @@
 <script lang="ts">
-    import { goto } from "$app/navigation";
-
     export type AutocompleteItem = {
         type: "course" | "instructor" | "club";
         code?: string;
@@ -20,12 +18,16 @@
         visible = false,
         emptyText = "No results found.",
         action = "navigate",
+        id,
+        activeIndex = -1,
     }: {
         items?: AutocompleteItem[];
         groups?: AutocompleteGroup[];
         visible?: boolean;
         emptyText?: string;
         action?: "navigate" | "review" | "schedule";
+        id?: string;
+        activeIndex?: number;
     } = $props();
 
     // Build effective groups: use `groups` if provided, otherwise derive from `items`
@@ -58,46 +60,29 @@
             effectiveGroups.some((g) => g.items.length > 0),
     );
 
-    let activeIndex = $state(-1);
+    let listEl = $state<HTMLUListElement | null>(null);
 
-    // Flatten all items for keyboard nav
-    let flatItems = $derived(effectiveGroups.flatMap((g) => g.items));
+    $effect(() => {
+        if (activeIndex < 0) return;
+        listEl
+            ?.querySelector('[aria-selected="true"]')
+            ?.scrollIntoView({ block: "nearest" });
+    });
 
-    function handleKeydown(event: KeyboardEvent) {
-        if (!visible || !hasResults) return;
-
-        switch (event.key) {
-            case "ArrowDown":
-                event.preventDefault();
-                activeIndex = (activeIndex + 1) % flatItems.length;
-                break;
-            case "ArrowUp":
-                event.preventDefault();
-                activeIndex =
-                    activeIndex <= 0 ? flatItems.length - 1 : activeIndex - 1;
-                break;
-            case "Enter":
-                event.preventDefault();
-                if (activeIndex >= 0 && flatItems[activeIndex]) {
-                    const { href } = flatItems[activeIndex];
-                    activeIndex = -1;
-                    goto(href);
-                }
-                break;
-            case "Escape":
-                event.preventDefault();
-                activeIndex = -1;
-                break;
-        }
+    function handleMousedown(event: MouseEvent) {
+        if (event.target === event.currentTarget) event.preventDefault();
     }
 </script>
 
 {#if visible}
     <ul
-        class="absolute left-0 right-0 top-full z-50 mt-1 min-w-48 overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--bg-elevated)] p-1 text-sm shadow-lg"
+        bind:this={listEl}
+        {id}
+        class="absolute left-0 right-0 top-full z-50 mt-1 max-h-[calc(100vh-5rem)] min-w-48 overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--bg-elevated)] p-1 text-sm shadow-lg"
         role="listbox"
         aria-label="Search suggestions"
-        onkeydown={handleKeydown}
+        tabindex="-1"
+        onmousedown={handleMousedown}
     >
         {#if !hasResults}
             <li
@@ -130,14 +115,16 @@
                                 .reduce((acc, g) => acc + g.items.length, 0) +
                             ii}
                         <li
+                            id={id ? `${id}-opt-${flatIndex}` : undefined}
                             role="option"
                             aria-selected={activeIndex === flatIndex}
                         >
                             <a
                                 href={item.href}
+                                tabindex="-1"
                                 class="flex flex-col gap-0.5 rounded-md px-3 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
                                     {activeIndex === flatIndex
-                                    ? 'bg-[var(--bg-muted)] text-[var(--fg)]'
+                                    ? 'bg-[var(--bg-muted)] text-[var(--fg)] ring-2 ring-inset ring-[var(--ring)]'
                                     : 'text-[var(--fg)] hover:bg-[var(--bg-muted)]'}"
                                 data-action={action}
                             >

@@ -40,7 +40,7 @@
         groups: [
             {
                 label: "Courses",
-                hint: "Tab to select",
+                hint: "Arrow keys to select",
                 items: [
                     {
                         type: "course",
@@ -96,7 +96,7 @@
         groups: [
             {
                 label: "Courses",
-                hint: "Tab to select",
+                hint: "Arrow keys to select",
                 items: [
                     {
                         type: "course",
@@ -131,7 +131,7 @@
         groups: [
             {
                 label: "Clubs",
-                hint: "Tab to select",
+                hint: "Arrow keys to select",
                 items: [
                     { type: "club", title: "Chess Club", href: "/clubs/chess" },
                     {
