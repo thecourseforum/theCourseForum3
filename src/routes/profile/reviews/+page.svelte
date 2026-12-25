@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { goto } from "$app/navigation";
     import MyReviewsPage from "$lib/components/account/MyReviewsPage.svelte";
     import type { UserReview } from "$lib/components/account/MyReviewsPage.svelte";
     import type { MePersonalization } from "$lib/types/me";
@@ -44,7 +45,7 @@
     function handlePageChange(page: number) {
         const url = new URL(window.location.href);
         url.searchParams.set("page", String(page));
-        window.location.href = url.toString();
+        goto(url);
     }
 
     function handleDelete(id: string) {

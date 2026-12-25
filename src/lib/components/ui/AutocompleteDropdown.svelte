@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { goto } from "$app/navigation";
+
     export type AutocompleteItem = {
         type: "course" | "instructor" | "club";
         code?: string;
@@ -77,7 +79,9 @@
             case "Enter":
                 event.preventDefault();
                 if (activeIndex >= 0 && flatItems[activeIndex]) {
-                    window.location.href = flatItems[activeIndex].href;
+                    const { href } = flatItems[activeIndex];
+                    activeIndex = -1;
+                    goto(href);
                 }
                 break;
             case "Escape":
