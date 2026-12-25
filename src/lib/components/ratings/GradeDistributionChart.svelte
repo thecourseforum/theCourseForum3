@@ -1,6 +1,5 @@
 <script lang="ts">
     import Card from "$lib/components/ui/Card.svelte";
-    import { getRatingColorClass } from "$lib/utils/rating-colors";
 
     let {
         grades,
@@ -46,8 +45,6 @@
     const total = $derived(gradeEntries.reduce((sum, e) => sum + e.value, 0));
     const maxValue = $derived(Math.max(...gradeEntries.map((e) => e.value), 1));
     const isEmpty = $derived(total === 0);
-
-    const gpaColorClass = $derived(getRatingColorClass(averageGpa, "gpa"));
 
     // Pie chart arc calculations
     function polarToCartesian(
@@ -204,7 +201,7 @@
             <span class="text-xs uppercase tracking-wide text-[var(--fg-muted)]"
                 >Average GPA</span
             >
-            <span class="text-xl font-semibold {gpaColorClass}">
+            <span class="text-xl font-semibold text-[var(--fg)]">
                 {#if averageGpa !== null}
                     {averageGpa.toFixed(2)}
                 {:else}

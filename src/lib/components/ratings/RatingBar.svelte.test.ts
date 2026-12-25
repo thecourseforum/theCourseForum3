@@ -68,6 +68,22 @@ describe("RatingBar", () => {
         expect(fillBar).not.toBeNull();
     });
 
+    it.each(["success", "warning", "danger"] as const)(
+        "doesn't color the number for the %s variant",
+        async (colorVariant) => {
+            await render(RatingBar, {
+                label: "Instructor",
+                value: 2.1,
+                max: 5,
+                colorVariant,
+            });
+
+            expect(page.getByText("2.1").element().className).toContain(
+                "text-[var(--fg)]",
+            );
+        },
+    );
+
     it("hides the progress bar when showBar is false", async () => {
         const screen = await render(RatingBar, {
             label: "Total Hours",
