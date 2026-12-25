@@ -2,7 +2,6 @@
     import Card from "$lib/components/ui/Card.svelte";
     import {
         getRatingColorClass,
-        getRatingQuality,
         type RatingScale,
     } from "$lib/utils/rating-colors";
 
@@ -27,20 +26,6 @@
     );
 
     let colorClass = $derived(getRatingColorClass(value, colorScale));
-    let quality = $derived(getRatingQuality(value, colorScale));
-
-    let bgClass = $derived.by(() => {
-        switch (quality) {
-            case "success":
-                return "bg-green-500/10 dark:bg-green-500/15";
-            case "warning":
-                return "bg-yellow-500/10 dark:bg-yellow-500/15";
-            case "danger":
-                return "bg-red-500/10 dark:bg-red-500/15";
-            default:
-                return "bg-[var(--bg-muted)]";
-        }
-    });
 </script>
 
 <Card
@@ -49,9 +34,7 @@
     role="group"
     aria-label={`${label}: ${formattedValue}`}
 >
-    <span
-        class="text-3xl font-bold tabular-nums sm:text-4xl {colorClass} inline-flex items-center justify-center rounded-xl px-3 py-1 {bgClass}"
-    >
+    <span class="text-3xl font-bold tabular-nums sm:text-4xl {colorClass}">
         {formattedValue}
     </span>
     <span class="text-sm font-medium text-[var(--fg-muted)]">
