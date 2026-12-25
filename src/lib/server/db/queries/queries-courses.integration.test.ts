@@ -8,6 +8,7 @@
  */
 import { describe, it, expect, afterAll } from "vitest";
 import {
+    getCourseById,
     getCourseByMnemonicNumber,
     getCourseInstructors,
     listCoursesBySubdepartment,
@@ -16,6 +17,21 @@ import { client } from "../test-client";
 
 afterAll(async () => {
     await client.end();
+});
+
+describe("getCourseById", () => {
+    it("returns the subject and number of a course", async () => {
+        const course = await getCourseByMnemonicNumber("CS", 2100);
+
+        expect(await getCourseById(course!.id)).toEqual({
+            mnemonic: "CS",
+            number: 2100,
+        });
+    });
+
+    it("returns null for an unknown id", async () => {
+        expect(await getCourseById(999999)).toBeNull();
+    });
 });
 
 describe("getCourseByMnemonicNumber", () => {

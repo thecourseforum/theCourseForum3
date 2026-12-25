@@ -146,6 +146,26 @@ export async function getCourseByMnemonicNumber(
 }
 
 // =============================================================================
+// getCourseById
+// =============================================================================
+
+export async function getCourseById(
+    id: number,
+): Promise<{ mnemonic: string; number: number } | null> {
+    const [course] = await db
+        .select({ mnemonic: subdepartments.mnemonic, number: courses.number })
+        .from(courses)
+        .innerJoin(
+            subdepartments,
+            eq(courses.subdepartmentId, subdepartments.id),
+        )
+        .where(eq(courses.id, id))
+        .limit(1);
+
+    return course ?? null;
+}
+
+// =============================================================================
 // getCourseInstructors
 // =============================================================================
 

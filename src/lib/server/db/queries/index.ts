@@ -4,6 +4,7 @@
  */
 
 export {
+    getCourseById,
     getCourseByMnemonicNumber,
     getCourseInstructors,
     listCoursesBySubdepartment,

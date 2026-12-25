@@ -43,7 +43,7 @@ See [`docs/deploy.md`](docs/deploy.md).
 - `src/lib/server/db/` — Drizzle schema + `queries/` (read) + migrations in `drizzle/`.
 - `src/lib/server/auth/` — native Cognito auth (no Hosted-UI redirect); `src/lib/server/cache/` — cache-tag + purge layer.
 - `src/routes/` — mnemonic-first routes (`/CS`, `/CS/2100`, `/CS/2100/<instructorId>`), `/api/*` writes, `/api/me`
-  donut-hole endpoint, native `/auth/*` pages. `hooks.server.ts` populates the session + 301-redirects every old Django URL.
+  donut-hole endpoint, native `/auth/*` pages. `hooks.server.ts` populates the session; `(legacy)/` 301-redirects every old Django URL.
 
 ## Architecture notes (the interesting bits)
 
