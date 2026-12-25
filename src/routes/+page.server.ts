@@ -2,6 +2,7 @@ import type { PageServerLoad } from "./$types";
 import { setPublicCache, browseTag } from "$lib/server/cache";
 import { db } from "$lib/server/db";
 import { sql } from "drizzle-orm";
+import { reviewSnippet } from "$lib/utils/snippet";
 
 /**
  * Landing page load — anonymous, publicly cached.
@@ -53,10 +54,7 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
 
         spotlightReviews = rows.map((r) => ({
             href: `/${r.course_mnemonic}/${r.course_number}/${r.instructor_id}`,
-            text:
-                r.text.length > 120
-                    ? r.text.slice(0, 117).trimEnd() + "..."
-                    : r.text,
+            text: reviewSnippet(r.text),
             source: `${r.course_mnemonic} ${r.course_number} · ${r.instructor_first_name} ${r.instructor_last_name}`,
         }));
     } catch {

@@ -77,14 +77,14 @@ describe("LandingPage", () => {
         });
 
         // Marquee duplicates items for seamless scrolling, so use querySelector
-        const reviewText = screen.container.querySelector("p.line-clamp-3");
+        const reviewText = screen.container.querySelector("p.line-clamp-5");
         expect(reviewText).not.toBeNull();
         expect(reviewText!.textContent).toContain("Excellent course");
         // Verify source labels are present
-        const sourceLabels = screen.container.querySelectorAll(
-            ".text-xs.font-medium",
+        const paragraphs = screen.container.querySelectorAll(
+            '[role="marquee"] a p',
         );
-        const sources = Array.from(sourceLabels).map((el) => el.textContent);
+        const sources = Array.from(paragraphs).map((el) => el.textContent);
         expect(sources).toContain("CS 2150 · John Smith");
     });
 

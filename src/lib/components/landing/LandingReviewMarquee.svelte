@@ -7,7 +7,7 @@
         speed?: "slow" | "normal" | "fast";
     } = $props();
 
-    const durationMap = { slow: "60s", normal: "40s", fast: "20s" } as const;
+    const durationMap = { slow: "72s", normal: "40s", fast: "20s" } as const;
     let duration = $derived(durationMap[speed]);
     let isPaused = $state(false);
 </script>
@@ -15,22 +15,14 @@
 {#if items.length > 0}
     <section
         aria-label="Recent reviews"
-        class="relative w-full overflow-hidden py-6"
+        class="marquee-viewport w-full overflow-hidden py-6"
         role="marquee"
         onfocusin={(event) =>
             (isPaused = (event.target as Element).matches(":focus-visible"))}
         onfocusout={() => (isPaused = false)}
     >
-        <!-- Fade edges -->
         <div
-            class="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[var(--bg)] to-transparent"
-        ></div>
-        <div
-            class="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[var(--bg)] to-transparent"
-        ></div>
-
-        <div
-            class="marquee-track flex w-max gap-4 motion-reduce:animate-none!"
+            class="marquee-track flex w-max gap-5"
             style:animation-duration={duration}
             style:animation-play-state={isPaused ? "paused" : "running"}
         >
@@ -39,16 +31,19 @@
                 {#each items as item, i (i)}
                     <a
                         href={item.href}
-                        class="group flex w-72 shrink-0 flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                        class={[
+                            "w-[min(22rem,92vw)] shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-[var(--fg-subtle)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2",
+                            set === 1 && "motion-reduce:hidden",
+                        ]}
                     >
-                        <p class="line-clamp-3 text-sm text-[var(--fg)]">
-                            "{item.text}"
-                        </p>
-                        <span
-                            class="mt-auto text-xs font-medium text-[var(--fg-muted)]"
+                        <p
+                            class="mb-3 line-clamp-5 text-base leading-relaxed text-[var(--fg-muted)]"
                         >
+                            “{item.text}”
+                        </p>
+                        <p class="text-sm text-[var(--fg-subtle)]">
                             {item.source}
-                        </span>
+                        </p>
                     </a>
                 {/each}
             {/each}
@@ -57,6 +52,16 @@
 {/if}
 
 <style>
+    .marquee-viewport {
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            black 6%,
+            black 94%,
+            transparent
+        );
+    }
+
     .marquee-track {
         animation-name: marquee-scroll;
         animation-timing-function: linear;
@@ -68,7 +73,22 @@
             transform: translateX(0);
         }
         to {
-            transform: translateX(-50%);
+            transform: translateX(calc(-50% - 0.625rem));
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .marquee-viewport {
+            mask-image: none;
+        }
+
+        .marquee-track {
+            animation-name: none;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+            max-width: 56rem;
+            margin-inline: auto;
         }
     }
 </style>
