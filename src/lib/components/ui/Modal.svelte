@@ -32,7 +32,7 @@
         default: "max-w-lg",
         lg: "max-w-3xl",
         xl: "max-w-5xl",
-        full: "max-w-none m-4 w-[calc(100%-2rem)] h-[calc(100%-2rem)]",
+        full: "max-w-none m-4 h-[calc(100%-2rem)]",
     };
 
     let dialogSize = $derived(sizeClasses[size]);
@@ -94,7 +94,7 @@
         onkeydown={handleKeydown}
     >
         <div
-            class="relative flex flex-col bg-[var(--bg-elevated)] rounded-2xl shadow-xl w-full {dialogSize} max-h-[calc(100vh-4rem)] animate-modal-in"
+            class="relative flex flex-col bg-[var(--bg-elevated)] rounded-2xl shadow-xl w-[calc(100%-2rem)] {dialogSize} max-h-[calc(100vh-4rem)] animate-modal-in"
         >
             {#if header}
                 <div
