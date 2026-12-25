@@ -74,7 +74,7 @@ describe("RatingsPanel", () => {
         await expect.element(page.getByText("3.4")).toBeInTheDocument();
     });
 
-    it("renders N/A for null values", async () => {
+    it("renders a dash for null values", async () => {
         const screen = await render(RatingsPanel, {
             instructor: null,
             enjoyability: null,
@@ -87,11 +87,10 @@ describe("RatingsPanel", () => {
             totalHours: null,
         });
 
-        const naElements = screen.container.querySelectorAll(
-            "span.text-\\[var\\(--fg-subtle\\)\\]",
+        const dashes = [...screen.container.querySelectorAll("span")].filter(
+            (span) => span.childElementCount === 0 && span.textContent === "—",
         );
-        // 9 rating bars, each with N/A when null
-        expect(naElements.length).toBeGreaterThanOrEqual(9);
+        expect(dashes).toHaveLength(9);
     });
 
     it("has correct aria region and section labels", async () => {
