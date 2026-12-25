@@ -21,9 +21,10 @@ const setVote = vi.fn();
 async function renderList(
     votes: MeContext["me"]["votes"] = {},
     ready: () => Promise<void> = () => Promise.resolve(),
+    isAuthenticated = true,
 ) {
     const context: MeContext = {
-        me: { ...ANONYMOUS_ME, votes },
+        me: { ...ANONYMOUS_ME, isAuthenticated, votes },
         refresh: vi.fn(),
         ready,
         clear: vi.fn(),
@@ -134,7 +135,7 @@ describe("ReviewList voting", () => {
 
     it("sends logged-out users to login and back to the reviews", async () => {
         respondWith(401);
-        await renderList();
+        await renderList({}, undefined, false);
 
         await upvote().click();
 
@@ -160,15 +161,138 @@ describe("ReviewList voting", () => {
         expect(setVote).not.toHaveBeenCalled();
     });
 
-    it("ignores clicks while a vote is being saved", async () => {
+    it("shows the vote before the server answers, then its total", async () => {
+        const response = Promise.withResolvers<Response>();
+        vi.spyOn(window, "fetch").mockReturnValue(response.promise);
+        await renderList();
+
+        await upvote().click();
+        await expect
+            .element(page.getByLabelText("4 votes"))
+            .toBeInTheDocument();
+        await expect.element(upvote()).toHaveAttribute("aria-pressed", "true");
+
+        response.resolve(
+            new Response(JSON.stringify({ sumVotes: 6, userVote: 1 })),
+        );
+        await expect
+            .element(page.getByLabelText("6 votes"))
+            .toBeInTheDocument();
+    });
+
+    it("counts switching an upvote to a downvote as two", async () => {
+        vi.spyOn(window, "fetch").mockReturnValue(new Promise(() => {}));
+        await renderList({ "42": 1 });
+
+        await downvote().click();
+
+        await expect.element(page.getByLabelText("1 vote")).toBeInTheDocument();
+    });
+
+    it("sends only the last of several quick clicks once the first is saved", async () => {
+        const first = Promise.withResolvers<Response>();
         const fetchMock = vi
             .spyOn(window, "fetch")
-            .mockReturnValue(new Promise(() => {}));
+            .mockReturnValueOnce(first.promise)
+            .mockResolvedValueOnce(
+                new Response(JSON.stringify({ sumVotes: 2, userVote: -1 })),
+            );
+        await renderList();
+
+        await upvote().click();
+        await upvote().click();
+        await downvote().click();
+        await expect
+            .element(page.getByLabelText("2 votes"))
+            .toBeInTheDocument();
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        first.resolve(
+            new Response(JSON.stringify({ sumVotes: 4, userVote: 1 })),
+        );
+
+        await vi.waitFor(() => expect(setVote).toHaveBeenCalledWith("42", -1));
+        expect(
+            fetchMock.mock.calls.map(([, init]) =>
+                JSON.parse(String(init?.body)),
+            ),
+        ).toEqual([{ action: "up" }, { action: "down" }]);
+        await expect
+            .element(page.getByLabelText("2 votes"))
+            .toBeInTheDocument();
+    });
+
+    it("still sends the last click when an earlier one fails", async () => {
+        const first = Promise.withResolvers<Response>();
+        const fetchMock = vi
+            .spyOn(window, "fetch")
+            .mockReturnValueOnce(first.promise)
+            .mockResolvedValueOnce(
+                new Response(JSON.stringify({ sumVotes: 2, userVote: -1 })),
+            );
         await renderList();
 
         await upvote().click();
         await downvote().click();
+        first.resolve(new Response("{}", { status: 500 }));
 
-        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await vi.waitFor(() => expect(setVote).toHaveBeenCalledWith("42", -1));
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("counts repeat clicks as one while the account loads", async () => {
+        const fetchMock = respondWith(200, { sumVotes: 4, userVote: 1 });
+        const loading = Promise.withResolvers<void>();
+        await renderList({}, () => loading.promise);
+
+        await upvote().click();
+        await upvote().click();
+        loading.resolve();
+
+        await vi.waitFor(() => expect(setVote).toHaveBeenCalledWith("42", 1));
+        expect(fetchMock).toHaveBeenCalledOnce();
+    });
+
+    it("keeps the final total when the review leaves the list while saving", async () => {
+        const first = Promise.withResolvers<Response>();
+        vi.spyOn(window, "fetch")
+            .mockReturnValueOnce(first.promise)
+            .mockResolvedValueOnce(
+                new Response(JSON.stringify({ sumVotes: 2, userVote: -1 })),
+            );
+        const screen = await renderList();
+
+        await upvote().click();
+        await downvote().click();
+        await screen.rerender({ reviews: [] });
+        first.resolve(
+            new Response(JSON.stringify({ sumVotes: 4, userVote: 1 })),
+        );
+        await vi.waitFor(() => expect(setVote).toHaveBeenCalledWith("42", -1));
+
+        await screen.rerender({ reviews: [{ ...review, sumVotes: 4 }] });
+        await expect
+            .element(page.getByLabelText("2 votes"))
+            .toBeInTheDocument();
+
+        await screen.rerender({ reviews: [{ ...review, sumVotes: 0 }] });
+        await expect
+            .element(page.getByLabelText("0 votes"))
+            .toBeInTheDocument();
+    });
+
+    it("doesn't change the count for logged-out users", async () => {
+        const fetchMock = vi
+            .spyOn(window, "fetch")
+            .mockReturnValue(new Promise(() => {}));
+        await renderList({}, undefined, false);
+
+        await upvote().click();
+
+        await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+        await expect
+            .element(page.getByLabelText("3 votes"))
+            .toBeInTheDocument();
     });
 });
