@@ -27,7 +27,6 @@ src/routes/
   me/+server.ts                            # GET /me → per-user donut-hole JSON (uncached, private)
   api/reviews/+server.ts                       # POST create
   api/reviews/[reviewId]/vote/+server.ts       # POST {action:up|down|clear}
-  api/reviews/[reviewId]/delete/+server.ts     # POST
   api/reviews/check-duplicate/+server.ts       # POST
   api/reviews/check-zero-hours/+server.ts      # POST
   api/reviews/semesters/+server.ts             # GET ?course=

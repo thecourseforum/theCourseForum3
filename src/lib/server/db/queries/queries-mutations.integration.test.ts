@@ -6,7 +6,6 @@ import { describe, it, expect, afterAll } from "vitest";
 import {
     createReview,
     checkDuplicateReview,
-    deleteReview,
     upsertVote,
     clearVote,
 } from "./mutations";
@@ -212,85 +211,5 @@ describe("upsertVote and clearVote", () => {
         const result = await clearVote(testReviewId, testUserId);
         expect(result).not.toBeNull();
         expect(result!.userVote).toBe(0);
-    });
-});
-
-describe("deleteReview", () => {
-    let tempReviewId: number;
-
-    it("deletes a review owned by the user", async () => {
-        const testIds = await getTestIds();
-
-        // Create a temporary review to delete
-        const created = await createReview({
-            text: "Temporary review for delete test",
-            instructorRating: 3,
-            difficulty: 3,
-            recommendability: 3,
-            enjoyability: 3,
-            hoursPerWeek: 8,
-            amountReading: 2,
-            amountWriting: 1,
-            amountGroup: 1,
-            amountHomework: 3,
-            courseId: testIds.courseId,
-            instructorId: testIds.instructorId,
-            semesterId: testIds.semesterId,
-            userId: testIds.userId,
-        });
-        tempReviewId = created.id;
-
-        // Verify it exists
-        const before = await getReviewsForCourseInstructor(
-            testIds.courseId,
-            testIds.instructorId,
-        );
-        expect(before.some((r) => r.id === tempReviewId)).toBe(true);
-
-        // Delete it
-        const result = await deleteReview(tempReviewId, testIds.userId);
-        expect(result).not.toBeNull();
-        expect(result!.courseId).toBe(testIds.courseId);
-        expect(result!.instructorId).toBe(testIds.instructorId);
-        expect(result!.subdeptMnemonic).toBe("SYS");
-
-        // Verify it's gone
-        const after = await getReviewsForCourseInstructor(
-            testIds.courseId,
-            testIds.instructorId,
-        );
-        expect(after.some((r) => r.id === tempReviewId)).toBe(false);
-    });
-
-    it("returns null when trying to delete someone else's review", async () => {
-        const testIds = await getTestIds();
-
-        // Get Alice's user ID (different from Eve)
-        const [alice] = await db.execute<{ id: number }>(sql`
-            SELECT id FROM users WHERE username = 'abc1de' LIMIT 1
-        `);
-
-        // Find any review owned by Alice
-        const [aliceReview] = await db.execute<{ id: number }>(sql`
-            SELECT id FROM review
-            WHERE user_id = ${alice.id}
-            LIMIT 1
-        `);
-
-        // Eve tries to delete Alice's review
-        const result = await deleteReview(aliceReview.id, testIds.userId);
-        expect(result).toBeNull();
-
-        // Verify it still exists
-        const [stillThere] = await db.execute<{ id: number }>(sql`
-            SELECT id FROM review WHERE id = ${aliceReview.id}
-        `);
-        expect(stillThere).toBeDefined();
-    });
-
-    it("returns null for non-existent review", async () => {
-        const testIds = await getTestIds();
-        const result = await deleteReview(99999, testIds.userId);
-        expect(result).toBeNull();
     });
 });
