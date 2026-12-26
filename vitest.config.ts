@@ -41,6 +41,7 @@ export default defineConfig({
                 test: {
                     name: "components",
                     include: ["src/lib/components/**/*.svelte.{test,spec}.ts"],
+                    setupFiles: ["src/lib/components/test-setup.ts"],
                     browser: {
                         enabled: true,
                         provider: playwright(),

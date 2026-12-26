@@ -3,7 +3,6 @@ import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 import { goto } from "$app/navigation";
 import SearchBar from "./SearchBar.svelte";
-import "../../../app.css";
 
 vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
 

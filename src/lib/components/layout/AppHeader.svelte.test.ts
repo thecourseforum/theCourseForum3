@@ -1,7 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
-import "../../../app.css";
 import AppHeader from "./AppHeader.svelte";
 import type { MePersonalization } from "$lib/types/me";
 
