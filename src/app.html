@@ -66,14 +66,9 @@
                         );
                     }
                     document.documentElement.setAttribute(
-                        "data-account-loading",
-                        initials ? "avatar" : "",
+                        "data-logged-in",
+                        initials ? "initials" : "",
                     );
-                    setTimeout(function () {
-                        document.documentElement.removeAttribute(
-                            "data-account-loading",
-                        );
-                    }, 15000);
                 }
             })();
         </script>

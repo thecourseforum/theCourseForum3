@@ -200,16 +200,26 @@
                 </div>
             </Dropdown>
         {:else}
-            <span
-                class="m-2 hidden h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white before:content-[var(--account-initials)] in-data-[account-loading=avatar]:flex"
-                data-testid="saved-avatar"
-                aria-hidden="true"
-            ></span>
+            <a
+                href="/profile"
+                aria-label="My Profile"
+                class="hidden rounded p-2 hover:bg-bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors duration-150 in-data-logged-in:inline-flex"
+            >
+                <span
+                    class="flex h-8 w-8 items-center justify-center rounded-full bg-border text-xs font-semibold text-fg-muted before:content-[var(--account-initials)] in-data-[logged-in=initials]:bg-primary in-data-[logged-in=initials]:text-white"
+                >
+                    <Icon
+                        name="User"
+                        size="sm"
+                        class="in-data-[logged-in=initials]:hidden"
+                    />
+                </span>
+            </a>
             <Button
                 variant="primary"
                 size="sm"
                 href="/auth/login"
-                class="in-data-account-loading:invisible in-data-[account-loading=avatar]:hidden"
+                class="in-data-logged-in:hidden"
             >
                 Sign In
             </Button>

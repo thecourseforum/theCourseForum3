@@ -2,6 +2,7 @@
     import { onMount, setContext } from "svelte";
     import { SvelteSet } from "svelte/reactivity";
     import "../app.css";
+    import { afterNavigate } from "$app/navigation";
     import { page } from "$app/state";
     import AppLayout from "$lib/components/layout/AppLayout.svelte";
     import type { MeContext, MePersonalization } from "$lib/types/me";
@@ -31,6 +32,7 @@
         ready: () => hydration,
         clear() {
             rememberAccountInitials(null);
+            showSignIn();
             me.isAuthenticated = false;
             me.user = null;
             me.votes = {};
@@ -55,16 +57,21 @@
     onMount(() => {
         // The logged_in cookie is only a client-readable hint. The /api/me
         // endpoint still authenticates from the httpOnly session cookie.
-        if (!document.cookie.split("; ").includes("logged_in=1")) {
-            showAccountState();
-            return;
-        }
+        if (!hasLoggedInCookie()) return;
 
         void meContext.refresh();
     });
 
-    function showAccountState() {
-        document.documentElement.removeAttribute("data-account-loading");
+    afterNavigate(() => {
+        if (!hasLoggedInCookie()) showSignIn();
+    });
+
+    function hasLoggedInCookie() {
+        return document.cookie.split("; ").includes("logged_in=1");
+    }
+
+    function showSignIn() {
+        document.documentElement.removeAttribute("data-logged-in");
     }
 
     async function hydrateMe(): Promise<void> {
@@ -96,8 +103,6 @@
             me.ownedReviewIds = new SvelteSet(data.ownedReviewIds);
         } catch {
             // Keep the anonymous shell if personalization is unavailable.
-        } finally {
-            showAccountState();
         }
     }
 </script>
