@@ -1,8 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { signUp } = vi.hoisted(() => ({ signUp: vi.fn() }));
+const { signUp, saveSignup } = vi.hoisted(() => ({
+    signUp: vi.fn(),
+    saveSignup: vi.fn(),
+}));
 vi.mock("$env/dynamic/private", () => ({ env: {} }));
 vi.mock("$lib/server/auth", () => ({ signUp }));
+vi.mock("$lib/server/db/queries/users", () => ({ saveSignup }));
 
 import { actions } from "../../../routes/auth/signup/+page.server";
 
@@ -27,6 +31,7 @@ describe("signing up", () => {
     beforeEach(() => {
         vi.clearAllMocks();
         signUp.mockResolvedValue({ ok: true });
+        saveSignup.mockResolvedValue(undefined);
     });
 
     it.each([
@@ -49,16 +54,63 @@ describe("signing up", () => {
         expect(signUp).not.toHaveBeenCalled();
     });
 
-    it("creates the account with trimmed names", async () => {
+    it("rejects names that don't fit in the database", async () => {
+        const result = await submit({
+            firstName: "J".repeat(151),
+            lastName: "Doe",
+        });
+
+        expect(result).toMatchObject({
+            status: 400,
+            data: {
+                error: "First and last name must be 150 characters or fewer.",
+            },
+        });
+        expect(signUp).not.toHaveBeenCalled();
+    });
+
+    it("saves the trimmed names in the database and not in Cognito", async () => {
         await expect(
-            submit({ firstName: " Jane ", lastName: " Doe " }),
+            submit({
+                email: "MST3K@virginia.edu",
+                firstName: " Jane ",
+                lastName: " Doe ",
+            }),
         ).rejects.toMatchObject({
             status: 303,
-            location: "/auth/verify?username=mst3k%40virginia.edu",
+            location: "/auth/verify?username=MST3K%40virginia.edu",
         });
-        expect(signUp).toHaveBeenCalledWith("mst3k@virginia.edu", "Test1234!", {
-            givenName: "Jane",
-            familyName: "Doe",
+        expect(signUp.mock.calls).toEqual([
+            ["MST3K@virginia.edu", "Test1234!"],
+        ]);
+        expect(saveSignup).toHaveBeenCalledWith({
+            email: "mst3k@virginia.edu",
+            computingId: "mst3k",
+            firstName: "Jane",
+            lastName: "Doe",
         });
+    });
+
+    it("saves nothing when Cognito rejects the signup", async () => {
+        signUp.mockResolvedValue({ ok: false, message: "Already exists." });
+
+        const result = await submit({ firstName: "Jane", lastName: "Doe" });
+
+        expect(result).toMatchObject({
+            status: 400,
+            data: { error: "Already exists." },
+        });
+        expect(saveSignup).not.toHaveBeenCalled();
+    });
+
+    it("still goes to verification when the name can't be saved", async () => {
+        const log = vi.spyOn(console, "error").mockImplementation(() => {});
+        saveSignup.mockRejectedValue(new Error("database down"));
+
+        await expect(
+            submit({ firstName: "Jane", lastName: "Doe" }),
+        ).rejects.toMatchObject({ status: 303 });
+        expect(log).toHaveBeenCalledOnce();
+        log.mockRestore();
     });
 });

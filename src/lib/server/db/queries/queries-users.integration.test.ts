@@ -2,10 +2,11 @@
  * Integration tests for user queries (findUserByComputingId, createUser,
  * updateUser, deleteUser). Seed: Alice has computing ID abc1de.
  */
-import { describe, it, expect, afterAll, afterEach } from "vitest";
+import { describe, it, expect, afterAll, afterEach, beforeEach } from "vitest";
 import {
     findUserByComputingId,
     createUser,
+    saveSignup,
     updateUser,
     deleteUser,
 } from "./users";
@@ -41,16 +42,10 @@ describe("createUser + updateUser", () => {
         await cleanup();
 
         const created = await createUser({
-            username: TEST_COMPUTING_ID,
             email: `${TEST_COMPUTING_ID}@virginia.edu`,
             computingId: TEST_COMPUTING_ID,
             firstName: "Test",
             lastName: "User",
-            password: "",
-            isSuperuser: false,
-            isStaff: false,
-            isActive: true,
-            dateJoined: new Date().toISOString(),
         });
         expect(created?.computingId).toBe(TEST_COMPUTING_ID);
 
@@ -59,6 +54,55 @@ describe("createUser + updateUser", () => {
         const found = await findUserByComputingId(TEST_COMPUTING_ID);
         expect(found?.id).toBe(created!.id);
         expect(found?.firstName).toBe("Renamed");
+    });
+});
+
+describe("saveSignup", () => {
+    beforeEach(cleanup);
+
+    const signup = (firstName: string, lastName: string) =>
+        saveSignup({
+            email: `${TEST_COMPUTING_ID}@virginia.edu`,
+            computingId: TEST_COMPUTING_ID,
+            firstName,
+            lastName,
+        });
+
+    it("replaces the name until the user has signed in", async () => {
+        await signup("Someone", "Else");
+        await signup("Jane", "Doe");
+
+        const pending = await findUserByComputingId(TEST_COMPUTING_ID);
+        expect(pending).toMatchObject({
+            firstName: "Jane",
+            lastName: "Doe",
+            lastLogin: null,
+        });
+
+        await updateUser(pending!.id, { lastLogin: new Date().toISOString() });
+        await signup("Someone", "Else");
+        expect(await findUserByComputingId(TEST_COMPUTING_ID)).toMatchObject({
+            id: pending!.id,
+            firstName: "Jane",
+            lastName: "Doe",
+        });
+    });
+
+    it("fills in the name of an existing user without one", async () => {
+        const user = await createUser({
+            email: `${TEST_COMPUTING_ID}@virginia.edu`,
+            computingId: TEST_COMPUTING_ID,
+            firstName: "",
+            lastName: "",
+        });
+        expect(user?.lastLogin).not.toBeNull();
+
+        await signup("Jane", "Doe");
+        expect(await findUserByComputingId(TEST_COMPUTING_ID)).toMatchObject({
+            id: user!.id,
+            firstName: "Jane",
+            lastName: "Doe",
+        });
     });
 });
 
@@ -88,16 +132,10 @@ describe("deleteUser", () => {
 
     async function makeUser(name: string) {
         const user = await createUser({
-            username: name,
             email: `${name}@virginia.edu`,
             computingId: name,
             firstName: "Test",
             lastName: "User",
-            password: "",
-            isSuperuser: false,
-            isStaff: false,
-            isActive: true,
-            dateJoined: new Date().toISOString(),
         });
         return user!.id;
     }

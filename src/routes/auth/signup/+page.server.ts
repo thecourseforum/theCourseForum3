@@ -2,6 +2,7 @@ import { fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 import { signUp } from "$lib/server/auth";
 import { setPrivateNoStore } from "$lib/server/cache";
+import { saveSignup } from "$lib/server/db/queries/users";
 import {
     parseUvaEmail,
     UVA_EMAIL_REQUIRED_MESSAGE,
@@ -40,7 +41,17 @@ export const actions: Actions = {
             });
         }
 
-        if (!parseUvaEmail(email)) {
+        if (firstName.length > 150 || lastName.length > 150) {
+            return fail(400, {
+                error: "First and last name must be 150 characters or fewer.",
+                email,
+                firstName,
+                lastName,
+            });
+        }
+
+        const uva = parseUvaEmail(email);
+        if (!uva) {
             return fail(400, {
                 error: UVA_EMAIL_REQUIRED_MESSAGE,
                 email,
@@ -49,10 +60,7 @@ export const actions: Actions = {
             });
         }
 
-        const result = await signUp(email, password, {
-            givenName: firstName,
-            familyName: lastName,
-        });
+        const result = await signUp(email, password);
 
         if (!result.ok) {
             return fail(400, {
@@ -61,6 +69,12 @@ export const actions: Actions = {
                 firstName,
                 lastName,
             });
+        }
+
+        try {
+            await saveSignup({ ...uva, firstName, lastName });
+        } catch {
+            console.error("Signup could not save the user's name");
         }
 
         // Redirect to verification page

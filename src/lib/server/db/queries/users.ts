@@ -1,13 +1,16 @@
 /**
  * User queries — data access for syncing Cognito identities to `users` rows.
  */
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { db } from "../index";
 import { users } from "../schema";
 import type { ReviewWriteContext } from "$lib/server/cache/tags";
 
 export type UserRow = typeof users.$inferSelect;
-export type NewUserRow = typeof users.$inferInsert;
+export type NewUser = Pick<
+    UserRow,
+    "email" | "computingId" | "firstName" | "lastName"
+>;
 export type UserUpdate = Partial<
     Pick<UserRow, "email" | "firstName" | "lastName" | "lastLogin">
 >;
@@ -33,9 +36,38 @@ export async function updateUser(
 }
 
 /** Insert a user and return the new row, or null if nothing was inserted. */
-export async function createUser(values: NewUserRow): Promise<UserRow | null> {
-    const [user] = await db.insert(users).values(values).returning();
+export async function createUser(values: NewUser): Promise<UserRow | null> {
+    const [user] = await db
+        .insert(users)
+        .values({ ...newUserRow(values), lastLogin: new Date().toISOString() })
+        .returning();
     return user ?? null;
+}
+
+export async function saveSignup(values: NewUser): Promise<void> {
+    await db
+        .insert(users)
+        .values(newUserRow(values))
+        .onConflictDoUpdate({
+            target: users.computingId,
+            set: { firstName: values.firstName, lastName: values.lastName },
+            setWhere: or(
+                isNull(users.lastLogin),
+                and(eq(users.firstName, ""), eq(users.lastName, "")),
+            ),
+        });
+}
+
+function newUserRow(values: NewUser): typeof users.$inferInsert {
+    return {
+        ...values,
+        username: values.computingId,
+        password: "", // not used — auth is via Cognito
+        isSuperuser: false,
+        isStaff: false,
+        isActive: true,
+        dateJoined: new Date().toISOString(),
+    };
 }
 
 export async function deleteUser(
