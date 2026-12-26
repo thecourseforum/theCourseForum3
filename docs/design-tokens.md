@@ -1,43 +1,21 @@
-# sv-tcf3 Design Tokens (source of truth)
+# sv-tcf3 Design Notes
 
-Faithful to theCourseForum's Django design system. **Inter** font, **blue** primary, **orange** accent,
-**stone** neutrals. Dark mode via `data-theme="dark"` on `<html>` (with `prefers-color-scheme` fallback when
-no explicit `data-theme="light"`). These exact values live in `src/app.css`. Components consume the **semantic**
-vars (`--bg`, `--fg`, `--primary`, …) — NOT the raw scales — so dark mode works automatically.
+Based on theCourseForum's Django design system. All colors are defined in [`src/app.css`](../src/app.css), with
+their light and dark values. Use the names from its `@theme inline` block as normal Tailwind colors, such as
+`bg-bg-elevated` or `text-fg-muted`, rather than raw shades like `text-stone-500`, so dark mode works automatically.
 
-## Tailwind v4 `@theme` + semantic layer
+Dark mode is set with `data-theme="dark"` on `<html>`. Without a `data-theme`, it follows the system setting.
 
-This is authored into `src/app.css`. Key facts for component authors:
+## Fonts, radius and dark mode
 
-- Neutral scale = Tailwind **stone** (50→950). Primary = **blue**. Accent = **orange**. success=green, warning=yellow, danger=red.
 - Fonts: `--font-sans` / `--font-display` = Inter stack; self-hosted via `@fontsource/inter` (400/500/600/700).
 - Radius scale is compressed: button/input = `rounded` (4px), cards = `rounded-xl` (6px→our 0.5rem), modals/stats = `rounded-2xl`.
 - Use the `dark:` variant — wired to `[data-theme="dark"]` via `@custom-variant`.
 
-### Semantic vars (use these in components)
-
-Write them as normal Tailwind colors: `--fg-muted` is `text-fg-muted`, `--border` is `border-border`.
-
-| var                                | light                        | dark                         | role                 |
-| ---------------------------------- | ---------------------------- | ---------------------------- | -------------------- |
-| `--bg`                             | #f8f8f8                      | stone-950                    | page bg              |
-| `--bg-elevated`                    | #fff                         | stone-900                    | card/surface         |
-| `--bg-muted`                       | #f0f0ee                      | stone-800                    | input/toggle bg      |
-| `--bg-hover`                       | stone-200                    | stone-700                    | hover bg             |
-| `--fg`                             | stone-900                    | stone-50                     | primary text         |
-| `--fg-muted`                       | stone-500                    | stone-400                    | secondary text       |
-| `--fg-subtle`                      | stone-400                    | stone-500                    | placeholder/tertiary |
-| `--primary`                        | blue-500                     | blue-800                     | primary action       |
-| `--primary-hover`                  | blue-600                     | blue-700                     | primary action hover |
-| `--accent`                         | orange-500                   | orange-500                   | accent action        |
-| `--border`                         | stone-200                    | stone-800                    | default border       |
-| `--ring`                           | blue-500                     | blue-500                     | focus ring           |
-| `--success`/`--warning`/`--danger` | green-600/yellow-500/red-500 | green-500/yellow-500/red-500 | status               |
-
 ## Component visual specs (BEM → Tailwind)
 
 **Button** — inline-flex, gap 8px, `font-medium`, `rounded`, transition 150ms. Sizes sm(h-8 px-3 text-sm) /
-md(h-10 px-4 text-sm) / lg(h-12 px-6 text-base) / xl(h-14 px-8 text-lg). Variants: primary(bg primary→hover lighter,
+md(h-10 px-4 text-sm) / lg(h-12 px-6 text-base) / xl(h-14 px-8 text-lg). Variants: primary(bg primary→hover primary-hover,
 white text), accent(bg accent→hover darker), secondary(transparent + border, hover bg-hover), ghost(transparent,
 hover bg-hover), danger(bg red-600→hover red-500), link(primary text, hover underline). Disabled opacity-50.
 Focus-visible: 2px ring offset-2. Loading: spinner.
@@ -48,8 +26,8 @@ Focus-visible: 2px ring offset-2. Loading: spinner.
 **Badge/pill** — `px-2 py-0.5 text-xs font-medium rounded-full`. Variants default/primary/accent/success/warning/danger
 (tinted bg + colored text; dark uses rgba tints).
 
-**Rating bar** — h-1.5 track bg-muted `rounded-full`, fill width-transition 300ms. **Quality thresholds**:
-excellent ≥4.0 = green-500, good 3.0–3.9 = blue-500, average 2.0–2.9 = yellow-500, poor <2.0 = red-500.
+**Rating bar** — h-1.5 track bg-muted `rounded-full`, fill width-transition 300ms. Quality thresholds and
+their colors are in [`rating-colors.ts`](../src/lib/utils/rating-colors.ts).
 Rating badge = same thresholds, 10% opacity bg + 600-weight color. Stars: empty stone-300, filled yellow-500.
 
 **Header** — sticky top-0 h-16, bg `--bg`, border-b, z-200, inner max-w-[80rem]. Logo icon 2rem, text-lg

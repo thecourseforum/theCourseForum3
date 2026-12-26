@@ -84,17 +84,17 @@
 
 @theme inline {
     --color-bg: var(--bg);
-    --color-bg-elevated: var(--bg-elevated);
-    --color-bg-muted: var(--bg-muted);
+    --color-bg-elevated: var(--bg-elevated); /* cards, menus and dialogs */
+    --color-bg-muted: var(--bg-muted); /* toggles, tracks and inset areas */
     --color-bg-hover: var(--bg-hover);
     --color-fg: var(--fg);
     --color-fg-muted: var(--fg-muted);
-    --color-fg-subtle: var(--fg-subtle);
+    --color-fg-subtle: var(--fg-subtle); /* placeholders and faint icons */
     --color-primary: var(--primary);
     --color-primary-hover: var(--primary-hover);
     --color-accent: var(--accent);
     --color-border: var(--border);
-    --color-ring: var(--ring);
+    --color-ring: var(--ring); /* focus outline */
     --color-success: var(--success);
     --color-warning: var(--warning);
     --color-danger: var(--danger);
