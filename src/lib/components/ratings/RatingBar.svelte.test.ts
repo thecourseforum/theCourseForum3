@@ -78,8 +78,8 @@ describe("RatingBar", () => {
                 colorVariant,
             });
 
-            expect(page.getByText("2.1").element().className).toContain(
-                "text-[var(--fg)]",
+            expect(page.getByText("2.1").element().classList).toContain(
+                "text-fg",
             );
         },
     );

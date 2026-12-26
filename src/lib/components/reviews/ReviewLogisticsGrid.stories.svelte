@@ -41,7 +41,7 @@
 <Story name="LoadingSemesters">
     {#snippet template(args: Props)}
         <div class="max-w-lg">
-            <p class="mb-2 text-xs text-[var(--fg-muted)]">
+            <p class="mb-2 text-xs text-fg-muted">
                 Course selected; semesters are loading.
             </p>
             <ReviewLogisticsGrid
@@ -70,7 +70,7 @@
 <Story name="InstructorLoading">
     {#snippet template(args: Props)}
         <div class="max-w-lg">
-            <p class="mb-2 text-xs text-[var(--fg-muted)]">
+            <p class="mb-2 text-xs text-fg-muted">
                 Semester selected; instructors are loading (no instructors prop
                 yet).
             </p>
@@ -118,7 +118,7 @@
 <Story name="ClubModeComplete">
     {#snippet template(args: Props)}
         <div class="max-w-lg">
-            <p class="mb-2 text-xs text-[var(--fg-muted)]">
+            <p class="mb-2 text-xs text-fg-muted">
                 Club mode hides the instructor field entirely.
             </p>
             <ReviewLogisticsGrid

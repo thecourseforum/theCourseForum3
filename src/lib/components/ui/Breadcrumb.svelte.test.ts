@@ -99,6 +99,6 @@ describe("Breadcrumb", () => {
 
         const links = screen.container.querySelectorAll("a");
         expect(links.length).toBe(2);
-        expect(links[0].className).toContain("text-[var(--fg-muted)]");
+        expect(links[0].className).toContain("text-fg-muted");
     });
 });

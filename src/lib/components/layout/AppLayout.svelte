@@ -51,7 +51,7 @@
     } = $props();
 </script>
 
-<div class="flex min-h-screen flex-col bg-[var(--bg)]">
+<div class="flex min-h-screen flex-col bg-bg">
     <AppHeader {currentRoute} {showSearch} {searchQuery} {mode} {me} />
 
     {#if messages.length > 0}
@@ -72,7 +72,7 @@
     {#if showAd}
         <div class="mx-auto w-full max-w-[80rem] px-4 sm:px-6 lg:px-8 pt-4">
             <div
-                class="flex items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-muted)] p-4 text-sm text-[var(--fg-subtle)]"
+                class="flex items-center justify-center rounded-xl border border-border bg-bg-muted p-4 text-sm text-fg-subtle"
                 role="complementary"
                 aria-label="Advertisement"
             >

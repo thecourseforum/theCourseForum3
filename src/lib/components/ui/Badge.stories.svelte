@@ -57,8 +57,8 @@
 <Story name="DarkModeVariants">
     {#snippet template(_args: Props, _context: unknown)}
         <div class="flex flex-col gap-6">
-            <div class="p-6 bg-[var(--bg-elevated)] rounded-xl">
-                <h4 class="text-sm font-medium text-[var(--fg-muted)] mb-3">
+            <div class="p-6 bg-bg-elevated rounded-xl">
+                <h4 class="text-sm font-medium text-fg-muted mb-3">
                     Light Mode
                 </h4>
                 <div class="flex flex-wrap gap-2">

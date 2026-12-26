@@ -16,10 +16,9 @@
     let isUpvoted = $derived(userVote === 1);
     let isDownvoted = $derived(userVote === -1);
 
-    const activeClass =
-        "border-[var(--primary)] bg-[var(--primary)] text-white";
+    const activeClass = "border-primary bg-primary text-white";
     const inactiveClass =
-        "border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--primary)] hover:text-[var(--primary)] dark:hover:border-blue-400 dark:hover:text-blue-400";
+        "border-border text-fg-muted hover:border-primary hover:text-primary dark:hover:border-blue-400 dark:hover:text-blue-400";
 
     function handleUpvote() {
         onVote?.(reviewId, "upvote");
@@ -37,8 +36,8 @@
 >
     <button
         type="button"
-        class="inline-flex items-center justify-center gap-1 h-9 rounded-[var(--radius-lg)] border px-3 transition-colors duration-150 disabled:pointer-events-none
-            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+        class="inline-flex items-center justify-center gap-1 h-9 rounded-lg border px-3 transition-colors duration-150 disabled:pointer-events-none
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
             {isUpvoted ? activeClass : inactiveClass}"
         aria-label="Upvote review"
         aria-pressed={isUpvoted}
@@ -56,8 +55,8 @@
 
     <button
         type="button"
-        class="inline-flex items-center justify-center h-9 rounded-[var(--radius-lg)] border px-3 transition-colors duration-150 disabled:pointer-events-none
-            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+        class="inline-flex items-center justify-center h-9 rounded-lg border px-3 transition-colors duration-150 disabled:pointer-events-none
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
             {isDownvoted ? activeClass : inactiveClass}"
         aria-label="Downvote review"
         aria-pressed={isDownvoted}

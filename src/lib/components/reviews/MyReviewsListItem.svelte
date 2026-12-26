@@ -95,7 +95,7 @@
     <!-- Delete confirmation overlay -->
     {#if confirmingDelete}
         <div
-            class="absolute inset-0 bg-[var(--bg-elevated)]/95 backdrop-blur-sm rounded-2xl flex items-center justify-center p-5"
+            class="absolute inset-0 bg-bg-elevated/95 backdrop-blur-sm rounded-2xl flex items-center justify-center p-5"
             role="alertdialog"
             aria-label="Confirm review deletion"
         >
@@ -106,17 +106,17 @@
                     <Icon
                         name="TriangleExclamationPoint"
                         size="md"
-                        class="text-[var(--danger)]"
+                        class="text-danger"
                     />
                 </div>
-                <p class="text-sm text-[var(--fg)] font-medium">
+                <p class="text-sm text-fg font-medium">
                     Delete this review? This cannot be undone.
                 </p>
                 <div class="flex items-center gap-3">
                     <button
                         type="button"
-                        class="h-9 px-4 text-sm font-medium rounded border border-[var(--border)] text-[var(--fg)] bg-transparent hover:bg-[var(--bg-hover)] transition-colors duration-150
-                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                        class="h-9 px-4 text-sm font-medium rounded border border-border text-fg bg-transparent hover:bg-bg-hover transition-colors duration-150
+                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         onclick={handleCancelDelete}
                     >
                         Cancel
@@ -135,7 +135,7 @@
                         <button
                             type="submit"
                             class="h-9 px-4 text-sm font-medium rounded bg-red-600 text-white hover:bg-red-500 transition-colors duration-150
-                                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         >
                             Delete
                         </button>

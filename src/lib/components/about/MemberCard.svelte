@@ -23,10 +23,10 @@
 </script>
 
 <article
-    class="flex flex-col items-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-sm p-6 text-center transition-shadow hover:shadow-md"
+    class="flex flex-col items-center rounded-xl border border-border bg-bg-elevated shadow-sm p-6 text-center transition-shadow hover:shadow-md"
 >
     <div
-        class="mb-4 flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[var(--primary)] to-blue-700"
+        class="mb-4 flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-primary to-blue-700"
     >
         {#if imgSrc && !imgError}
             <img
@@ -46,16 +46,16 @@
         {/if}
     </div>
 
-    <h3 class="mb-1 text-lg font-semibold text-[var(--fg)]">{name}</h3>
+    <h3 class="mb-1 text-lg font-semibold text-fg">{name}</h3>
 
     {#if role}
-        <p class="text-sm text-[var(--fg-muted)]">
+        <p class="text-sm text-fg-muted">
             {role}
         </p>
     {/if}
 
     {#if classYear}
-        <p class="mt-1 text-xs text-[var(--fg-subtle)]">Class of {classYear}</p>
+        <p class="mt-1 text-xs text-fg-subtle">Class of {classYear}</p>
     {/if}
 
     {#if githubUsername}
@@ -64,7 +64,7 @@
             target="_blank"
             rel="noopener noreferrer"
             aria-label="{name} on GitHub"
-            class="mt-2 inline-flex items-center text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 rounded"
+            class="mt-2 inline-flex items-center text-fg-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
         >
             <svg
                 xmlns="http://www.w3.org/2000/svg"

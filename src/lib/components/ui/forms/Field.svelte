@@ -53,13 +53,10 @@
 
 <div class="space-y-1.5 {contentClass}">
     <div class="flex items-center justify-between gap-3">
-        <label
-            for={id}
-            class="block text-sm font-medium text-[var(--fg)] {labelClass}"
-        >
+        <label for={id} class="block text-sm font-medium text-fg {labelClass}">
             {label}
             {#if required}
-                <span class="text-[var(--danger)]" aria-hidden="true"> *</span>
+                <span class="text-danger" aria-hidden="true"> *</span>
             {/if}
         </label>
         {#if labelExtra}
@@ -79,7 +76,7 @@
     </div>
 
     {#if hintSlot || hint}
-        <div id={hintId} class="text-sm text-[var(--fg-muted)]">
+        <div id={hintId} class="text-sm text-fg-muted">
             {#if hintSlot}
                 {@render hintSlot()}
             {:else if hint}
@@ -89,7 +86,7 @@
     {/if}
 
     {#if errorSlot || error}
-        <div id={errorId} class="text-sm text-[var(--danger)]" role="alert">
+        <div id={errorId} class="text-sm text-danger" role="alert">
             {#if errorSlot}
                 {@render errorSlot()}
             {:else if error}

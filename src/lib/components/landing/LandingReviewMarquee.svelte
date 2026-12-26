@@ -32,16 +32,16 @@
                     <a
                         href={item.href}
                         class={[
-                            "w-[min(22rem,92vw)] shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-[var(--fg-subtle)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2",
+                            "w-[min(22rem,92vw)] shrink-0 rounded-xl border border-border bg-bg-elevated p-6 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-fg-subtle hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                             set === 1 && "motion-reduce:hidden",
                         ]}
                     >
                         <p
-                            class="mb-3 line-clamp-5 text-base leading-relaxed text-[var(--fg-muted)]"
+                            class="mb-3 line-clamp-5 text-base leading-relaxed text-fg-muted"
                         >
                             “{item.text}”
                         </p>
-                        <p class="text-sm text-[var(--fg-subtle)]">
+                        <p class="text-sm text-fg-subtle">
                             {item.source}
                         </p>
                     </a>

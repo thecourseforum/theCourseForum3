@@ -54,7 +54,7 @@
         <div class="max-w-sm mx-auto border rounded-xl overflow-hidden">
             <AppHeader {...args} />
         </div>
-        <p class="mt-2 text-xs text-[var(--fg-muted)] text-center">
+        <p class="mt-2 text-xs text-fg-muted text-center">
             Tap the hamburger icon to see the mobile menu.
         </p>
     {/snippet}
@@ -91,7 +91,7 @@
     {#snippet template(args: StoryArgs)}
         <div class="min-h-[300px]">
             <AppHeader {...args} />
-            <p class="mt-4 text-xs text-[var(--fg-muted)] text-center">
+            <p class="mt-4 text-xs text-fg-muted text-center">
                 Click the avatar initials to open the user dropdown.
             </p>
         </div>

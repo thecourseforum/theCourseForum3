@@ -57,7 +57,7 @@
 
 {#snippet confirmDeleteTemplate(args: Props)}
     <div class="max-w-2xl mx-auto p-4">
-        <p class="text-sm text-[var(--fg-muted)] mb-3 italic">
+        <p class="text-sm text-fg-muted mb-3 italic">
             Click the Delete button on the card to see the confirmation overlay.
         </p>
         <MyReviewsListItem {...args} />

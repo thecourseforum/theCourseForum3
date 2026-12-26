@@ -8,8 +8,7 @@
 
     let step = $derived(form?.step ?? "request");
 
-    const inputClass =
-        "bg-[var(--bg)] text-[var(--fg)] placeholder:text-[var(--fg-subtle)]";
+    const inputClass = "bg-bg text-fg placeholder:text-fg-subtle";
 </script>
 
 <AuthCard
@@ -40,7 +39,7 @@
 
             <button
                 type="submit"
-                class="w-full rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
                 Send reset code
             </button>
@@ -74,7 +73,7 @@
 
             <button
                 type="submit"
-                class="w-full rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
                 Reset password
             </button>
@@ -85,7 +84,7 @@
         <p class="text-center">
             <a
                 href="/auth/login"
-                class="font-medium text-[var(--primary)] hover:underline"
+                class="font-medium text-primary hover:underline"
             >
                 Back to sign in
             </a>

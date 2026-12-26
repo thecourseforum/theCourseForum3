@@ -76,10 +76,10 @@
     let resolvedInputClass = $derived(
         [
             baseControlClass,
-            "border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] placeholder:text-[var(--fg-subtle)]",
+            "border-border bg-bg text-fg placeholder:text-fg-subtle",
             hasError
                 ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
-                : "focus:border-[var(--primary)] focus:ring-[var(--ring)]",
+                : "focus:border-primary focus:ring-ring",
             disabled ? "cursor-not-allowed opacity-60" : "",
             inputClass,
         ]

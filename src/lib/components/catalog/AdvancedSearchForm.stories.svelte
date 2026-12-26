@@ -128,7 +128,7 @@
 
 <Story name="MobileStacked">
     <div class="max-w-sm p-4">
-        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+        <p class="mb-2 text-xs text-fg-muted">
             Narrow viewport simulation: fields stack into a single column.
         </p>
         <AdvancedSearchForm
@@ -147,7 +147,7 @@
 
 <Story name="Loading">
     <div class="max-w-4xl p-4 opacity-50 pointer-events-none" aria-busy="true">
-        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+        <p class="mb-2 text-xs text-fg-muted">
             Simulated loading state (reduced opacity, no interaction).
         </p>
         <AdvancedSearchForm

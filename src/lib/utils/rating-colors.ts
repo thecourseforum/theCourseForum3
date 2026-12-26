@@ -6,7 +6,7 @@ export type RatingScale = "rating" | "difficulty" | "gpa";
  * rating:     >=4.0 success, >=3.0 warning, <3.0 danger
  * difficulty: <=2.5 success, <=3.5 warning, >3.5 danger  (lower is better/easier)
  * gpa:        >=3.7 success, >=3.4 warning, <3.4 danger
- * null ->     text-[var(--fg-subtle)]
+ * null ->     text-fg-subtle
  */
 export function getRatingColorClass(
     value: number | null,
@@ -15,13 +15,13 @@ export function getRatingColorClass(
     const quality = getRatingQuality(value, scale);
     switch (quality) {
         case "success":
-            return "text-[var(--success)]";
+            return "text-success";
         case "warning":
-            return "text-[var(--warning)]";
+            return "text-warning";
         case "danger":
-            return "text-[var(--danger)]";
+            return "text-danger";
         default:
-            return "text-[var(--fg-subtle)]";
+            return "text-fg-subtle";
     }
 }
 

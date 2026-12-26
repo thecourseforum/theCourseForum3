@@ -18,25 +18,20 @@
     />
 
     {#if page.status === 404}
-        <h1 class="text-5xl font-bold tracking-tight text-[var(--fg)]">
-            Oops!
-        </h1>
-        <p class="mt-4 text-lg text-[var(--fg-muted)]">
+        <h1 class="text-5xl font-bold tracking-tight text-fg">Oops!</h1>
+        <p class="mt-4 text-lg text-fg-muted">
             Looks like this page doesn't exist. Go back <a
                 href="/"
-                class="text-[var(--primary)] underline hover:text-[var(--primary-hover)]"
-                >home</a
+                class="text-primary underline hover:text-primary-hover">home</a
             >.
         </p>
     {:else}
-        <h1 class="text-5xl font-bold tracking-tight text-[var(--fg)]">
+        <h1 class="text-5xl font-bold tracking-tight text-fg">
             {page.status}
         </h1>
-        <p class="mt-4 text-lg text-[var(--fg-muted)]">
+        <p class="mt-4 text-lg text-fg-muted">
             {page.error?.message ?? "Something went wrong."} Go back
-            <a
-                href="/"
-                class="text-[var(--primary)] underline hover:text-[var(--primary-hover)]"
+            <a href="/" class="text-primary underline hover:text-primary-hover"
                 >home</a
             >.
         </p>

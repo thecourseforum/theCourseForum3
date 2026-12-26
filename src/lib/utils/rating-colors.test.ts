@@ -62,24 +62,18 @@ describe("getRatingQuality", () => {
 
 describe("getRatingColorClass", () => {
     it("returns subtle color for null", () => {
-        expect(getRatingColorClass(null, "rating")).toBe(
-            "text-[var(--fg-subtle)]",
-        );
+        expect(getRatingColorClass(null, "rating")).toBe("text-fg-subtle");
     });
 
     it("returns success color for high rating", () => {
-        expect(getRatingColorClass(4.5, "rating")).toBe(
-            "text-[var(--success)]",
-        );
+        expect(getRatingColorClass(4.5, "rating")).toBe("text-success");
     });
 
     it("returns warning color for medium rating", () => {
-        expect(getRatingColorClass(3.5, "rating")).toBe(
-            "text-[var(--warning)]",
-        );
+        expect(getRatingColorClass(3.5, "rating")).toBe("text-warning");
     });
 
     it("returns danger color for low rating", () => {
-        expect(getRatingColorClass(2.0, "rating")).toBe("text-[var(--danger)]");
+        expect(getRatingColorClass(2.0, "rating")).toBe("text-danger");
     });
 });

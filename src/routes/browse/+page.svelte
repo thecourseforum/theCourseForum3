@@ -99,14 +99,14 @@
     <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Browse" }]} />
 
     <div class="mt-6">
-        <h1 class="text-4xl font-normal text-[var(--fg)]">
+        <h1 class="text-4xl font-normal text-fg">
             {#if data.isSearching}
                 Search Results
             {:else}
                 Browse
             {/if}
         </h1>
-        <p class="mt-2 text-sm text-[var(--fg-muted)]">
+        <p class="mt-2 text-sm text-fg-muted">
             {#if data.isSearching}
                 {data.searchResults?.total ?? 0} course{(data.searchResults
                     ?.total ?? 0) === 1

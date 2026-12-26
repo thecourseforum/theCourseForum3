@@ -14,9 +14,7 @@
 
 <Story name="TitleOnly" args={{ title: "No results found" }}>
     {#snippet template(args: StoryArgs)}
-        <div
-            class="p-8 bg-[var(--bg-elevated)] rounded-xl border border-[var(--border)]"
-        >
+        <div class="p-8 bg-bg-elevated rounded-xl border border-border">
             <EmptyState {...args} />
         </div>
     {/snippet}
@@ -31,9 +29,7 @@
     }}
 >
     {#snippet template(args: StoryArgs)}
-        <div
-            class="p-8 bg-[var(--bg-elevated)] rounded-xl border border-[var(--border)]"
-        >
+        <div class="p-8 bg-bg-elevated rounded-xl border border-border">
             <EmptyState {...args} />
         </div>
     {/snippet}
@@ -49,9 +45,7 @@
     }}
 >
     {#snippet template(args: StoryArgs)}
-        <div
-            class="p-8 bg-[var(--bg-elevated)] rounded-xl border border-[var(--border)]"
-        >
+        <div class="p-8 bg-bg-elevated rounded-xl border border-border">
             <EmptyState {...args} />
         </div>
     {/snippet}
@@ -68,9 +62,7 @@
     }}
 >
     {#snippet template(args: StoryArgs)}
-        <div
-            class="p-8 bg-[var(--bg-elevated)] rounded-xl border border-[var(--border)]"
-        >
+        <div class="p-8 bg-bg-elevated rounded-xl border border-border">
             <EmptyState {...args} />
         </div>
     {/snippet}
@@ -88,9 +80,7 @@
     }}
 >
     {#snippet template(args: StoryArgs)}
-        <div
-            class="p-8 bg-[var(--bg-elevated)] rounded-xl border border-[var(--border)]"
-        >
+        <div class="p-8 bg-bg-elevated rounded-xl border border-border">
             <EmptyState {...args} />
         </div>
     {/snippet}

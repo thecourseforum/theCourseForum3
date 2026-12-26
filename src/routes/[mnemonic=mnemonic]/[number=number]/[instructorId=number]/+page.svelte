@@ -110,9 +110,7 @@
 </svelte:head>
 
 <!-- Header with gradient background matching tcf2 -->
-<div
-    class="border-b border-[var(--border)] bg-gradient-to-br from-[var(--bg)] to-[var(--bg-muted)] py-8"
->
+<div class="border-b border-border bg-gradient-to-br from-bg to-bg-muted py-8">
     <PageContainer>
         <!-- Breadcrumb -->
         <Breadcrumb items={breadcrumbs} />
@@ -122,13 +120,11 @@
             <div
                 class="flex flex-col gap-2 md:flex-row md:items-baseline md:gap-4"
             >
-                <h1 class="text-4xl font-normal text-[var(--fg)]">
+                <h1 class="text-4xl font-normal text-fg">
                     {data.course.mnemonic}
                     {data.course.number}
                 </h1>
-                <span class="text-xl text-[var(--fg-muted)]"
-                    >{data.course.title}</span
-                >
+                <span class="text-xl text-fg-muted">{data.course.title}</span>
             </div>
         </header>
 
@@ -139,7 +135,7 @@
             <div class="flex items-center gap-4">
                 <a
                     href="/instructor/{data.instructor.id}"
-                    class="flex items-center gap-2 text-lg font-medium text-[var(--primary)] no-underline hover:underline"
+                    class="flex items-center gap-2 text-lg font-medium text-primary no-underline hover:underline"
                 >
                     <svg
                         viewBox="0 0 24 24"
@@ -157,7 +153,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-3">
                 <span
-                    class="inline-flex items-center rounded bg-[var(--primary)] px-3 py-2 text-sm font-medium text-white"
+                    class="inline-flex items-center rounded bg-primary px-3 py-2 text-sm font-medium text-white"
                 >
                     Last taught: {data.semesterLastTaught}
                 </span>
@@ -202,7 +198,7 @@
             </div>
 
             <!-- Rating Bars — always shown; rows render "—" when no data (tcf2). -->
-            <hr class="border-t border-[var(--border)]" />
+            <hr class="border-t border-border" />
             <RatingsPanel
                 instructor={data.ratingAverages.instructor}
                 enjoyability={data.ratingAverages.enjoyability}
@@ -233,9 +229,9 @@
     {#if data.isCurrentSemester && data.sections.length > 0}
         <Card class="mt-8">
             <div class="mb-4 flex items-center justify-between">
-                <h2 class="text-xl font-semibold text-[var(--fg)]">Sections</h2>
+                <h2 class="text-xl font-semibold text-fg">Sections</h2>
                 <span
-                    class="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[var(--bg-muted)] px-2 text-xs font-semibold text-[var(--fg)]"
+                    class="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-bg-muted px-2 text-xs font-semibold text-fg"
                 >
                     {data.sections.length}
                 </span>
@@ -244,7 +240,7 @@
                 {#if lectureSections.length > 0}
                     <div>
                         <h3
-                            class="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                            class="mb-2 text-xs font-semibold uppercase tracking-wide text-fg-muted"
                         >
                             Lecture ({lectureSections.length})
                         </h3>
@@ -269,7 +265,7 @@
                 {#if otherSections.length > 0}
                     <div class={lectureSections.length > 0 ? "mt-4" : ""}>
                         <h3
-                            class="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                            class="mb-2 text-xs font-semibold uppercase tracking-wide text-fg-muted"
                         >
                             Other Sections ({otherSections.length})
                         </h3>
@@ -301,10 +297,10 @@
             <Card class="p-0">
                 <div class="mb-3 flex items-center justify-between">
                     <span
-                        class="text-sm font-semibold uppercase tracking-wide text-[var(--primary)]"
+                        class="text-sm font-semibold uppercase tracking-wide text-primary"
                         >Review Summary</span
                     >
-                    <span class="text-sm text-[var(--fg-muted)]">
+                    <span class="text-sm text-fg-muted">
                         Updated {new Date(
                             data.reviewSummary.updatedAt,
                         ).toLocaleDateString("en-US", {
@@ -314,7 +310,7 @@
                         })}
                     </span>
                 </div>
-                <p class="m-0 text-base leading-relaxed text-[var(--fg)]">
+                <p class="m-0 text-base leading-relaxed text-fg">
                     {data.reviewSummary.summaryText}
                 </p>
             </Card>
@@ -326,7 +322,7 @@
         <div
             class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
         >
-            <h2 class="text-xl font-semibold text-[var(--fg)]">
+            <h2 class="text-xl font-semibold text-fg">
                 {data.reviewCount}
                 {data.reviewCount === 1 ? "Review" : "Reviews"}
             </h2>
@@ -334,7 +330,7 @@
                 <a
                     href="/reviews/new?course={data.course.id}&instructor={data
                         .instructor.id}"
-                    class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover"
                 >
                     <svg
                         viewBox="0 0 24 24"
@@ -352,7 +348,7 @@
                 <!-- Sort Control (hidden when no reviews) -->
                 {#if data.reviews.length > 0}
                     <select
-                        class="w-44 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm text-[var(--fg)]"
+                        class="w-44 min-w-0 rounded-lg border border-border bg-bg-elevated px-3 py-1.5 text-sm text-fg"
                         aria-label="Sort reviews"
                         bind:this={sortSelect}
                         value={data.sort}
@@ -387,7 +383,7 @@
         {:else}
             <Card class="text-center" padding="lg">
                 <svg
-                    class="mx-auto h-10 w-10 text-[var(--fg-subtle)]"
+                    class="mx-auto h-10 w-10 text-fg-subtle"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -397,16 +393,16 @@
                         d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
                     ></path>
                 </svg>
-                <h3 class="mt-3 text-base font-semibold text-[var(--fg)]">
+                <h3 class="mt-3 text-base font-semibold text-fg">
                     No reviews yet
                 </h3>
-                <p class="mt-1 text-sm text-[var(--fg-muted)]">
+                <p class="mt-1 text-sm text-fg-muted">
                     Be the first to share your experience with this course!
                 </p>
                 <a
                     href="/reviews/new?course={data.course.id}&instructor={data
                         .instructor.id}"
-                    class="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]"
+                    class="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover"
                 >
                     <svg
                         viewBox="0 0 24 24"

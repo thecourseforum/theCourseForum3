@@ -27,10 +27,8 @@
 <Story name="DefaultAuthenticated">
     <AppLayout me={authenticatedMe}>
         <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-8">
-            <h1 class="text-2xl font-semibold text-[var(--fg)]">
-                Page Content
-            </h1>
-            <p class="mt-2 text-[var(--fg-muted)]">
+            <h1 class="text-2xl font-semibold text-fg">Page Content</h1>
+            <p class="mt-2 text-fg-muted">
                 Authenticated user sees their personalized shell.
             </p>
         </div>
@@ -49,8 +47,8 @@
         ]}
     >
         <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-8">
-            <h1 class="text-2xl font-semibold text-[var(--fg)]">Welcome</h1>
-            <p class="mt-2 text-[var(--fg-muted)]">
+            <h1 class="text-2xl font-semibold text-fg">Welcome</h1>
+            <p class="mt-2 text-fg-muted">
                 Anonymous visitor with an informational flash message.
             </p>
         </div>
@@ -60,10 +58,8 @@
 <Story name="WithLeaderboardAd">
     <AppLayout me={authenticatedMe} showAd={true}>
         <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-8">
-            <h1 class="text-2xl font-semibold text-[var(--fg)]">
-                Browse Courses
-            </h1>
-            <p class="mt-2 text-[var(--fg-muted)]">
+            <h1 class="text-2xl font-semibold text-fg">Browse Courses</h1>
+            <p class="mt-2 text-fg-muted">
                 Page with leaderboard ad slot visible above content.
             </p>
         </div>
@@ -83,8 +79,8 @@
         <div
             class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-16 text-center"
         >
-            <h1 class="text-4xl font-bold text-[var(--fg)]">theCourseForum</h1>
-            <p class="mt-4 text-lg text-[var(--fg-muted)]">
+            <h1 class="text-4xl font-bold text-fg">theCourseForum</h1>
+            <p class="mt-4 text-lg text-fg-muted">
                 Course reviews by UVA students, for UVA students.
             </p>
         </div>
@@ -99,12 +95,10 @@
         modalTitle="Confirm Action"
     >
         <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-8">
-            <h1 class="text-2xl font-semibold text-[var(--fg)]">
-                Page Behind Modal
-            </h1>
+            <h1 class="text-2xl font-semibold text-fg">Page Behind Modal</h1>
         </div>
         {#snippet modalContent()}
-            <p class="text-sm text-[var(--fg-muted)]">
+            <p class="text-sm text-fg-muted">
                 Are you sure you want to proceed with this action?
             </p>
         {/snippet}
@@ -136,10 +130,8 @@
         ]}
     >
         <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8 py-8">
-            <h1 class="text-2xl font-semibold text-[var(--fg)]">
-                Multiple Alerts
-            </h1>
-            <p class="mt-2 text-[var(--fg-muted)]">
+            <h1 class="text-2xl font-semibold text-fg">Multiple Alerts</h1>
+            <p class="mt-2 text-fg-muted">
                 Demonstrating stacked flash messages of different variants.
             </p>
         </div>

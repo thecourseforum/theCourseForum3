@@ -53,11 +53,11 @@
 
     <!-- Course Header -->
     <header class="mt-6">
-        <h1 class="text-3xl font-normal text-[var(--primary)] sm:text-4xl">
+        <h1 class="text-3xl font-normal text-primary sm:text-4xl">
             {course.mnemonic}
             {course.number}
         </h1>
-        <p class="mt-1 text-lg text-[var(--fg-muted)]">
+        <p class="mt-1 text-lg text-fg-muted">
             {course.title}
         </p>
     </header>
@@ -65,28 +65,26 @@
     <!-- Course Description -->
     {#if course.description}
         <Card class="mt-8" padding="sm">
-            <h2 class="text-lg font-semibold text-[var(--fg)]">
-                Course Description
-            </h2>
+            <h2 class="text-lg font-semibold text-fg">Course Description</h2>
 
             {#if prerequisites || disciplines.length > 0}
                 <div class="mt-3 flex flex-col gap-3">
                     {#if prerequisites}
                         <div>
-                            <span class="text-sm font-medium text-[var(--fg)]"
+                            <span class="text-sm font-medium text-fg"
                                 >Prerequisites</span
                             >
-                            <p class="text-sm text-[var(--fg-muted)]">
+                            <p class="text-sm text-fg-muted">
                                 {prerequisites}
                             </p>
                         </div>
                     {/if}
                     {#if disciplines.length > 0}
                         <div>
-                            <span class="text-sm font-medium text-[var(--fg)]"
+                            <span class="text-sm font-medium text-fg"
                                 >Disciplines</span
                             >
-                            <p class="text-sm text-[var(--fg-muted)]">
+                            <p class="text-sm text-fg-muted">
                                 {disciplines.join(", ")}
                             </p>
                         </div>
@@ -94,7 +92,7 @@
                 </div>
             {/if}
 
-            <p class="mt-3 text-sm leading-relaxed text-[var(--fg-muted)]">
+            <p class="mt-3 text-sm leading-relaxed text-fg-muted">
                 {course.description}
             </p>
         </Card>
@@ -103,7 +101,7 @@
     <!-- Instructors -->
     <section class="mt-8" aria-label="Instructors">
         <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-[var(--fg)]">Instructors</h2>
+            <h2 class="text-lg font-semibold text-fg">Instructors</h2>
             <RecencyToggle
                 options={recencyOptions}
                 selected={data.latestOnly ? "true" : "false"}
@@ -136,10 +134,10 @@
             </div>
         {:else}
             <Card class="mt-6 text-center" padding="lg">
-                <h3 class="text-base font-semibold text-[var(--fg)]">
+                <h3 class="text-base font-semibold text-fg">
                     No instructors this semester
                 </h3>
-                <p class="mt-1 text-sm text-[var(--fg-muted)]">
+                <p class="mt-1 text-sm text-fg-muted">
                     This course isn't being taught this semester. Try viewing
                     the last 5 years.
                 </p>
