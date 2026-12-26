@@ -5,6 +5,7 @@ import prettier from "eslint-config-prettier";
 import { fileURLToPath } from "node:url";
 import { includeIgnoreFile } from "@eslint/compat";
 import js from "@eslint/js";
+import betterTailwindcss from "eslint-plugin-better-tailwindcss";
 import svelte from "eslint-plugin-svelte";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
@@ -12,6 +13,16 @@ import ts from "typescript-eslint";
 import svelteConfig from "./svelte.config.js";
 
 const gitignorePath = fileURLToPath(new URL("./.gitignore", import.meta.url));
+
+const tailwindEntryPoint = fileURLToPath(
+    new URL("./src/app.css", import.meta.url),
+);
+
+const classMatchers = [
+    { type: "strings" },
+    { type: "objectKeys" },
+    { type: "objectValues", path: "^(?!.*iconName$).*$" },
+];
 
 export default defineConfig(
     includeIgnoreFile(gitignorePath),
@@ -32,6 +43,54 @@ export default defineConfig(
             "@typescript-eslint/no-unused-vars": [
                 "error",
                 { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+            ],
+        },
+    },
+    {
+        files: ["src/**/*.svelte", "src/**/*.ts"],
+        plugins: { "better-tailwindcss": betterTailwindcss },
+        settings: {
+            "better-tailwindcss": {
+                entryPoint: tailwindEntryPoint,
+                selectors: {
+                    extends: [
+                        {
+                            kind: "variable",
+                            name: "^(\\w*[cC]lass(es)?|\\w*[sS]tyles)$",
+                            match: classMatchers,
+                        },
+                        {
+                            kind: "attribute",
+                            name: "^(class|\\w+Class)$",
+                            match: classMatchers,
+                        },
+                    ],
+                },
+            },
+        },
+        rules: {
+            "better-tailwindcss/no-unknown-classes": [
+                "error",
+                {
+                    ignore: [
+                        "^animate-modal-in$",
+                        "^marquee-(track|viewport)$",
+                        "^skeleton-shimmer$",
+                    ],
+                },
+            ],
+            "better-tailwindcss/no-restricted-classes": [
+                "error",
+                {
+                    restrict: [
+                        {
+                            pattern:
+                                "^(?!.*content-).*-(\\[.*var\\(--|\\((color:)?--)",
+                            message:
+                                "Use the Tailwind name from src/app.css, such as text-fg-muted.",
+                        },
+                    ],
+                },
             ],
         },
     },
