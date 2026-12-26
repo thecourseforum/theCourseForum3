@@ -62,7 +62,7 @@
         {#if dismissible}
             <button
                 type="button"
-                class="shrink-0 p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                class="shrink-0 p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 aria-label="Dismiss alert"
                 onclick={() => (dismissed = true)}
             >

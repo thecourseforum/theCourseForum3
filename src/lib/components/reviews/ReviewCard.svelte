@@ -122,37 +122,35 @@
 </script>
 
 <article
-    class="@container min-w-0 wrap-anywhere bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl shadow-sm p-6 mb-4 flex flex-col gap-4"
+    class="@container min-w-0 wrap-anywhere bg-bg-elevated border border-border rounded-2xl shadow-sm p-6 mb-4 flex flex-col gap-4"
     aria-label="Review by {review.authorName}"
 >
     <!-- Header: semester, grade, average badge -->
     <header class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <span class="font-medium text-[var(--fg)]">{review.authorName}</span>
-        <span class="text-[var(--fg-muted)]">{review.semester}</span>
+        <span class="font-medium text-fg">{review.authorName}</span>
+        <span class="text-fg-muted">{review.semester}</span>
         {#if subjectLink}
             <a
                 href={subjectLink.href}
-                class="text-[var(--primary)] hover:underline font-medium"
+                class="text-primary hover:underline font-medium"
             >
                 {subjectLink.label}
             </a>
         {/if}
         {#if review.grade}
-            <span class="text-[var(--fg-muted)]">Grade: {review.grade}</span>
+            <span class="text-fg-muted">Grade: {review.grade}</span>
         {/if}
         {#if averageRating}
             <div class="ml-auto flex items-center gap-1.5">
-                <span class="font-semibold text-[var(--fg)]"
-                    >{averageRating}</span
-                >
-                <span class="text-[var(--fg-muted)] text-xs">Average</span>
+                <span class="font-semibold text-fg">{averageRating}</span>
+                <span class="text-fg-muted text-xs">Average</span>
             </div>
         {/if}
     </header>
 
     <!-- Body text -->
     {#if review.text}
-        <p class="text-sm text-[var(--fg)] leading-relaxed whitespace-pre-line">
+        <p class="text-sm text-fg leading-relaxed whitespace-pre-line">
             {review.text}
         </p>
     {/if}
@@ -164,11 +162,10 @@
         >
             {#each categories as cat, i (i)}
                 <div class="flex items-baseline gap-2">
-                    <span
-                        class="text-[var(--fg-muted)] text-xs uppercase tracking-wide"
+                    <span class="text-fg-muted text-xs uppercase tracking-wide"
                         >{cat.label}</span
                     >
-                    <span class="text-sm font-semibold text-[var(--fg)]">
+                    <span class="text-sm font-semibold text-fg">
                         {cat.value?.toFixed(1)}
                     </span>
                 </div>
@@ -178,7 +175,7 @@
 
     <!-- Footer: votes + date + owned actions -->
     <footer
-        class="flex flex-wrap gap-2 items-center justify-between pt-4 border-t border-[var(--border)]"
+        class="flex flex-wrap gap-2 items-center justify-between pt-4 border-t border-border"
     >
         <VoteButtons
             reviewId={review.id}
@@ -191,8 +188,8 @@
             {#if isOwned && onDelete}
                 <button
                     type="button"
-                    class="inline-flex items-center gap-1.5 text-sm text-[var(--danger)] hover:bg-red-500/10 rounded px-2 py-1 transition-colors duration-150
-                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                    class="inline-flex items-center gap-1.5 text-sm text-danger hover:bg-red-500/10 rounded px-2 py-1 transition-colors duration-150
+                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     aria-label="Delete review"
                     onclick={handleDelete}
                 >
@@ -200,10 +197,7 @@
                     <span>Delete</span>
                 </button>
             {/if}
-            <time
-                class="text-[var(--fg-subtle)] text-xs"
-                datetime={review.createdAt}
-            >
+            <time class="text-fg-subtle text-xs" datetime={review.createdAt}>
                 {formattedDate}
             </time>
         </div>

@@ -51,7 +51,7 @@
 
 <Story name="OpenWithAllOptions">
     <div class="w-64">
-        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+        <p class="mb-2 text-xs text-fg-muted">
             Click the input to open the dropdown with all options visible.
         </p>
         <ComboDropdown
@@ -66,7 +66,7 @@
 
 <Story name="FilteredResults">
     <div class="w-64">
-        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+        <p class="mb-2 text-xs text-fg-muted">
             Type "math" or "cs" to see filtered results with mnemonic search.
         </p>
         <ComboDropdown
@@ -81,7 +81,7 @@
 
 <Story name="NoMatches">
     <div class="w-64">
-        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+        <p class="mb-2 text-xs text-fg-muted">
             Type something that does not match any option (e.g. "xyz").
         </p>
         <ComboDropdown
@@ -98,7 +98,7 @@
 
 <Story name="SubmitOnSelect">
     <div class="w-64">
-        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+        <p class="mb-2 text-xs text-fg-muted">
             Selecting an option will auto-submit the parent form.
         </p>
         <form

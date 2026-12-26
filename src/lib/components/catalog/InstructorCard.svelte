@@ -28,17 +28,17 @@
 
 <a
     {href}
-    class="group block rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 text-inherit no-underline transition-[border-color,box-shadow] duration-150 hover:border-[var(--fg-subtle)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+    class="group block rounded-xl border border-border bg-bg-elevated p-5 text-inherit no-underline transition-[border-color,box-shadow] duration-150 hover:border-fg-subtle hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     aria-label="Instructor {fullName}, last taught {semesterLastTaught}"
 >
     <div
         class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
     >
         <div class="min-w-0 flex-1">
-            <h3 class="truncate text-base font-semibold text-[var(--fg)]">
+            <h3 class="truncate text-base font-semibold text-fg">
                 {fullName}
             </h3>
-            <p class="mt-0.5 text-xs text-[var(--fg-muted)]">
+            <p class="mt-0.5 text-xs text-fg-muted">
                 {semesterLastTaught}
             </p>
 
@@ -50,7 +50,7 @@
                     {#each timeEntries as [section, sectionTimes] (section)}
                         {#each sectionTimes as time, i (i)}
                             <span
-                                class="rounded bg-[var(--bg-muted)] px-2 py-0.5 text-xs text-[var(--fg-muted)]"
+                                class="rounded bg-bg-muted px-2 py-0.5 text-xs text-fg-muted"
                                 >{time}</span
                             >
                         {/each}

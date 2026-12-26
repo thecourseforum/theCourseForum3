@@ -85,7 +85,7 @@ describe("CourseCard", () => {
 
         // Course code should be present but no semester text
         await expect.element(page.getByText("ENGR 1020")).toBeInTheDocument();
-        // The semester span (text-xs text-[var(--fg-muted)]) should not exist
+        // The semester span (text-xs text-fg-muted) should not exist
         const semesterSpans = screen.container.querySelectorAll("span.text-xs");
         expect(semesterSpans.length).toBe(0);
     });

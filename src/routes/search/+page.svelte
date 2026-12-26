@@ -70,11 +70,11 @@
 
 <PageContainer class="py-8">
     <div class="mb-6">
-        <h1 class="text-4xl font-normal text-[var(--fg)]">Search Results</h1>
+        <h1 class="text-4xl font-normal text-fg">Search Results</h1>
         {#if data.q}
-            <p class="mt-1 text-sm text-[var(--fg-muted)]">
-                Showing matches for <span
-                    class="font-medium text-[var(--primary)]">"{data.q}"</span
+            <p class="mt-1 text-sm text-fg-muted">
+                Showing matches for <span class="font-medium text-primary"
+                    >"{data.q}"</span
                 >
             </p>
         {/if}
@@ -91,10 +91,8 @@
         >
             {#if activeTab === "courses"}
                 <div class="mb-4">
-                    <h2 class="text-lg font-semibold text-[var(--fg)]">
-                        Courses
-                    </h2>
-                    <p class="text-sm text-[var(--fg-muted)]">
+                    <h2 class="text-lg font-semibold text-fg">Courses</h2>
+                    <p class="text-sm text-fg-muted">
                         {data.totalCourses} result{data.totalCourses === 1
                             ? ""
                             : "s"}
@@ -105,11 +103,11 @@
                         {#each groupedCourses as group (group.mnemonic)}
                             <section class="flex flex-col gap-3">
                                 <h3
-                                    class="border-b border-[var(--border)] pb-2 text-base font-semibold"
+                                    class="border-b border-border pb-2 text-base font-semibold"
                                 >
                                     <a
                                         href="/{group.mnemonic}"
-                                        class="text-[var(--primary)] hover:underline"
+                                        class="text-primary hover:underline"
                                     >
                                         {group.mnemonic}
                                     </a>
@@ -148,20 +146,18 @@
                     {/if}
                 {:else}
                     <Card class="text-center" padding="lg">
-                        <h3 class="text-base font-semibold text-[var(--fg)]">
+                        <h3 class="text-base font-semibold text-fg">
                             No courses matched your search.
                         </h3>
-                        <p class="mt-1 text-sm text-[var(--fg-muted)]">
+                        <p class="mt-1 text-sm text-fg-muted">
                             Try adjusting your filters or search terms.
                         </p>
                     </Card>
                 {/if}
             {:else if activeTab === "instructors"}
                 <div class="mb-4">
-                    <h2 class="text-lg font-semibold text-[var(--fg)]">
-                        Instructors
-                    </h2>
-                    <p class="text-sm text-[var(--fg-muted)]">
+                    <h2 class="text-lg font-semibold text-fg">Instructors</h2>
+                    <p class="text-sm text-fg-muted">
                         {data.results.instructors.length} result{data.results
                             .instructors.length === 1
                             ? ""
@@ -173,7 +169,7 @@
                         {#each data.results.instructors as instructor (instructor.id)}
                             <a
                                 href={instructor.href}
-                                class="rounded-md px-3 py-2 text-sm font-medium text-[var(--primary)] transition-colors hover:bg-[var(--bg-muted)] hover:underline"
+                                class="rounded-md px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-bg-muted hover:underline"
                             >
                                 {instructor.fullName}
                             </a>
@@ -181,20 +177,18 @@
                     </div>
                 {:else}
                     <Card class="text-center" padding="lg">
-                        <h3 class="text-base font-semibold text-[var(--fg)]">
+                        <h3 class="text-base font-semibold text-fg">
                             No professors matched your search.
                         </h3>
-                        <p class="mt-1 text-sm text-[var(--fg-muted)]">
+                        <p class="mt-1 text-sm text-fg-muted">
                             Try searching by last name.
                         </p>
                     </Card>
                 {/if}
             {:else if activeTab === "departments"}
                 <div class="mb-4">
-                    <h2 class="text-lg font-semibold text-[var(--fg)]">
-                        Departments
-                    </h2>
-                    <p class="text-sm text-[var(--fg-muted)]">
+                    <h2 class="text-lg font-semibold text-fg">Departments</h2>
+                    <p class="text-sm text-fg-muted">
                         {data.results.subdepartments.length} result{data.results
                             .subdepartments.length === 1
                             ? ""
@@ -206,24 +200,21 @@
                         {#each data.results.subdepartments as dept (dept.id)}
                             <a
                                 href={dept.href}
-                                class="flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-[var(--bg-muted)]"
+                                class="flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-bg-muted"
                             >
-                                <span
-                                    class="font-semibold text-[var(--primary)]"
+                                <span class="font-semibold text-primary"
                                     >{dept.mnemonic}</span
                                 >
-                                <span class="text-[var(--fg-muted)]"
-                                    >{dept.name}</span
-                                >
+                                <span class="text-fg-muted">{dept.name}</span>
                             </a>
                         {/each}
                     </div>
                 {:else}
                     <Card class="text-center" padding="lg">
-                        <h3 class="text-base font-semibold text-[var(--fg)]">
+                        <h3 class="text-base font-semibold text-fg">
                             No departments matched your search.
                         </h3>
-                        <p class="mt-1 text-sm text-[var(--fg-muted)]">
+                        <p class="mt-1 text-sm text-fg-muted">
                             Try searching for a specific course code.
                         </p>
                     </Card>
@@ -232,7 +223,7 @@
         </div>
     {:else}
         <Card class="text-center" padding="lg">
-            <p class="text-[var(--fg-muted)]">
+            <p class="text-fg-muted">
                 Enter a search term to find courses, instructors, and
                 departments.
             </p>

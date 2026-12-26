@@ -110,8 +110,8 @@ describe("RecencyToggle", () => {
         const buttons = screen.container.querySelectorAll("button");
         expect(buttons.length).toBe(2);
         // First button is selected - should have elevated bg class
-        expect(buttons[0]!.className).toContain("bg-[var(--bg-elevated)]");
+        expect(buttons[0]!.className).toContain("bg-bg-elevated");
         // Second button is not selected - should have muted text class
-        expect(buttons[1]!.className).toContain("text-[var(--fg-muted)]");
+        expect(buttons[1]!.className).toContain("text-fg-muted");
     });
 });

@@ -48,15 +48,12 @@
     aria-label="{mode === 'course' ? 'Course' : 'Club'} logistics"
 >
     <div class="flex flex-col gap-1.5">
-        <label
-            for="logistics-semester"
-            class="text-sm font-medium text-[var(--fg)]"
-        >
+        <label for="logistics-semester" class="text-sm font-medium text-fg">
             {mode === "club" ? "When did you join?" : "When did you take this?"}
         </label>
         <select
             id="logistics-semester"
-            class="h-10 w-full appearance-none rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 pr-8 text-sm text-[var(--fg)] transition focus:border-[var(--ring)] focus:outline-none focus:ring-3 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+            class="h-10 w-full appearance-none rounded border border-border bg-bg-elevated px-3 pr-8 text-sm text-fg transition focus:border-ring focus:outline-none focus:ring-3 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50"
             value={selectedSemester}
             onchange={handleSemesterChange}
             disabled={disabled || loading}
@@ -79,18 +76,18 @@
         <div class="flex flex-col gap-1.5">
             <label
                 for="logistics-instructor"
-                class="text-sm font-medium text-[var(--fg)]"
+                class="text-sm font-medium text-fg"
             >
                 Instructor
             </label>
             <div class="relative">
                 <select
                     id="logistics-instructor"
-                    class="h-10 w-full appearance-none rounded border text-sm transition focus:border-[var(--ring)] focus:outline-none focus:ring-3 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50 px-3 pr-8 {error
-                        ? 'border-[var(--danger)] bg-red-50 dark:bg-red-950/20'
-                        : 'border-[var(--border)] bg-[var(--bg-elevated)]'} {instructorDisabled
-                        ? 'text-[var(--fg-subtle)]'
-                        : 'text-[var(--fg)]'}"
+                    class="h-10 w-full appearance-none rounded border text-sm transition focus:border-ring focus:outline-none focus:ring-3 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50 px-3 pr-8 {error
+                        ? 'border-danger bg-red-50 dark:bg-red-950/20'
+                        : 'border-border bg-bg-elevated'} {instructorDisabled
+                        ? 'text-fg-subtle'
+                        : 'text-fg'}"
                     value={selectedInstructor}
                     onchange={handleInstructorChange}
                     disabled={instructorDisabled}
@@ -125,7 +122,7 @@
                         aria-hidden="true"
                     >
                         <span
-                            class="block h-4 w-4 animate-spin rounded-full border-2 border-[var(--fg-subtle)] border-t-transparent"
+                            class="block h-4 w-4 animate-spin rounded-full border-2 border-fg-subtle border-t-transparent"
                         ></span>
                     </span>
                 {/if}
@@ -133,7 +130,7 @@
             {#if error}
                 <p
                     id="logistics-instructor-error"
-                    class="text-xs text-[var(--danger)]"
+                    class="text-xs text-danger"
                     role="alert"
                 >
                     {error}

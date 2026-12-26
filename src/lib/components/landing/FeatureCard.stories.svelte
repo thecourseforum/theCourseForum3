@@ -20,7 +20,7 @@
 
 {#snippet hoverTemplate(args: Args)}
     <div class="max-w-sm">
-        <p class="mb-2 text-sm text-[var(--fg-muted)]">
+        <p class="mb-2 text-sm text-fg-muted">
             Hover over the card to see the hover state:
         </p>
         <FeatureCard {...args} />

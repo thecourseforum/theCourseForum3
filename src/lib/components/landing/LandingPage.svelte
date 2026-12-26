@@ -44,12 +44,12 @@
             />
             <div class="text-left">
                 <h1
-                    class="text-4xl font-semibold tracking-tight text-[var(--fg)] max-[480px]:text-3xl sm:text-5xl"
+                    class="text-4xl font-semibold tracking-tight text-fg max-[480px]:text-3xl sm:text-5xl"
                 >
                     theCourseForum
                 </h1>
                 <p
-                    class="text-lg leading-relaxed text-[var(--fg-muted)] max-[480px]:text-sm md:text-xl"
+                    class="text-lg leading-relaxed text-fg-muted max-[480px]:text-sm md:text-xl"
                 >
                     connecting you to the {modeNoun}s you love.
                 </p>

@@ -78,12 +78,12 @@ describe("AboutTabs", () => {
 
         const sponsorsTab = screen.container.querySelector("#tab-sponsors");
         expect(sponsorsTab).not.toBeNull();
-        expect(sponsorsTab!.className).toContain("bg-[var(--bg-elevated)]");
+        expect(sponsorsTab!.className).toContain("bg-bg-elevated");
         expect(sponsorsTab!.className).toContain("shadow-sm");
 
         const historyTab = screen.container.querySelector("#tab-history");
-        expect(historyTab!.className).toContain("text-[var(--fg-muted)]");
-        expect(historyTab!.className).not.toContain("bg-[var(--bg-elevated)]");
+        expect(historyTab!.className).toContain("text-fg-muted");
+        expect(historyTab!.className).not.toContain("bg-bg-elevated");
     });
 
     it("has tablist role on the container", async () => {

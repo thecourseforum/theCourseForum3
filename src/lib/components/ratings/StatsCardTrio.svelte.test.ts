@@ -81,9 +81,7 @@ describe("StatsCardTrio", () => {
         });
 
         // High rating (>=4.0) should get success color
-        const successEls = screen.container.querySelectorAll(
-            ".text-\\[var\\(--success\\)\\]",
-        );
+        const successEls = screen.container.querySelectorAll(".text-success");
         // rating 4.7 = success, difficulty 2.1 = success, gpa 3.85 = success
         expect(successEls.length).toBe(3);
     });

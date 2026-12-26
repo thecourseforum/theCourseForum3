@@ -51,13 +51,13 @@
 <section aria-label="Browse results" class="flex flex-col gap-8">
     {#if isEmpty}
         <div
-            class="flex flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-6 py-16 text-center"
+            class="flex flex-col items-center justify-center gap-2 rounded-xl border border-border bg-bg-elevated px-6 py-16 text-center"
         >
-            <h2 class="text-lg font-semibold text-[var(--fg)]">{emptyTitle}</h2>
-            <p class="text-sm text-[var(--fg-muted)]">{emptyDescription}</p>
+            <h2 class="text-lg font-semibold text-fg">{emptyTitle}</h2>
+            <p class="text-sm text-fg-muted">{emptyDescription}</p>
         </div>
     {:else}
-        <p class="text-sm text-[var(--fg-muted)]">
+        <p class="text-sm text-fg-muted">
             {total} course{total === 1 ? "" : "s"} found
         </p>
 
@@ -66,12 +66,9 @@
             <div class="flex flex-col gap-4">
                 {#if showGroupHeadings}
                     <h2
-                        class="border-b border-[var(--border)] pb-2 text-base font-semibold text-[var(--fg)]"
+                        class="border-b border-border pb-2 text-base font-semibold text-fg"
                     >
-                        <a
-                            href="/{key}"
-                            class="text-[var(--primary)] hover:underline"
-                        >
+                        <a href="/{key}" class="text-primary hover:underline">
                             {dept.subdeptName}
                         </a>
                     </h2>

@@ -16,6 +16,8 @@ This is authored into `src/app.css`. Key facts for component authors:
 
 ### Semantic vars (use these in components)
 
+Write them as normal Tailwind colors: `--fg-muted` is `text-fg-muted`, `--border` is `border-border`.
+
 | var                                | light                        | dark                         | role                 |
 | ---------------------------------- | ---------------------------- | ---------------------------- | -------------------- |
 | `--bg`                             | #f8f8f8                      | stone-950                    | page bg              |

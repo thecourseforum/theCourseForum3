@@ -24,7 +24,7 @@
     {#snippet template(args: StoryArgs)}
         <div class="relative w-80">
             <AutocompleteDropdown {...args} />
-            <p class="text-sm text-[var(--fg-muted)]">
+            <p class="text-sm text-fg-muted">
                 Dropdown is hidden (visible=false)
             </p>
         </div>

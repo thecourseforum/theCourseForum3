@@ -43,7 +43,7 @@
     <Breadcrumb items={breadcrumbItems} />
 
     <div class="flex items-center justify-between">
-        <h1 class="text-3xl font-normal text-[var(--fg)]">
+        <h1 class="text-3xl font-normal text-fg">
             {data.department.name}
         </h1>
         <RecencyToggle
@@ -53,7 +53,7 @@
         />
     </div>
 
-    <p class="text-sm text-[var(--fg-muted)]">
+    <p class="text-sm text-fg-muted">
         {data.total} course{data.total === 1 ? "" : "s"} found
     </p>
 

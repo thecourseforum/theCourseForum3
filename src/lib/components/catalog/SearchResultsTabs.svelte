@@ -53,17 +53,17 @@
                 aria-selected={tab.id === activeTab}
                 aria-controls="tabpanel-{tab.id}"
                 tabindex={tab.id === activeTab ? 0 : -1}
-                class="inline-flex shrink-0 items-center gap-2 rounded-lg border bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium whitespace-nowrap transition-[color,border-color,background-color] duration-150
+                class="inline-flex shrink-0 items-center gap-2 rounded-lg border bg-bg-elevated px-4 py-2 text-sm font-medium whitespace-nowrap transition-[color,border-color,background-color] duration-150
                     {tab.id === activeTab
-                    ? 'border-[var(--primary)] text-[var(--primary)] bg-blue-50 dark:bg-blue-900/10'
-                    : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--fg-subtle)]'}
-                    cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                    ? 'border-primary text-primary bg-blue-50 dark:bg-blue-900/10'
+                    : 'border-border text-fg-muted hover:text-fg hover:border-fg-subtle'}
+                    cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 onclick={() => handleClick(tab.id)}
                 onkeydown={(e) => handleKeydown(e, i)}
             >
                 <span>{tab.label}</span>
                 <span
-                    class="inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 text-xs font-semibold rounded-full bg-[var(--bg-muted)] text-[var(--fg)]"
+                    class="inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 text-xs font-semibold rounded-full bg-bg-muted text-fg"
                     aria-label="{tab.count} results"
                 >
                     {tab.count.toLocaleString()}

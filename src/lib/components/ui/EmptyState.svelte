@@ -18,19 +18,19 @@
 </script>
 
 <div
-    class="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border)] px-6 py-16 text-center"
+    class="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-16 text-center"
     role="status"
 >
     {#if icon}
-        <div class="mb-4 text-[var(--fg-subtle)]">
+        <div class="mb-4 text-fg-subtle">
             <Icon name={icon} size={48} ariaHidden={true} />
         </div>
     {/if}
 
-    <h3 class="text-lg font-semibold text-[var(--fg)]">{title}</h3>
+    <h3 class="text-lg font-semibold text-fg">{title}</h3>
 
     {#if description}
-        <p class="mt-2 max-w-md text-sm text-[var(--fg-muted)]">
+        <p class="mt-2 max-w-md text-sm text-fg-muted">
             {description}
         </p>
     {/if}

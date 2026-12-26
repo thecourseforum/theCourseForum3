@@ -6,10 +6,10 @@ are **matches**. Remaining gaps are concentrated on the course + course-instruct
 ## Course page (`/[mnemonic]/[number]`) — tcf2: course/course.html + course.css
 
 1. **Course-code heading is BLUE** in tcf2 (`color: var(--primary)`, the blue-500). Ours renders it
-   in default `--fg` (black/near-black). Fix: make the `<h1>` course code blue (text-[var(--primary)]).
+   in default `--fg` (black/near-black). Fix: make the `<h1>` course code blue (text-primary).
 2. **Course Description is wrapped in a bordered/elevated card** in tcf2 (white card, border, radius, padding).
    Ours renders the description as bare text with no card. Fix: wrap the description section in
-   bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl p-5.
+   bg-bg-elevated border border-border rounded-xl p-5.
 3. **Real description prose missing** — ours shows the placeholder line "CS 2100: Data Structures and Algorithms 1"
    instead of the actual `course.description` text (tcf2 shows the full paragraph incl. "A second course in computing…").
    Fix: render `course.description` (the load fn must return it; verify the query selects description).

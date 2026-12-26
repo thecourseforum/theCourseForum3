@@ -293,13 +293,13 @@ src/lib/types/components.ts
 
 ### Design Token Consumption
 
-Components use Tailwind v4 utility classes that reference the semantic custom properties defined in `src/app.css`:
+The semantic colors in `src/app.css` are registered with Tailwind in its `@theme inline` block, so use them like any built-in color:
 
-- **Background**: `bg-[var(--bg)]`, `bg-[var(--bg-elevated)]`, `bg-[var(--bg-muted)]`
-- **Text**: `text-[var(--fg)]`, `text-[var(--fg-muted)]`, `text-[var(--fg-subtle)]`
-- **Border**: `border-[var(--border)]`
-- **Focus ring**: `ring-[var(--ring)]`
-- **Status colors**: `text-[var(--success)]`, `text-[var(--warning)]`, `text-[var(--danger)]`
+- **Background**: `bg-bg`, `bg-bg-elevated`, `bg-bg-muted`
+- **Text**: `text-fg`, `text-fg-muted`, `text-fg-subtle`
+- **Border**: `border-border`
+- **Focus ring**: `ring-ring`
+- **Status colors**: `text-success`, `text-warning`, `text-danger`
 - **Dark mode**: Use the `dark:` variant (auto-mapped to `[data-theme="dark"]`). Only override when semantic vars do not suffice.
 
 Prefer Tailwind's built-in stone/blue/orange/green/yellow/red scales where the mapping is 1:1 with the design tokens doc. Use `bg-white dark:bg-stone-900` over raw hex only when referencing the exact --bg-elevated token.
@@ -311,7 +311,7 @@ export function getRatingColorClass(
     value: number | null,
     scale: "rating" | "difficulty" | "gpa",
 ): string {
-    if (value === null) return "text-[var(--fg-subtle)]";
+    if (value === null) return "text-fg-subtle";
     // rating/gpa: >=4.0 success, >=3.0 warning, <3.0 danger
     // difficulty: <=2.5 success, <=3.5 warning, >3.5 danger
     // gpa: >=3.7 success, >=3.4 warning, <3.4 danger
@@ -409,7 +409,7 @@ Title pattern: `{directory}/{ComponentName}` (e.g., `ratings/RatingStat`, `catal
 
 ### Accessibility Requirements
 
-1. **Focus management**: All interactive elements must have visible `focus-visible` ring (`ring-2 ring-[var(--ring)] ring-offset-2`).
+1. **Focus management**: All interactive elements must have visible `focus-visible` ring (`ring-2 ring-ring ring-offset-2`).
 2. **ARIA labels**: Buttons with only icons require `aria-label`. Dropdowns use `aria-expanded`, `aria-haspopup`. Modals use `aria-modal`, `aria-labelledby`, and focus trap.
 3. **Keyboard navigation**: Dropdowns/ComboDropdown support ArrowUp/ArrowDown/Enter/Escape. Pagination supports Tab focus. Modal traps focus.
 4. **Semantic HTML**: Use `<nav>` for breadcrumbs/pagination, `<article>` for review cards, `<button>` for actions, `<a>` for navigation, `<dialog>` or `role="dialog"` for modals.

@@ -39,7 +39,7 @@
     >
         {formattedValue}
     </span>
-    <span class="text-sm font-medium text-[var(--fg-muted)]">
+    <span class="text-sm font-medium text-fg-muted">
         {label}
     </span>
 </Card>

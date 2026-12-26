@@ -57,7 +57,7 @@
     }}
 >
     {#snippet template(args: StoryArgs)}
-        <div class="flex justify-center bg-[var(--bg)] p-12">
+        <div class="flex justify-center bg-bg p-12">
             <SearchBar {...args} />
         </div>
     {/snippet}
@@ -74,7 +74,7 @@
     }}
 >
     {#snippet template(args: StoryArgs)}
-        <div class="flex justify-center bg-[var(--bg)] p-12">
+        <div class="flex justify-center bg-bg p-12">
             <SearchBar {...args} />
         </div>
     {/snippet}
@@ -93,7 +93,7 @@
 >
     {#snippet template(args: StoryArgs)}
         <div class="flex items-center gap-4 p-4">
-            <span class="text-sm text-[var(--fg-muted)]">Filter:</span>
+            <span class="text-sm text-fg-muted">Filter:</span>
             <div class="w-64">
                 <SearchBar {...args} />
             </div>

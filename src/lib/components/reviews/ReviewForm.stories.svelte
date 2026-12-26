@@ -110,7 +110,7 @@
                 initialCourse={mockCourse}
                 {...baseUrls}
             />
-            <p class="mt-4 text-xs text-[var(--fg-muted)]">
+            <p class="mt-4 text-xs text-fg-muted">
                 Click "Submit Review" without completing logistics/ratings to
                 see validation errors.
             </p>

@@ -123,8 +123,7 @@
         ),
     );
 
-    const inputClass =
-        "h-9 bg-[var(--bg-muted)] text-[var(--fg)] placeholder-[var(--fg-subtle)]";
+    const inputClass = "h-9 bg-bg-muted text-fg placeholder-fg-subtle";
 
     function toggleDay(value: string) {
         const next = new SvelteSet(selectedDaysSet);
@@ -184,7 +183,7 @@
     <form
         {action}
         method="GET"
-        class="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6"
+        class="space-y-4 rounded-xl border border-border bg-bg-elevated p-6"
         aria-label="Advanced course search"
         onsubmit={handleSubmit}
         oninput={(event) => {
@@ -229,7 +228,7 @@
                         step="0.1"
                         aria-invalid={fieldProps.invalid}
                         aria-describedby={fieldProps.describedBy}
-                        class="h-9 w-full rounded border border-[var(--border)] bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/15"
+                        class="h-9 w-full rounded border border-border bg-bg-muted px-3 text-sm text-fg placeholder-fg-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/15"
                     />
                 {/snippet}
             </Field>
@@ -273,7 +272,7 @@
         <div>
             <button
                 type="button"
-                class="inline-flex items-center gap-1 rounded text-sm font-medium text-[var(--primary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                class="inline-flex items-center gap-1 rounded text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 aria-expanded={advancedOpen}
                 aria-controls="advanced-filters"
                 onclick={() => (advancedOpen = !advancedOpen)}
@@ -348,13 +347,11 @@
                                 placeholder="Min"
                                 class="h-9 w-full rounded border {unitsError
                                     ? 'border-red-500'
-                                    : 'border-[var(--border)]'} bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] {unitsError
+                                    : 'border-border'} bg-bg-muted px-3 text-sm text-fg placeholder-fg-subtle {unitsError
                                     ? 'focus:border-red-500'
-                                    : 'focus:border-[var(--primary)]'} focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/15"
+                                    : 'focus:border-primary'} focus:outline-none focus:ring-2 focus:ring-ring/15"
                             />
-                            <span class="text-sm text-[var(--fg-muted)]"
-                                >&ndash;</span
-                            >
+                            <span class="text-sm text-fg-muted">&ndash;</span>
                             <input
                                 type="text"
                                 name="units_max"
@@ -365,9 +362,9 @@
                                 placeholder="Max"
                                 class="h-9 w-full rounded border {unitsError
                                     ? 'border-red-500'
-                                    : 'border-[var(--border)]'} bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] {unitsError
+                                    : 'border-border'} bg-bg-muted px-3 text-sm text-fg placeholder-fg-subtle {unitsError
                                     ? 'focus:border-red-500'
-                                    : 'focus:border-[var(--primary)]'} focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/15"
+                                    : 'focus:border-primary'} focus:outline-none focus:ring-2 focus:ring-ring/15"
                             />
                         </div>
                     {/snippet}
@@ -385,7 +382,7 @@
 
                 <Field id="open-sections" label="Open Sections">
                     <label
-                        class="inline-flex h-9 cursor-pointer items-center gap-2 text-sm text-[var(--fg)]"
+                        class="inline-flex h-9 cursor-pointer items-center gap-2 text-sm text-fg"
                     >
                         <input
                             id="open-sections"
@@ -393,7 +390,7 @@
                             name="open_sections"
                             checked={openSections}
                             onchange={() => (openSections = !openSections)}
-                            class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
+                            class="h-4 w-4 rounded border-border text-primary focus:ring-ring"
                         />
                         <span>Open sections only</span>
                     </label>
@@ -409,13 +406,13 @@
                 <div class="flex flex-wrap gap-3">
                     {#each disciplineOpts as opt (opt.value)}
                         <label
-                            class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-[var(--fg)]"
+                            class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-fg"
                         >
                             <input
                                 type="checkbox"
                                 checked={selectedDisciplinesSet.has(opt.value)}
                                 onchange={() => toggleDiscipline(opt.value)}
-                                class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
+                                class="h-4 w-4 rounded border-border text-primary focus:ring-ring"
                             />
                             <span>{opt.label}</span>
                         </label>
@@ -429,13 +426,13 @@
                     <div class="flex flex-wrap gap-3">
                         {#each daysChoices as [value, label] (value)}
                             <label
-                                class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-[var(--fg)]"
+                                class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-fg"
                             >
                                 <input
                                     type="checkbox"
                                     checked={selectedDaysSet.has(value)}
                                     onchange={() => toggleDay(value)}
-                                    class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
+                                    class="h-4 w-4 rounded border-border text-primary focus:ring-ring"
                                 />
                                 <span>{label}</span>
                             </label>
@@ -452,9 +449,9 @@
                                 : undefined}
                             type="time"
                             bind:value={startTime}
-                            labelClass="text-xs text-[var(--fg-muted)]"
+                            labelClass="text-xs text-fg-muted"
                             contentClass="space-y-1"
-                            inputClass="h-9 bg-[var(--bg-muted)] text-[var(--fg)] px-2"
+                            inputClass="h-9 bg-bg-muted text-fg px-2"
                         />
                         <FormField
                             id="id_end_time"
@@ -466,9 +463,9 @@
                                 : undefined}
                             type="time"
                             bind:value={endTime}
-                            labelClass="text-xs text-[var(--fg-muted)]"
+                            labelClass="text-xs text-fg-muted"
                             contentClass="space-y-1"
-                            inputClass="h-9 bg-[var(--bg-muted)] text-[var(--fg)] px-2"
+                            inputClass="h-9 bg-bg-muted text-fg px-2"
                         />
                     </div>
                 </div>
@@ -478,14 +475,14 @@
         <div class="flex items-center gap-3 pt-2">
             <button
                 type="submit"
-                class="rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--primary)]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
                 Search Classes
             </button>
             <a
                 href={action}
                 onclick={clearFilters}
-                class="rounded-lg px-4 py-2 text-sm font-medium text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--fg)]"
+                class="rounded-lg px-4 py-2 text-sm font-medium text-fg-muted transition-colors hover:bg-bg-muted hover:text-fg"
             >
                 Clear
             </a>

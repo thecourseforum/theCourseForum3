@@ -23,7 +23,7 @@
 
     let classes = $derived(
         [
-            "rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]",
+            "rounded-2xl border border-border bg-bg-elevated",
             paddingClasses[padding],
             shadow ? "shadow-sm" : "",
             className,

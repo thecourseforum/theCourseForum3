@@ -49,7 +49,7 @@
         {#if isAuthenticated}
             <h1
                 id="profile-page-heading"
-                class="mb-6 text-2xl font-semibold text-[var(--fg)]"
+                class="mb-6 text-2xl font-semibold text-fg"
             >
                 My Profile
             </h1>
@@ -76,11 +76,11 @@
             <div class="py-16 text-center">
                 <h1
                     id="profile-page-heading"
-                    class="mb-2 text-2xl font-semibold text-[var(--fg)]"
+                    class="mb-2 text-2xl font-semibold text-fg"
                 >
                     Profile
                 </h1>
-                <p class="text-sm text-[var(--fg-muted)]">
+                <p class="text-sm text-fg-muted">
                     Please sign in to view your profile.
                 </p>
             </div>

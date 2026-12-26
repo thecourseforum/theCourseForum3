@@ -24,7 +24,7 @@
 >
     {#snippet template(args: PaginationProps)}
         <div class="p-4 font-sans">
-            <p class="text-sm text-[var(--fg-muted)]">
+            <p class="text-sm text-fg-muted">
                 Single page: pagination is hidden (nothing renders).
             </p>
             <Pagination {...args} />

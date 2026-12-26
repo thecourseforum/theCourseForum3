@@ -13,7 +13,7 @@
 </script>
 
 <div
-    class="flex items-center divide-x divide-[var(--border)]"
+    class="flex items-center divide-x divide-border"
     role="group"
     aria-label="Rating statistics"
 >

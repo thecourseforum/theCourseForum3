@@ -16,7 +16,7 @@
     {#snippet template(args: StoryArgs)}
         <div class="flex items-center gap-2 p-4">
             <Icon {...args} />
-            <span class="text-sm text-[var(--fg-muted)]">Search</span>
+            <span class="text-sm text-fg-muted">Search</span>
         </div>
     {/snippet}
 </Story>
@@ -25,7 +25,7 @@
     {#snippet template(args: StoryArgs)}
         <div class="flex items-center gap-2 p-4">
             <Icon {...args} />
-            <span class="text-sm text-[var(--fg-muted)]">Users</span>
+            <span class="text-sm text-fg-muted">Users</span>
         </div>
     {/snippet}
 </Story>
@@ -34,7 +34,7 @@
     {#snippet template(args: StoryArgs)}
         <div class="flex items-center gap-2 p-4">
             <Icon {...args} />
-            <span class="text-sm text-[var(--fg-muted)]">ChevronDown</span>
+            <span class="text-sm text-fg-muted">ChevronDown</span>
         </div>
     {/snippet}
 </Story>
@@ -44,11 +44,11 @@
         <div class="flex items-center gap-4 p-4">
             <div class="flex items-center gap-2">
                 <Icon name="Moon" size="md" />
-                <span class="text-sm text-[var(--fg-muted)]">Moon</span>
+                <span class="text-sm text-fg-muted">Moon</span>
             </div>
             <div class="flex items-center gap-2">
                 <Icon name="Sun" size="md" />
-                <span class="text-sm text-[var(--fg-muted)]">Sun</span>
+                <span class="text-sm text-fg-muted">Sun</span>
             </div>
         </div>
     {/snippet}
@@ -71,23 +71,23 @@
         <div class="flex items-center gap-4 p-4">
             <div class="flex flex-col items-center gap-1">
                 <Icon name="Search" size="xs" />
-                <span class="text-xs text-[var(--fg-subtle)]">xs (12px)</span>
+                <span class="text-xs text-fg-subtle">xs (12px)</span>
             </div>
             <div class="flex flex-col items-center gap-1">
                 <Icon name="Search" size="sm" />
-                <span class="text-xs text-[var(--fg-subtle)]">sm (16px)</span>
+                <span class="text-xs text-fg-subtle">sm (16px)</span>
             </div>
             <div class="flex flex-col items-center gap-1">
                 <Icon name="Search" size="md" />
-                <span class="text-xs text-[var(--fg-subtle)]">md (20px)</span>
+                <span class="text-xs text-fg-subtle">md (20px)</span>
             </div>
             <div class="flex flex-col items-center gap-1">
                 <Icon name="Search" size="lg" />
-                <span class="text-xs text-[var(--fg-subtle)]">lg (24px)</span>
+                <span class="text-xs text-fg-subtle">lg (24px)</span>
             </div>
             <div class="flex flex-col items-center gap-1">
                 <Icon name="Search" size={32} />
-                <span class="text-xs text-[var(--fg-subtle)]">32px</span>
+                <span class="text-xs text-fg-subtle">32px</span>
             </div>
         </div>
     {/snippet}

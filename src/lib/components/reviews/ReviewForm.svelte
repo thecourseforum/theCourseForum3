@@ -405,7 +405,7 @@
 </script>
 
 <form
-    class="flex flex-col gap-8 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6"
+    class="flex flex-col gap-8 rounded-xl border border-border bg-bg-elevated p-6"
     aria-label="Write a review"
     onsubmit={handleSubmit}
     action={submitUrl}
@@ -413,7 +413,7 @@
 >
     <!-- Course picker / subject display -->
     <section class="flex flex-col gap-2">
-        <h2 class="text-lg font-semibold text-[var(--fg)]">
+        <h2 class="text-lg font-semibold text-fg">
             {#if mode === "course"}
                 {#if selectedCourse}
                     <span class="text-base">
@@ -431,7 +431,7 @@
         </h2>
 
         {#if mode === "course"}
-            <p class="text-sm text-[var(--fg-muted)]">
+            <p class="text-sm text-fg-muted">
                 {#if selectedCourse}
                     Need a different class? Search again below.
                 {:else}
@@ -447,7 +447,7 @@
                         handleCourseSearch(
                             (e.target as HTMLInputElement).value,
                         )}
-                    class="h-10 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15"
+                    class="h-10 w-full rounded border border-border bg-bg-elevated px-3 text-sm text-fg placeholder:text-fg-subtle focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/15"
                     aria-label="Search for a course"
                     autocomplete="off"
                 />
@@ -456,27 +456,27 @@
                         class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
                     >
                         <span
-                            class="block h-4 w-4 animate-spin rounded-full border-2 border-[var(--fg-subtle)] border-t-transparent"
+                            class="block h-4 w-4 animate-spin rounded-full border-2 border-fg-subtle border-t-transparent"
                         ></span>
                     </span>
                 {/if}
                 {#if courseSearchResults.length > 0}
                     <ul
-                        class="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded border border-[var(--border)] bg-[var(--bg-elevated)] shadow-lg"
+                        class="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded border border-border bg-bg-elevated shadow-lg"
                         role="listbox"
                     >
                         {#each courseSearchResults as course (course.id)}
                             <li role="option" aria-selected="false">
                                 <button
                                     type="button"
-                                    class="w-full cursor-pointer px-3 py-2 text-left text-sm hover:bg-[var(--bg-hover)]"
+                                    class="w-full cursor-pointer px-3 py-2 text-left text-sm hover:bg-bg-hover"
                                     onclick={() => selectCourse(course)}
                                 >
-                                    <span class="font-medium text-[var(--fg)]"
+                                    <span class="font-medium text-fg"
                                         >{course.mnemonic}
                                         {course.number}</span
                                     >
-                                    <span class="text-[var(--fg-muted)]">
+                                    <span class="text-fg-muted">
                                         — {course.title}</span
                                     >
                                 </button>
@@ -490,9 +490,7 @@
 
     <!-- Logistics (semester + instructor cascade) -->
     <section class="flex flex-col gap-3">
-        <h3
-            class="text-sm font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
-        >
+        <h3 class="text-sm font-semibold uppercase tracking-wide text-fg-muted">
             Logistics
         </h3>
         <ReviewLogisticsGrid
@@ -518,7 +516,7 @@
         >
             <label
                 for="review-text"
-                class="text-sm font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                class="text-sm font-semibold uppercase tracking-wide text-fg-muted"
             >
                 Your Review
             </label>
@@ -532,19 +530,16 @@
                 maxlength={5000}
                 rows={6}
                 aria-describedby="review-character-count"
-                class="min-h-24 w-full min-w-0 resize-y wrap-anywhere rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15 disabled:cursor-not-allowed disabled:opacity-50"
+                class="min-h-24 w-full min-w-0 resize-y wrap-anywhere rounded border border-border bg-bg-elevated px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/15 disabled:cursor-not-allowed disabled:opacity-50"
             ></textarea>
-            <span
-                id="review-character-count"
-                class="text-xs text-[var(--fg-muted)]"
-            >
+            <span id="review-character-count" class="text-xs text-fg-muted">
                 {characterCount} characters ·
                 {#if characterCount < 200}
-                    <span class="text-[var(--danger)]"
+                    <span class="text-danger"
                         >{200 - characterCount} more needed</span
                     >
                 {:else}
-                    <span class="text-[var(--success)]">Minimum met</span>
+                    <span class="text-success">Minimum met</span>
                 {/if}
             </span>
         </section>
@@ -556,7 +551,7 @@
                 : 'pointer-events-none opacity-40'}"
         >
             <h3
-                class="text-sm font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                class="text-sm font-semibold uppercase tracking-wide text-fg-muted"
             >
                 Ratings
             </h3>
@@ -599,7 +594,7 @@
                 : 'pointer-events-none opacity-40'}"
         >
             <h3
-                class="text-sm font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                class="text-sm font-semibold uppercase tracking-wide text-fg-muted"
             >
                 Weekly Hours
             </h3>
@@ -648,12 +643,12 @@
                 aria-label="Duplicate review warning"
             >
                 <div
-                    class="mx-4 w-full max-w-md rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-xl"
+                    class="mx-4 w-full max-w-md rounded-lg border border-border bg-bg-elevated p-6 shadow-xl"
                 >
-                    <h2 class="text-lg font-semibold text-[var(--fg)]">
+                    <h2 class="text-lg font-semibold text-fg">
                         Duplicate Review
                     </h2>
-                    <p class="mt-2 text-sm text-[var(--fg-muted)]">
+                    <p class="mt-2 text-sm text-fg-muted">
                         {duplicateWarning}
                     </p>
                     <div class="mt-4 flex justify-end">
@@ -673,7 +668,7 @@
         <!-- Validation errors -->
         {#if validationErrors.length > 0}
             <div
-                class="flex flex-col gap-1 rounded border border-[var(--danger)] bg-red-50 p-4 text-sm text-[var(--danger)] dark:bg-red-950/20"
+                class="flex flex-col gap-1 rounded border border-danger bg-red-50 p-4 text-sm text-danger dark:bg-red-950/20"
                 role="alert"
             >
                 {#each validationErrors as err, i (i)}

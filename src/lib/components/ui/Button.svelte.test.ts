@@ -13,7 +13,7 @@ describe("Button", () => {
         await expect.element(page.getByText("Click me")).toBeInTheDocument();
         const button = screen.container.querySelector("button");
         expect(button).not.toBeNull();
-        expect(button!.className).toContain("bg-[var(--primary)]");
+        expect(button!.classList).toContain("bg-primary");
         expect(button!.className).toContain("text-white");
     });
 

@@ -88,14 +88,14 @@
             class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
         >
             <div>
-                <h1 class="text-4xl font-normal text-[var(--fg)]">
+                <h1 class="text-4xl font-normal text-fg">
                     {instructor.fullName}
                 </h1>
                 {#if instructor.email}
-                    <p class="mt-1 text-[var(--fg-muted)]">
+                    <p class="mt-1 text-fg-muted">
                         <a
                             href="mailto:{instructor.email}"
-                            class="text-[var(--primary)] hover:underline"
+                            class="text-primary hover:underline"
                         >
                             {instructor.email}
                         </a>
@@ -148,7 +148,7 @@
             {#each subdeptEntries as group (group.subdepartmentName)}
                 <div class="mt-6">
                     <h2
-                        class="border-b-2 border-[var(--primary)] pb-2 text-xl font-semibold text-[var(--fg)]"
+                        class="border-b-2 border-primary pb-2 text-xl font-semibold text-fg"
                     >
                         {group.subdepartmentName}
                     </h2>
@@ -157,48 +157,42 @@
                             <li>
                                 <a
                                     href={course.href}
-                                    class="block rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-[var(--fg-subtle)] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                                    class="block rounded-xl border border-border bg-bg-elevated p-4 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-fg-subtle hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                                 >
                                     <div
                                         class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
                                     >
                                         <div>
-                                            <span
-                                                class="font-semibold text-[var(--fg)]"
-                                            >
+                                            <span class="font-semibold text-fg">
                                                 {course.mnemonic}
                                                 {course.number}
                                             </span>
-                                            <span
-                                                class="ml-2 text-[var(--fg-muted)]"
-                                            >
+                                            <span class="ml-2 text-fg-muted">
                                                 {course.title}
                                             </span>
                                         </div>
-                                        <span
-                                            class="text-sm text-[var(--fg-subtle)]"
-                                        >
+                                        <span class="text-sm text-fg-subtle">
                                             {course.semesterLastTaught}
                                         </span>
                                     </div>
                                     <div class="mt-2 flex gap-4 text-sm">
-                                        <span class="text-[var(--fg-subtle)]">
+                                        <span class="text-fg-subtle">
                                             Rating: {course.rating !== null
                                                 ? course.rating.toFixed(1)
                                                 : "N/A"}
                                         </span>
-                                        <span class="text-[var(--fg-subtle)]">
+                                        <span class="text-fg-subtle">
                                             Difficulty: {course.difficulty !==
                                             null
                                                 ? course.difficulty.toFixed(1)
                                                 : "N/A"}
                                         </span>
-                                        <span class="text-[var(--fg-subtle)]">
+                                        <span class="text-fg-subtle">
                                             GPA: {course.gpa !== null
                                                 ? course.gpa.toFixed(2)
                                                 : "N/A"}
                                         </span>
-                                        <span class="text-[var(--fg-subtle)]">
+                                        <span class="text-fg-subtle">
                                             {course.reviewCount}
                                             {course.reviewCount === 1
                                                 ? "review"
@@ -225,10 +219,8 @@
             {/if}
         {:else}
             <Card class="mt-6 text-center" padding="lg">
-                <h2 class="text-lg font-medium text-[var(--fg)]">
-                    No courses found
-                </h2>
-                <p class="mt-1 text-sm text-[var(--fg-muted)]">
+                <h2 class="text-lg font-medium text-fg">No courses found</h2>
+                <p class="mt-1 text-sm text-fg-muted">
                     This instructor hasn't taught any courses recently.
                 </p>
             </Card>

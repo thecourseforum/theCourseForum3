@@ -83,16 +83,14 @@
     ]);
 </script>
 
-<header
-    class="sticky top-0 z-200 border-b border-[var(--border)] bg-[var(--bg)]"
->
+<header class="sticky top-0 z-200 border-b border-border bg-bg">
     <PageContainer
         class="flex min-h-[calc(4rem-1px)] flex-wrap items-center gap-x-4 gap-y-2 max-md:py-2 md:flex-nowrap"
     >
         <!-- Logo -->
         <a
             href="/"
-            class="flex shrink-0 items-center gap-2 text-[var(--fg)] hover:opacity-80 transition-opacity"
+            class="flex shrink-0 items-center gap-2 text-fg hover:opacity-80 transition-opacity"
             aria-label="theCourseForum home"
         >
             <img src="/logo.svg" alt="" class="h-7 w-7" />
@@ -111,8 +109,8 @@
                     href={link.href}
                     class="rounded px-3 py-1.5 text-sm font-medium transition-colors duration-150
                         {link.active
-                        ? 'text-[var(--fg)] bg-[var(--bg-muted)]'
-                        : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-muted)]'}"
+                        ? 'text-fg bg-bg-muted'
+                        : 'text-fg-muted hover:text-fg hover:bg-bg-muted'}"
                     aria-current={link.active ? "page" : undefined}
                 >
                     {link.label}
@@ -160,41 +158,41 @@
             >
                 {#snippet trigger()}
                     <span
-                        class="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-semibold text-white"
+                        class="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white"
                     >
                         {initials}
                     </span>
                 {/snippet}
-                <div class="px-3 py-2 border-b border-[var(--border)]">
+                <div class="px-3 py-2 border-b border-border">
                     {#if displayName}
-                        <p class="text-sm font-medium text-[var(--fg)]">
+                        <p class="text-sm font-medium text-fg">
                             {displayName}
                         </p>
                     {/if}
-                    <p class="text-xs text-[var(--fg-muted)]">
+                    <p class="text-xs text-fg-muted">
                         {me.user?.email}
                     </p>
                 </div>
                 <a
                     href="/profile"
                     role="menuitem"
-                    class="block px-3 py-2 text-sm text-[var(--fg)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
+                    class="block px-3 py-2 text-sm text-fg rounded-md hover:bg-bg-muted transition-colors"
                 >
                     My Profile
                 </a>
                 <a
                     href="/profile/reviews"
                     role="menuitem"
-                    class="block px-3 py-2 text-sm text-[var(--fg)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
+                    class="block px-3 py-2 text-sm text-fg rounded-md hover:bg-bg-muted transition-colors"
                 >
                     My Reviews
                 </a>
-                <div class="border-t border-[var(--border)] mt-1 pt-1">
+                <div class="border-t border-border mt-1 pt-1">
                     <form method="post" action="/auth/logout">
                         <button
                             type="submit"
                             role="menuitem"
-                            class="w-full text-left block px-3 py-2 text-sm text-[var(--danger)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
+                            class="w-full text-left block px-3 py-2 text-sm text-danger rounded-md hover:bg-bg-muted transition-colors"
                         >
                             Sign Out
                         </button>
@@ -203,7 +201,7 @@
             </Dropdown>
         {:else}
             <span
-                class="m-2 hidden h-8 w-8 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-semibold text-white before:content-[var(--account-initials)] in-data-[account-loading=avatar]:flex"
+                class="m-2 hidden h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white before:content-[var(--account-initials)] in-data-[account-loading=avatar]:flex"
                 data-testid="saved-avatar"
                 aria-hidden="true"
             ></span>
@@ -220,8 +218,8 @@
         <!-- Mobile menu toggle -->
         <button
             type="button"
-            class="inline-flex items-center justify-center rounded p-2 text-[var(--fg-muted)] hover:bg-[var(--bg-muted)] md:hidden
-                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+            class="inline-flex items-center justify-center rounded p-2 text-fg-muted hover:bg-bg-muted md:hidden
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
             onclick={toggleMobileMenu}
@@ -233,7 +231,7 @@
     <!-- Mobile menu panel -->
     {#if mobileMenuOpen}
         <nav
-            class="border-b border-[var(--border)] bg-[var(--bg)] px-4 py-3 md:hidden"
+            class="border-b border-border bg-bg px-4 py-3 md:hidden"
             aria-label="Mobile navigation"
         >
             <div class="flex flex-col gap-1">
@@ -242,8 +240,8 @@
                         href={link.href}
                         class="rounded px-3 py-2 text-sm font-medium transition-colors
                             {link.active
-                            ? 'text-[var(--fg)] bg-[var(--bg-muted)]'
-                            : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-muted)]'}"
+                            ? 'text-fg bg-bg-muted'
+                            : 'text-fg-muted hover:text-fg hover:bg-bg-muted'}"
                         aria-current={link.active ? "page" : undefined}
                     >
                         {link.label}

@@ -41,9 +41,7 @@ describe("RatingStat", () => {
             colorScale: "rating",
         });
 
-        const valueEl = screen.container.querySelector(
-            ".text-\\[var\\(--success\\)\\]",
-        );
+        const valueEl = screen.container.querySelector(".text-success");
         expect(valueEl).not.toBeNull();
         expect(valueEl!.textContent?.trim()).toBe("4.5");
     });
@@ -55,9 +53,7 @@ describe("RatingStat", () => {
             colorScale: "difficulty",
         });
 
-        const valueEl = screen.container.querySelector(
-            ".text-\\[var\\(--danger\\)\\]",
-        );
+        const valueEl = screen.container.querySelector(".text-danger");
         expect(valueEl).not.toBeNull();
         expect(valueEl!.textContent?.trim()).toBe("4.0");
     });
