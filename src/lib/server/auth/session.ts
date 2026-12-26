@@ -138,11 +138,11 @@ export async function getSessionUser(
 
     // If ID token is invalid/expired but we have a refresh token, try refresh
     if (!claims && refreshToken) {
-        // We need the username for SECRET_HASH computation during refresh.
+        // We need the sub for SECRET_HASH computation during refresh.
         // Extract it from the expired token without verification (just decode).
-        const username = extractUsernameFromExpiredToken(idToken);
-        if (username) {
-            const result = await refreshTokens(refreshToken, username);
+        const sub = extractSubFromExpiredToken(idToken);
+        if (sub) {
+            const result = await refreshTokens(refreshToken, sub);
             if (result.ok) {
                 // Re-set cookies with new tokens
                 setSession(cookies, result.tokens);
@@ -240,13 +240,11 @@ export async function syncUserFromClaims(
 // ---------------------------------------------------------------------------
 
 /**
- * Decode (without verifying) an expired JWT to extract the email/username for refresh.
+ * Decode (without verifying) an expired JWT to extract the sub for refresh.
  * This is safe because we're only using it to compute SECRET_HASH for the refresh call;
  * the actual auth is handled by Cognito validating the refresh token.
  */
-function extractUsernameFromExpiredToken(
-    token: string | undefined,
-): string | null {
+function extractSubFromExpiredToken(token: string | undefined): string | null {
     if (!token) return null;
     try {
         const parts = token.split(".");
@@ -254,12 +252,7 @@ function extractUsernameFromExpiredToken(
         const payload = JSON.parse(
             Buffer.from(parts[1], "base64url").toString("utf-8"),
         );
-        // Cognito ID tokens have email in the claims
-        return (
-            (payload.email as string) ??
-            (payload["cognito:username"] as string) ??
-            null
-        );
+        return (payload.sub as string | undefined) ?? null;
     } catch {
         return null;
     }

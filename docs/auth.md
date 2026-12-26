@@ -158,4 +158,4 @@ src/lib/server/auth/
 
 ## SECRET_HASH
 
-When `COGNITO_CLIENT_SECRET` is configured (production), all SDK calls include a `SECRET_HASH` computed as `HMAC_SHA256(clientSecret, username + clientId)`. cognito-local typically doesn't require this.
+When `COGNITO_CLIENT_SECRET` is configured (production), all SDK calls include a `SECRET_HASH` computed as `HMAC_SHA256(clientSecret, username + clientId)`. The username is the email, except when refreshing tokens, where Cognito needs the user's `sub`. cognito-local typically doesn't require this.

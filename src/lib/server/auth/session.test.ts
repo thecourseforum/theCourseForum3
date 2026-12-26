@@ -22,6 +22,9 @@ const verifyIdToken = vi.hoisted(() => vi.fn());
 vi.mock("./verify.js", () => ({ verifyIdToken }));
 vi.mock("./config.js", () => ({ getAuthConfig: () => ({}) }));
 
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("./cognito.js", () => ({ refresh }));
+
 const { syncUserFromClaims, getSessionUser } = await import("./session.js");
 
 const existingRow = {
@@ -169,6 +172,36 @@ describe("getSessionUser", () => {
         const cookies = cookieJar();
         const user = await getSessionUser(cookies);
         expect(user?.id).toBe(7);
+        expect(cookies.delete).not.toHaveBeenCalled();
+    });
+
+    it("refreshes an expired session with the user's sub", async () => {
+        const payload = Buffer.from(
+            JSON.stringify({ sub: "user-sub", email: "abc1de@virginia.edu" }),
+        ).toString("base64url");
+        const stored: Record<string, string> = {
+            tcf_id_token: `header.${payload}.signature`,
+            tcf_refresh_token: "refresh-token",
+        };
+        const cookies = {
+            get: (name: string) => stored[name],
+            set: vi.fn(),
+            delete: vi.fn(),
+        } as unknown as import("@sveltejs/kit").Cookies;
+        verifyIdToken
+            .mockResolvedValueOnce(null)
+            .mockResolvedValueOnce(claims("abc1de@virginia.edu"));
+        refresh.mockResolvedValue({
+            ok: true,
+            tokens: {
+                idToken: "new-id",
+                accessToken: "new-access",
+                refreshToken: "refresh-token",
+            },
+        });
+
+        expect((await getSessionUser(cookies))?.id).toBe(7);
+        expect(refresh).toHaveBeenCalledWith("refresh-token", "user-sub");
         expect(cookies.delete).not.toHaveBeenCalled();
     });
 

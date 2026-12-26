@@ -27,12 +27,19 @@ export default $config({
         });
 
         const userPool = new sst.aws.CognitoUserPool("UserPool", {
-            aliases: ["email"],
+            usernames: ["email"],
             domain: `auth.${appDomain}`,
             triggers: {
                 // Only @virginia.edu accounts: the computing ID in the email
                 // is what links a Cognito user to their `users` row.
                 preSignUp: "src/functions/cognito-pre-signup.handler",
+            },
+            transform: {
+                userPool: (args) => {
+                    args.userAttributeUpdateSettings = {
+                        attributesRequireVerificationBeforeUpdates: ["email"],
+                    };
+                },
             },
         });
         // Component names are global within an SST app; keep this distinct
@@ -41,6 +48,10 @@ export default $config({
             transform: {
                 client: (args) => {
                     args.generateSecret = true;
+                    args.explicitAuthFlows = [
+                        "ALLOW_USER_PASSWORD_AUTH",
+                        "ALLOW_REFRESH_TOKEN_AUTH",
+                    ];
                 },
             },
         });
@@ -72,6 +83,9 @@ export default $config({
             link: [database, userPool, userPoolClient],
             environment: {
                 COGNITO_REGION: "us-east-1",
+                COGNITO_USER_POOL_ID: userPool.id,
+                COGNITO_CLIENT_ID: userPoolClient.id,
+                COGNITO_CLIENT_SECRET: userPoolClient.secret,
                 CACHE_PURGE_BACKEND: "cloudfront",
                 CLOUDFRONT_DISTRIBUTION_ID: router.distributionID,
                 SESSION_COOKIE_SECURE: "true",

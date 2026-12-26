@@ -348,14 +348,13 @@ export async function confirmForgotPassword(
 /**
  * Refresh tokens using a refresh token.
  * Note: REFRESH_TOKEN_AUTH uses the user's sub (from original sign-in) as username for SECRET_HASH.
- * The caller should pass the username/email that was used to sign in.
  */
 export async function refresh(
     refreshToken: string,
-    username: string,
+    sub: string,
 ): Promise<RefreshResult> {
     const config = getAuthConfig();
-    const secretHash = computeSecretHash(username);
+    const secretHash = computeSecretHash(sub);
     try {
         const res = await getClient().send(
             new InitiateAuthCommand({
