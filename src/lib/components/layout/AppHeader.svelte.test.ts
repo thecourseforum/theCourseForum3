@@ -10,7 +10,8 @@ describe("AppHeader", () => {
         await page.viewport(414, 896);
         localStorage.removeItem("theme");
         document.documentElement.removeAttribute("data-theme");
-        document.documentElement.removeAttribute("data-account-loading");
+        document.documentElement.removeAttribute("data-logged-in");
+        document.documentElement.style.removeProperty("--account-initials");
     });
 
     it("persists both dark and light theme selections", async () => {
@@ -93,40 +94,77 @@ describe("AppHeader", () => {
         expect(signInLink).not.toBeNull();
     });
 
-    it("hides Sign In without shifting the layout while the account loads", async () => {
-        document.documentElement.setAttribute("data-account-loading", "");
+    it.each([
+        { case: "a user icon", state: "", initials: "", icon: true },
+        {
+            case: "the saved initials",
+            state: "initials",
+            initials: "JD",
+            icon: false,
+        },
+    ])(
+        "links to the profile with $case while the account loads",
+        async ({ state, initials, icon }) => {
+            const root = document.documentElement;
+            root.setAttribute("data-logged-in", state);
+            root.style.setProperty(
+                "--account-initials",
+                JSON.stringify(initials),
+            );
+            const screen = await render(AppHeader);
+
+            const profile = page.getByRole("link", { name: "My Profile" });
+            const signIn = screen.container.querySelector<HTMLElement>(
+                'a[href="/auth/login"]',
+            )!;
+            await expect.element(profile).toBeVisible();
+            await expect.element(profile).toHaveAttribute("href", "/profile");
+            await expect.element(signIn).not.toBeVisible();
+
+            const circle = profile.element().querySelector("span")!;
+            expect(getComputedStyle(circle, "::before").content).toBe(
+                JSON.stringify(initials),
+            );
+            expect(
+                getComputedStyle(circle.querySelector("svg")!).display !==
+                    "none",
+            ).toBe(icon);
+
+            root.removeAttribute("data-logged-in");
+            await expect.element(profile).not.toBeInTheDocument();
+            await expect.element(signIn).toBeVisible();
+        },
+    );
+
+    it("keeps the account circle in the same place once the account loads", async () => {
+        document.documentElement.setAttribute("data-logged-in", "");
         const screen = await render(AppHeader);
+        const place = () => {
+            const { x, y, width, height } = screen.container
+                .querySelector("header span.rounded-full")!
+                .getBoundingClientRect();
+            return { x, y, width, height };
+        };
+        const before = place();
 
-        const signInLink = screen.container.querySelector<HTMLElement>(
-            'a[href="/auth/login"]',
-        )!;
-        await expect.element(signInLink).not.toBeVisible();
-        expect(signInLink.getBoundingClientRect().width).toBeGreaterThan(0);
+        await screen.rerender({
+            me: {
+                isAuthenticated: true,
+                user: {
+                    id: 1,
+                    firstName: "Jane",
+                    lastName: "Doe",
+                    email: "jd4ab@virginia.edu",
+                },
+                votes: {},
+                ownedReviewIds: new Set<string>(),
+            },
+        });
 
-        document.documentElement.removeAttribute("data-account-loading");
-        await expect.element(signInLink).toBeVisible();
-    });
-
-    it("shows the saved initials in place of Sign In while the account loads", async () => {
-        const root = document.documentElement;
-        root.style.setProperty("--account-initials", '"JD"');
-        root.setAttribute("data-account-loading", "avatar");
-        const screen = await render(AppHeader);
-
-        const avatar = screen.getByTestId("saved-avatar");
-        const signIn = screen.container.querySelector<HTMLElement>(
-            'a[href="/auth/login"]',
-        )!;
-        await expect.element(avatar).toBeVisible();
-        await expect.element(signIn).not.toBeVisible();
-        expect(getComputedStyle(avatar.element(), "::before").content).toBe(
-            '"JD"',
-        );
-
-        root.removeAttribute("data-account-loading");
-        await expect.element(avatar).not.toBeVisible();
-        await expect.element(signIn).toBeVisible();
-        root.style.removeProperty("--account-initials");
+        await expect
+            .element(page.getByRole("button", { name: "User menu" }))
+            .toBeVisible();
+        expect(place()).toEqual(before);
     });
 
     it("shows user initials avatar when authenticated", async () => {
