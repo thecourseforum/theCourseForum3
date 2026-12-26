@@ -36,7 +36,7 @@
     aria-label="{label} rating"
 >
     <span
-        class="shrink-0 text-[var(--fg-muted)] {compact
+        class="shrink-0 text-fg-muted {compact
             ? 'text-xs w-[88px]'
             : 'text-sm w-[100px]'} truncate"
     >
@@ -45,7 +45,7 @@
 
     {#if showBar}
         <div
-            class="relative flex-1 h-2 rounded-full bg-[var(--bg-muted)]"
+            class="relative flex-1 h-2 rounded-full bg-bg-muted"
             role="progressbar"
             aria-valuenow={value ?? undefined}
             aria-valuemin={0}
@@ -68,12 +68,12 @@
     <span
         class="shrink-0 tabular-nums text-right {compact
             ? 'text-sm font-bold w-10'
-            : 'text-lg font-bold w-10'} text-[var(--fg)]"
+            : 'text-lg font-bold w-10'} text-fg"
     >
         {#if value !== null}
             {value.toFixed(1)}
         {:else}
-            <span class="text-[var(--fg-muted)]">—</span>
+            <span class="text-fg-muted">—</span>
         {/if}
     </span>
 </div>

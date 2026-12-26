@@ -36,9 +36,9 @@
     <Card class={`w-full ${widthClasses[maxWidth]}`} padding="lg" shadow>
         <div class="space-y-6">
             <header class="space-y-1">
-                <h1 class="text-2xl font-bold text-[var(--fg)]">{title}</h1>
+                <h1 class="text-2xl font-bold text-fg">{title}</h1>
                 {#if description}
-                    <p class="text-sm text-[var(--fg-muted)]">{description}</p>
+                    <p class="text-sm text-fg-muted">{description}</p>
                 {/if}
             </header>
 
@@ -53,7 +53,7 @@
             </div>
 
             {#if footer}
-                <footer class="text-sm text-[var(--fg-muted)]">
+                <footer class="text-sm text-fg-muted">
                     {@render footer()}
                 </footer>
             {/if}

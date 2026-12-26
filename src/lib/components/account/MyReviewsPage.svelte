@@ -75,17 +75,17 @@
 <section class="mx-auto max-w-4xl px-4 py-8" aria-label="My Reviews">
     {#if !isAuthenticated}
         <div class="text-center py-16">
-            <h1 class="text-2xl font-semibold text-[var(--fg)]">My Reviews</h1>
-            <p class="mt-2 text-sm text-[var(--fg-muted)]">
+            <h1 class="text-2xl font-semibold text-fg">My Reviews</h1>
+            <p class="mt-2 text-sm text-fg-muted">
                 Sign in to view your reviews.
             </p>
         </div>
     {:else}
         <div class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl font-semibold text-[var(--fg)]">My Reviews</h1>
+            <h1 class="text-2xl font-semibold text-fg">My Reviews</h1>
             <a
                 href="/reviews/new"
-                class="inline-flex items-center gap-2 rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
                 <svg
                     viewBox="0 0 24 24"
@@ -115,10 +115,10 @@
         <!-- Reviews list -->
         {#if reviews.items.length === 0}
             <div
-                class="text-center py-12 bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl"
+                class="text-center py-12 bg-bg-elevated border border-border rounded-xl"
             >
                 <svg
-                    class="mx-auto h-12 w-12 text-[var(--fg-subtle)]"
+                    class="mx-auto h-12 w-12 text-fg-subtle"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -129,15 +129,13 @@
                         d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
                     ></path>
                 </svg>
-                <p class="mt-4 text-lg font-medium text-[var(--fg)]">
-                    No reviews yet
-                </p>
-                <p class="mt-1 text-sm text-[var(--fg-muted)]">
+                <p class="mt-4 text-lg font-medium text-fg">No reviews yet</p>
+                <p class="mt-1 text-sm text-fg-muted">
                     Write your first review to help other students.
                 </p>
                 <a
                     href="/reviews/new"
-                    class="mt-4 inline-flex items-center gap-2 rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                    class="mt-4 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                     Write a Review
                 </a>
@@ -182,7 +180,7 @@
     size="sm"
     onclose={handleDeleteClose}
 >
-    <p class="text-sm text-[var(--fg-muted)]">
+    <p class="text-sm text-fg-muted">
         Are you sure you want to delete your review of {reviewToDelete?.subjectLabel}?
         You won't be able to restore it.
     </p>

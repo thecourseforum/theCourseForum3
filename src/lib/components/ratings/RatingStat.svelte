@@ -27,7 +27,7 @@
     // (—) is --muted (--fg-muted), not --fg-subtle.
     let colorClass = $derived(
         value === null
-            ? "text-[var(--fg-muted)]"
+            ? "text-fg-muted"
             : getRatingColorClass(value, colorScale),
     );
 
@@ -50,5 +50,5 @@
     <div class="{valueSizeClass} {colorClass}">
         {formattedValue}
     </div>
-    <div class="{labelSizeClass} text-[var(--fg-muted)]">{label}</div>
+    <div class="{labelSizeClass} text-fg-muted">{label}</div>
 </div>

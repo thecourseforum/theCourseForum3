@@ -41,7 +41,7 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="min-h-screen bg-[var(--bg)]">
+        <div class="min-h-screen bg-bg">
             <ProfilePage {...args} />
         </div>
     {/snippet}
@@ -61,7 +61,7 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="min-h-screen bg-[var(--bg)]">
+        <div class="min-h-screen bg-bg">
             <ProfilePage {...args} />
         </div>
     {/snippet}
@@ -76,8 +76,8 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="min-h-screen bg-[var(--bg)]">
-            <p class="text-xs text-[var(--fg-muted)] text-center pt-4">
+        <div class="min-h-screen bg-bg">
+            <p class="text-xs text-fg-muted text-center pt-4">
                 Edit the form fields to simulate a dirty state
             </p>
             <ProfilePage {...args} />
@@ -95,7 +95,7 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="min-h-screen bg-[var(--bg)]">
+        <div class="min-h-screen bg-bg">
             <ProfilePage {...args} />
         </div>
     {/snippet}
@@ -110,8 +110,8 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="min-h-screen bg-[var(--bg)]">
-            <p class="text-xs text-[var(--fg-muted)] text-center pt-4">
+        <div class="min-h-screen bg-bg">
+            <p class="text-xs text-fg-muted text-center pt-4">
                 Click "Delete Account" to open the modal
             </p>
             <ProfilePage {...args} />
@@ -126,7 +126,7 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="min-h-screen bg-[var(--bg)]">
+        <div class="min-h-screen bg-bg">
             <ProfilePage {...args} />
         </div>
     {/snippet}
@@ -152,7 +152,7 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="min-h-screen bg-[var(--bg)]">
+        <div class="min-h-screen bg-bg">
             <ProfilePage {...args} />
         </div>
     {/snippet}

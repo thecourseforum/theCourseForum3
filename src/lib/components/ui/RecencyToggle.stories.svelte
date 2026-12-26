@@ -56,7 +56,7 @@
     }}
 >
     {#snippet template(args: Props)}
-        <p class="mb-2 text-xs text-[var(--fg-muted)]">
+        <p class="mb-2 text-xs text-fg-muted">
             Hover over the inactive option to see the hover state.
         </p>
         <RecencyToggle {...args} />

@@ -90,10 +90,10 @@
         <!-- First Page -->
         <a
             href={hasPrevious ? buildHref(1) : undefined}
-            class="flex min-w-8 h-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+            class="flex min-w-8 h-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
                 {hasPrevious
-                ? 'text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] cursor-pointer'
-                : 'text-[var(--fg-subtle)] pointer-events-none opacity-50'}"
+                ? 'text-fg-muted hover:bg-bg-hover hover:text-fg cursor-pointer'
+                : 'text-fg-subtle pointer-events-none opacity-50'}"
             aria-label="Go to first page"
             aria-disabled={!hasPrevious}
             onclick={(e: MouseEvent) => handlePageClick(e, 1)}
@@ -106,10 +106,10 @@
         <!-- Previous Page -->
         <a
             href={hasPrevious ? buildHref(currentPage - 1) : undefined}
-            class="flex min-w-8 h-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+            class="flex min-w-8 h-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
                 {hasPrevious
-                ? 'text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] cursor-pointer'
-                : 'text-[var(--fg-subtle)] pointer-events-none opacity-50'}"
+                ? 'text-fg-muted hover:bg-bg-hover hover:text-fg cursor-pointer'
+                : 'text-fg-subtle pointer-events-none opacity-50'}"
             aria-label="Go to previous page"
             aria-disabled={!hasPrevious}
             onclick={(e: MouseEvent) => handlePageClick(e, currentPage - 1)}
@@ -123,12 +123,12 @@
         {#each pageNumbers as pageNum (pageNum)}
             {#if pageNum === "ellipsis-start" || pageNum === "ellipsis-end"}
                 <span
-                    class="flex min-w-8 h-8 items-center justify-center px-1 text-sm text-[var(--fg-subtle)]"
+                    class="flex min-w-8 h-8 items-center justify-center px-1 text-sm text-fg-subtle"
                     aria-hidden="true">&hellip;</span
                 >
             {:else if pageNum === currentPage}
                 <span
-                    class="flex min-w-8 h-8 items-center justify-center rounded bg-[var(--primary)] px-2 text-sm font-medium text-white"
+                    class="flex min-w-8 h-8 items-center justify-center rounded bg-primary px-2 text-sm font-medium text-white"
                     aria-current="page"
                 >
                     {pageNum}
@@ -136,7 +136,7 @@
             {:else}
                 <a
                     href={buildHref(pageNum)}
-                    class="flex min-w-8 h-8 items-center justify-center rounded px-2 text-sm font-medium text-[var(--primary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                    class="flex min-w-8 h-8 items-center justify-center rounded px-2 text-sm font-medium text-primary transition-colors hover:bg-bg-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     aria-label="Go to page {pageNum}"
                     onclick={(e: MouseEvent) => handlePageClick(e, pageNum)}
                 >
@@ -148,10 +148,10 @@
         <!-- Next Page -->
         <a
             href={hasNext ? buildHref(currentPage + 1) : undefined}
-            class="flex min-w-8 h-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+            class="flex min-w-8 h-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
                 {hasNext
-                ? 'text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] cursor-pointer'
-                : 'text-[var(--fg-subtle)] pointer-events-none opacity-50'}"
+                ? 'text-fg-muted hover:bg-bg-hover hover:text-fg cursor-pointer'
+                : 'text-fg-subtle pointer-events-none opacity-50'}"
             aria-label="Go to next page"
             aria-disabled={!hasNext}
             onclick={(e: MouseEvent) => handlePageClick(e, currentPage + 1)}
@@ -164,10 +164,10 @@
         <!-- Last Page -->
         <a
             href={hasNext ? buildHref(totalPages) : undefined}
-            class="flex min-w-8 h-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+            class="flex min-w-8 h-8 items-center justify-center gap-1 rounded px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
                 {hasNext
-                ? 'text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] cursor-pointer'
-                : 'text-[var(--fg-subtle)] pointer-events-none opacity-50'}"
+                ? 'text-fg-muted hover:bg-bg-hover hover:text-fg cursor-pointer'
+                : 'text-fg-subtle pointer-events-none opacity-50'}"
             aria-label="Go to last page"
             aria-disabled={!hasNext}
             onclick={(e: MouseEvent) => handlePageClick(e, totalPages)}

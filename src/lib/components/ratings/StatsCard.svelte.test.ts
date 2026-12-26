@@ -64,9 +64,7 @@ describe("StatsCard", () => {
             colorScale: "rating",
         });
 
-        const valueEl = screen.container.querySelector(
-            ".text-\\[var\\(--success\\)\\]",
-        );
+        const valueEl = screen.container.querySelector(".text-success");
         expect(valueEl).not.toBeNull();
         expect(valueEl!.textContent?.trim()).toBe("4.5");
     });
@@ -79,9 +77,7 @@ describe("StatsCard", () => {
             colorScale: "rating",
         });
 
-        const valueEl = screen.container.querySelector(
-            ".text-\\[var\\(--warning\\)\\]",
-        );
+        const valueEl = screen.container.querySelector(".text-warning");
         expect(valueEl).not.toBeNull();
         expect(valueEl!.textContent?.trim()).toBe("3.2");
     });
@@ -94,9 +90,7 @@ describe("StatsCard", () => {
             colorScale: "difficulty",
         });
 
-        const valueEl = screen.container.querySelector(
-            ".text-\\[var\\(--danger\\)\\]",
-        );
+        const valueEl = screen.container.querySelector(".text-danger");
         expect(valueEl).not.toBeNull();
         expect(valueEl!.textContent?.trim()).toBe("4.2");
     });
@@ -110,7 +104,7 @@ describe("StatsCard", () => {
         });
 
         const valueEl = screen.getByText("4.5").element();
-        expect(valueEl.classList.contains("text-[var(--success)]")).toBe(true);
+        expect(valueEl.classList.contains("text-success")).toBe(true);
         expect(valueEl.className).not.toMatch(/(^|[\s:])bg-/);
     });
 

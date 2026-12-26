@@ -22,7 +22,7 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="p-8 bg-[var(--bg)]">
+        <div class="p-8 bg-bg">
             <ProfileCard {...args} />
         </div>
     {/snippet}
@@ -43,7 +43,7 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="p-8 bg-[var(--bg)]">
+        <div class="p-8 bg-bg">
             <ProfileCard {...args} />
         </div>
     {/snippet}
@@ -60,7 +60,7 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="p-8 bg-[var(--bg)]">
+        <div class="p-8 bg-bg">
             <ProfileCard {...args} />
         </div>
     {/snippet}
@@ -76,8 +76,8 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="p-8 bg-[var(--bg)]">
-            <p class="text-xs text-[var(--fg-muted)] mb-4">
+        <div class="p-8 bg-bg">
+            <p class="text-xs text-fg-muted mb-4">
                 Hover over Save Changes to see hover state
             </p>
             <ProfileCard {...args} />
@@ -95,8 +95,8 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="p-8 bg-[var(--bg)]">
-            <p class="text-xs text-[var(--fg-muted)] mb-4">
+        <div class="p-8 bg-bg">
+            <p class="text-xs text-fg-muted mb-4">
                 Hover over Delete Account to see underline; click fires alert
             </p>
             <ProfileCard {...args} />
@@ -114,7 +114,7 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="p-8 bg-[var(--bg)]">
+        <div class="p-8 bg-bg">
             <ProfileCard {...args} />
         </div>
     {/snippet}
@@ -142,7 +142,7 @@
     }}
 >
     {#snippet template(args: Args, _context: unknown)}
-        <div class="p-8 bg-[var(--bg)]">
+        <div class="p-8 bg-bg">
             <ProfileCard {...args} />
         </div>
     {/snippet}

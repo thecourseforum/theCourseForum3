@@ -30,21 +30,17 @@
      (top border on mobile, left border on md). -->
 <a
     {href}
-    class="group flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 text-inherit no-underline transition-[border-color,box-shadow] duration-150 hover:border-[var(--fg-subtle)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 md:flex-row md:items-center md:gap-6"
+    class="group flex flex-col gap-4 rounded-xl border border-border bg-bg-elevated p-5 text-inherit no-underline transition-[border-color,box-shadow] duration-150 hover:border-fg-subtle hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:flex-row md:items-center md:gap-6"
     aria-label="{courseCode} — {title}"
 >
     <div class="min-w-0 flex-1">
         <!-- Header: code (lg, blue) + title on one baseline row -->
         <div class="mb-1 flex flex-wrap items-baseline gap-2">
-            <span class="text-lg font-semibold text-[var(--primary)]"
-                >{courseCode}</span
-            >
-            <span class="text-base text-[var(--fg)]">{title}</span>
+            <span class="text-lg font-semibold text-primary">{courseCode}</span>
+            <span class="text-base text-fg">{title}</span>
         </div>
         <!-- Meta: semester with calendar icon -->
-        <div
-            class="flex flex-wrap items-center gap-4 text-sm text-[var(--fg-muted)]"
-        >
+        <div class="flex flex-wrap items-center gap-4 text-sm text-fg-muted">
             <span class="flex items-center gap-1">
                 <svg
                     viewBox="0 0 24 24"
@@ -64,14 +60,14 @@
             </span>
         </div>
         {#if description}
-            <p class="mt-2 line-clamp-2 text-sm text-[var(--fg-muted)]">
+            <p class="mt-2 line-clamp-2 text-sm text-fg-muted">
                 {description}
             </p>
         {/if}
     </div>
 
     <div
-        class="shrink-0 self-stretch border-t border-[var(--border)] pt-4 md:self-center md:border-t-0 md:border-l md:pt-0 md:pl-6"
+        class="shrink-0 self-stretch border-t border-border pt-4 md:self-center md:border-t-0 md:border-l md:pt-0 md:pl-6"
     >
         <RatingStatTrio
             rating={averageRating}

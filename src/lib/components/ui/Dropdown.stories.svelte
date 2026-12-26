@@ -19,19 +19,19 @@
                 {/snippet}
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Profile
                 </button>
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Settings
                 </button>
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Log out
                 </button>
@@ -52,19 +52,19 @@
                 {/snippet}
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Edit
                 </button>
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Duplicate
                 </button>
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Archive
                 </button>
@@ -84,34 +84,31 @@
                     <Icon name="Menu" size="sm" />
                 {/snippet}
                 <div
-                    class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                    class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-fg-muted"
                 >
                     Account
                 </div>
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Profile
                 </button>
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Settings
                 </button>
+                <div class="my-1 border-t border-border" role="separator"></div>
                 <div
-                    class="my-1 border-t border-[var(--border)]"
-                    role="separator"
-                ></div>
-                <div
-                    class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                    class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-fg-muted"
                 >
                     Actions
                 </div>
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Export data
                 </button>
@@ -132,23 +129,20 @@
                 {/snippet}
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Edit
                 </button>
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Move
                 </button>
-                <div
-                    class="my-1 border-t border-[var(--border)]"
-                    role="separator"
-                ></div>
+                <div class="my-1 border-t border-border" role="separator"></div>
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--danger)] hover:bg-red-50 dark:hover:bg-red-950"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-danger hover:bg-red-50 dark:hover:bg-red-950"
                 >
                     <span class="inline-flex items-center gap-2">
                         <Icon name="Trash" size="xs" />
@@ -170,7 +164,7 @@
                 {#each ["Dashboard", "Courses", "Instructors", "Reviews", "Schedule", "Bookmarks", "History", "Settings"] as item (item)}
                     <button
                         role="menuitem"
-                        class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                        class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                     >
                         {item}
                     </button>
@@ -189,7 +183,7 @@
             <Dropdown {...args}>
                 {#snippet trigger()}
                     <span
-                        class="inline-flex items-center gap-1 text-sm font-medium text-[var(--fg)]"
+                        class="inline-flex items-center gap-1 text-sm font-medium text-fg"
                     >
                         Options
                         <Icon name="ChevronDown" size="xs" />
@@ -197,19 +191,19 @@
                 {/snippet}
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Sort by name
                 </button>
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Sort by date
                 </button>
                 <button
                     role="menuitem"
-                    class="w-full text-left p-2 px-3 text-sm rounded-md text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                    class="w-full text-left p-2 px-3 text-sm rounded-md text-fg hover:bg-bg-muted"
                 >
                     Sort by rating
                 </button>

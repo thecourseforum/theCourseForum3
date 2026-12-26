@@ -32,22 +32,22 @@
         aria-expanded={open}
         aria-controls="school-{id}-content"
         onclick={toggle}
-        class="group flex w-full cursor-pointer items-center gap-3 border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-3 text-left transition-[border-color] duration-150 hover:border-[var(--fg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+        class="group flex w-full cursor-pointer items-center gap-3 border border-border bg-bg-elevated px-5 py-3 text-left transition-[border-color] duration-150 hover:border-fg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
             {open ? 'rounded-t-xl border-b-transparent' : 'rounded-xl'}"
     >
         <span
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-blue-100)] text-[var(--primary)] dark:bg-[var(--bg-muted)]"
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-primary dark:bg-bg-muted"
         >
             <GraduationCap class="h-5 w-5" aria-hidden="true" />
         </span>
         <div class="flex-1">
-            <h3 class="text-base font-semibold text-[var(--fg)]">{name}</h3>
-            <p class="mt-0.5 text-xs text-[var(--fg-muted)]">
+            <h3 class="text-base font-semibold text-fg">{name}</h3>
+            <p class="mt-0.5 text-xs text-fg-muted">
                 {departmentCount} department{departmentCount === 1 ? "" : "s"}
             </p>
         </div>
         <ChevronDown
-            class="h-5 w-5 shrink-0 text-[var(--fg-muted)] transition-transform duration-200 motion-reduce:transition-none {open
+            class="h-5 w-5 shrink-0 text-fg-muted transition-transform duration-200 motion-reduce:transition-none {open
                 ? 'rotate-180'
                 : ''}"
             aria-hidden="true"
@@ -59,7 +59,7 @@
             id="school-{id}-content"
             role="region"
             aria-labelledby="school-{id}-heading"
-            class="grid grid-cols-1 gap-2 rounded-b-xl border border-t-0 border-[var(--border)] bg-[var(--bg-elevated)] p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            class="grid grid-cols-1 gap-2 rounded-b-xl border border-t-0 border-border bg-bg-elevated p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
             {#each departments as dept (dept.href)}
                 <DepartmentCard

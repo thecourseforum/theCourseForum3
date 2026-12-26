@@ -153,7 +153,7 @@
 <div bind:this={root} class="relative">
     <input
         type="text"
-        class="h-10 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] transition focus:border-[var(--ring)] focus:outline-none focus:ring-3 focus:ring-blue-500/15"
+        class="h-10 w-full rounded border border-border bg-bg-elevated px-3 text-sm text-fg placeholder:text-fg-subtle transition focus:border-ring focus:outline-none focus:ring-3 focus:ring-blue-500/15"
         {placeholder}
         autocomplete="off"
         id={inputId}
@@ -177,10 +177,10 @@
             bind:this={listboxRef}
             id={listboxId}
             role="listbox"
-            class="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded border border-[var(--border)] bg-[var(--bg-elevated)] p-1 shadow-lg"
+            class="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded border border-border bg-bg-elevated p-1 shadow-lg"
         >
             {#if filteredChoices.length === 0}
-                <li class="px-3 py-2 text-sm text-[var(--fg-muted)]">
+                <li class="px-3 py-2 text-sm text-fg-muted">
                     No results found.
                 </li>
             {:else}
@@ -191,10 +191,10 @@
                         aria-selected={option.value === selected}
                         class="flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm transition {i ===
                         activeIndex
-                            ? 'bg-[var(--bg-muted)] text-[var(--fg)]'
+                            ? 'bg-bg-muted text-fg'
                             : option.value === selected
-                              ? 'bg-[var(--bg-muted)] text-[var(--fg)]'
-                              : 'text-[var(--fg)] hover:bg-[var(--bg-muted)]'}"
+                              ? 'bg-bg-muted text-fg'
+                              : 'text-fg hover:bg-bg-muted'}"
                         onmousedown={(e) => e.preventDefault()}
                         onclick={() => selectOption(option)}
                         onkeydown={(e) => {
@@ -208,7 +208,7 @@
                         <span>{option.label}</span>
                         {#if option.value === selected}
                             <svg
-                                class="h-4 w-4 text-[var(--primary)]"
+                                class="h-4 w-4 text-primary"
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"

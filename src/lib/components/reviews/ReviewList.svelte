@@ -112,7 +112,7 @@
                 onVote={handleVote}
             />
             {#if failed[review.id]}
-                <p role="alert" class="mt-2 text-sm text-[var(--danger)]">
+                <p role="alert" class="mt-2 text-sm text-danger">
                     Your vote couldn't be saved. Please try again.
                 </p>
             {/if}

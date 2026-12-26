@@ -32,7 +32,7 @@ describe("VoteButtons", () => {
         );
         expect(upBtn).not.toBeNull();
         expect(upBtn!.getAttribute("aria-pressed")).toBe("true");
-        expect(upBtn!.className).toContain("bg-[var(--primary)]");
+        expect(upBtn!.classList).toContain("bg-primary");
 
         const downBtn = screen.container.querySelector(
             'button[aria-label="Downvote review"]',
@@ -52,7 +52,7 @@ describe("VoteButtons", () => {
         );
         expect(downBtn).not.toBeNull();
         expect(downBtn!.getAttribute("aria-pressed")).toBe("true");
-        expect(downBtn!.className).toContain("bg-[var(--primary)]");
+        expect(downBtn!.classList).toContain("bg-primary");
 
         const upBtn = screen.container.querySelector(
             'button[aria-label="Upvote review"]',

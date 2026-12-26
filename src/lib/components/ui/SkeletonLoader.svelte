@@ -33,7 +33,7 @@
 
 {#each { length: count } as _, i (i)}
     <div
-        class="skeleton-shimmer bg-[var(--bg-muted)] {variantClasses} {className}"
+        class="skeleton-shimmer bg-bg-muted {variantClasses} {className}"
         style:width={width ?? defaultWidth}
         style:height={height ?? undefined}
         role="status"

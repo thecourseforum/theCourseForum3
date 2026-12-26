@@ -76,7 +76,7 @@
     <ul
         bind:this={listEl}
         {id}
-        class="absolute left-0 right-0 top-full z-50 mt-2 max-h-[min(25rem,calc(100vh-8rem))] overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--bg-elevated)] py-2 text-left shadow-xl"
+        class="absolute left-0 right-0 top-full z-50 mt-2 max-h-[min(25rem,calc(100vh-8rem))] overflow-y-auto rounded-xl border border-border bg-bg-elevated py-2 text-left shadow-xl"
         role="listbox"
         aria-label="Search suggestions"
         tabindex="-1"
@@ -84,7 +84,7 @@
     >
         {#if !hasResults}
             <li
-                class="px-4 py-2 text-sm text-[var(--fg-muted)]"
+                class="px-4 py-2 text-sm text-fg-muted"
                 role="option"
                 aria-disabled="true"
                 aria-selected="false"
@@ -95,7 +95,7 @@
             {#each effectiveGroups as group, gi (gi)}
                 {#if group.items.length > 0}
                     <li
-                        class="px-4 py-1 text-xs font-bold uppercase tracking-wide text-[var(--primary)] dark:text-blue-400"
+                        class="px-4 py-1 text-xs font-bold uppercase tracking-wide text-primary dark:text-blue-400"
                         role="presentation"
                     >
                         {group.label}
@@ -114,22 +114,20 @@
                             <a
                                 href={item.href}
                                 tabindex="-1"
-                                class="flex items-center gap-3 px-4 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+                                class="flex items-center gap-3 px-4 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
                                     {activeIndex === flatIndex
-                                    ? 'bg-[var(--bg-muted)] text-[var(--fg)] ring-2 ring-inset ring-[var(--ring)]'
-                                    : 'text-[var(--fg)] hover:bg-[var(--bg-muted)]'}"
+                                    ? 'bg-bg-muted text-fg ring-2 ring-inset ring-ring'
+                                    : 'text-fg hover:bg-bg-muted'}"
                                 data-action={action}
                             >
                                 {#if item.code}
                                     <span
-                                        class="shrink-0 whitespace-nowrap font-semibold text-[var(--fg)]"
+                                        class="shrink-0 whitespace-nowrap font-semibold text-fg"
                                     >
                                         {item.code}
                                     </span>
                                 {/if}
-                                <span
-                                    class="truncate text-sm text-[var(--fg-muted)]"
-                                >
+                                <span class="truncate text-sm text-fg-muted">
                                     {item.title}
                                 </span>
                             </a>

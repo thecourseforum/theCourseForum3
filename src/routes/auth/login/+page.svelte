@@ -17,8 +17,7 @@
             await update();
         };
 
-    const inputClass =
-        "bg-[var(--bg)] text-[var(--fg)] placeholder:text-[var(--fg-subtle)]";
+    const inputClass = "bg-bg text-fg placeholder:text-fg-subtle";
 </script>
 
 <AuthCard title="Sign in" description="Welcome back to theCourseForum.">
@@ -53,7 +52,7 @@
 
         <button
             type="submit"
-            class="w-full rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+            class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
             Sign in
         </button>
@@ -64,7 +63,7 @@
             <p>
                 <a
                     href="/auth/forgot"
-                    class="font-medium text-[var(--primary)] hover:underline"
+                    class="font-medium text-primary hover:underline"
                 >
                     Forgot your password?
                 </a>
@@ -73,7 +72,7 @@
                 Don't have an account?
                 <a
                     href="/auth/signup"
-                    class="font-medium text-[var(--primary)] hover:underline"
+                    class="font-medium text-primary hover:underline"
                 >
                     Sign up
                 </a>

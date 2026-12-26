@@ -147,13 +147,11 @@
 <Card class="flex h-full flex-col" shadow={false}>
     <!-- Header: title + toggle button (matches tcf2 grades-panel__header) -->
     <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-xl font-semibold text-[var(--fg)]">
-            Grade Distribution
-        </h2>
+        <h2 class="text-xl font-semibold text-fg">Grade Distribution</h2>
         <div>
             <button
                 type="button"
-                class="rounded-lg border border-[var(--border)] px-3 py-1 text-sm font-medium text-[var(--fg-muted)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                class="rounded-lg border border-border px-3 py-1 text-sm font-medium text-fg-muted transition-colors hover:border-primary hover:text-primary"
                 onclick={() => {
                     highlighted = null;
                     viewModeOverride = viewMode === "pie" ? "bar" : "pie";
@@ -171,7 +169,7 @@
             style="min-height: 200px;"
         >
             <svg
-                class="mb-2 h-12 w-12 opacity-50 text-[var(--fg-muted)]"
+                class="mb-2 h-12 w-12 opacity-50 text-fg-muted"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -182,9 +180,7 @@
                 <path d="M9 9h.01"></path>
                 <path d="M15 9h.01"></path>
             </svg>
-            <p class="text-sm text-[var(--fg-muted)]">
-                No grade data available
-            </p>
+            <p class="text-sm text-fg-muted">No grade data available</p>
         </div>
     {:else if viewMode === "bar"}
         <!-- Bar chart -->
@@ -197,12 +193,10 @@
             {#each gradeEntries as entry (entry.label)}
                 <div class="flex items-center gap-2">
                     <span
-                        class="w-7 text-right text-xs font-medium text-[var(--fg-muted)]"
+                        class="w-7 text-right text-xs font-medium text-fg-muted"
                         >{entry.label}</span
                     >
-                    <div
-                        class="h-5 flex-1 overflow-hidden rounded bg-[var(--bg-muted)]"
-                    >
+                    <div class="h-5 flex-1 overflow-hidden rounded bg-bg-muted">
                         <div
                             class="h-full rounded transition-all duration-300"
                             style="width: {(entry.value / maxValue) *
@@ -210,7 +204,7 @@
                         ></div>
                     </div>
                     <span
-                        class="w-8 text-right text-xs tabular-nums text-[var(--fg-muted)]"
+                        class="w-8 text-right text-xs tabular-nums text-fg-muted"
                         >{entry.value}</span
                     >
                 </div>
@@ -288,14 +282,12 @@
     {/if}
 
     <!-- Summary footer (matches tcf2 grades-panel__summary: 2-col grid with border-top) -->
-    <div
-        class="mt-4 grid grid-cols-2 gap-4 border-t border-[var(--border)] pt-4"
-    >
+    <div class="mt-4 grid grid-cols-2 gap-4 border-t border-border pt-4">
         <div class="flex flex-col gap-1">
-            <span class="text-xs uppercase tracking-wide text-[var(--fg-muted)]"
+            <span class="text-xs uppercase tracking-wide text-fg-muted"
                 >Average GPA</span
             >
-            <span class="text-xl font-semibold text-[var(--fg)]">
+            <span class="text-xl font-semibold text-fg">
                 {#if averageGpa !== null}
                     {averageGpa.toFixed(2)}
                 {:else}
@@ -304,10 +296,10 @@
             </span>
         </div>
         <div class="flex flex-col gap-1">
-            <span class="text-xs uppercase tracking-wide text-[var(--fg-muted)]"
+            <span class="text-xs uppercase tracking-wide text-fg-muted"
                 >Students Measured</span
             >
-            <span class="text-xl font-semibold text-[var(--fg)]">
+            <span class="text-xl font-semibold text-fg">
                 {#if totalEnrolled !== null}
                     {totalEnrolled.toLocaleString()}
                 {:else}

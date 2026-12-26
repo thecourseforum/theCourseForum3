@@ -216,8 +216,8 @@
     <div class="relative flex items-center">
         <span
             class="pointer-events-none absolute {isHero
-                ? 'left-5 text-[var(--primary)] dark:text-blue-400'
-                : 'left-3 text-[var(--fg-muted)]'}"
+                ? 'left-5 text-primary dark:text-blue-400'
+                : 'left-3 text-fg-muted'}"
             aria-hidden="true"
         >
             <Icon name="Search" size={isHero ? "md" : "sm"} />
@@ -243,23 +243,23 @@
                 ? `${listboxId}-opt-${activeIndex}`
                 : undefined}
             class="{isHero
-                ? 'h-14 pl-14 pr-16 text-base rounded-[var(--radius-2xl)] border-[var(--border)] bg-[var(--bg-elevated)] shadow-xl'
+                ? 'h-14 pl-14 pr-16 text-base rounded-2xl border-border bg-bg-elevated shadow-xl'
                 : inline
-                  ? 'h-9 pl-9 pr-3 text-sm rounded border-transparent bg-[var(--bg-muted)]'
-                  : 'h-9 pl-9 pr-11 text-base md:text-sm rounded-[var(--radius-lg)] border-transparent bg-[var(--bg-muted)]'}
+                  ? 'h-9 pl-9 pr-3 text-sm rounded border-transparent bg-bg-muted'
+                  : 'h-9 pl-9 pr-11 text-base md:text-sm rounded-lg border-transparent bg-bg-muted'}
                 peer w-full border
-                text-[var(--fg)] placeholder-[var(--fg-subtle)]
+                text-fg placeholder-fg-subtle
                 transition-colors duration-150
-                focus:border-[var(--primary)] focus:bg-[var(--bg)] focus:outline-none focus:ring-3 focus:ring-[var(--ring)]/15"
+                focus:border-primary focus:bg-bg focus:outline-none focus:ring-3 focus:ring-ring/15"
         />
 
         {#if !inline}
             <button
                 type="submit"
-                class="absolute flex items-center justify-center bg-[var(--primary)] text-white transition-colors peer-placeholder-shown:invisible hover:bg-[var(--primary-hover)]
+                class="absolute flex items-center justify-center bg-primary text-white transition-colors peer-placeholder-shown:invisible hover:bg-primary-hover
                     {isHero
-                    ? 'right-2 h-10 w-10 rounded-[var(--radius-xl)] shadow-md'
-                    : 'right-1 h-7 w-7 rounded-[var(--radius-md)]'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                    ? 'right-2 h-10 w-10 rounded-xl shadow-md'
+                    : 'right-1 h-7 w-7 rounded-md'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 aria-label="Submit search"
             >
                 <Icon name="ArrowRight" size="sm" />

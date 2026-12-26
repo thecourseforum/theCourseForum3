@@ -17,7 +17,7 @@
     args={{ isOpen: false, onClose: () => {}, onConfirm: () => {} }}
 >
     {#snippet template(args: Args)}
-        <div class="p-4 text-sm text-[var(--fg-muted)]">
+        <div class="p-4 text-sm text-fg-muted">
             <p>Modal is closed — nothing visible.</p>
         </div>
         <DeleteProfileModal {...args} />
@@ -56,7 +56,7 @@
     }}
 >
     {#snippet template(args: Args)}
-        <div class="text-xs text-[var(--fg-muted)] p-2">
+        <div class="text-xs text-fg-muted p-2">
             Click the backdrop to trigger onClose (shows alert)
         </div>
         <DeleteProfileModal {...args} />

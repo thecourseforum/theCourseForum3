@@ -28,7 +28,7 @@
     aria-label="{label} rating"
     {disabled}
 >
-    <legend class="text-sm font-medium text-[var(--fg)] shrink-0 w-28">
+    <legend class="text-sm font-medium text-fg shrink-0 w-28">
         {label}
     </legend>
     <div
@@ -45,10 +45,10 @@
                 class="
                     size-9 rounded-full text-sm font-medium
                     transition-colors duration-150
-                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
+                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
                     {selected === rating
-                    ? 'bg-[var(--primary)] text-white dark:bg-blue-600 dark:text-white'
-                    : 'bg-[var(--bg-muted)] text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)]'}
+                    ? 'bg-primary text-white dark:bg-blue-600 dark:text-white'
+                    : 'bg-bg-muted text-fg-muted hover:bg-bg-hover hover:text-fg'}
                     {disabled
                     ? 'opacity-50 cursor-not-allowed'
                     : 'cursor-pointer'}

@@ -77,7 +77,7 @@ describe("LegalPage", () => {
         expect(section).not.toBeNull();
         expect(section!.className).toContain("rounded-2xl");
         expect(section!.className).toContain("border");
-        expect(section!.className).toContain("bg-[var(--bg-elevated)]");
+        expect(section!.className).toContain("bg-bg-elevated");
     });
 
     it("renders h3 subheadings within content slot", async () => {

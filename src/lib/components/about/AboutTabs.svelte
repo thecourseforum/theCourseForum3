@@ -24,7 +24,7 @@
 <div
     aria-label="About page sections"
     role="tablist"
-    class="flex flex-wrap gap-1 rounded-xl bg-[var(--bg-muted)] p-1"
+    class="flex flex-wrap gap-1 rounded-xl bg-bg-muted p-1"
 >
     {#each tabs as tab (tab.id)}
         <button
@@ -34,9 +34,9 @@
             id="tab-{tab.id}"
             class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150
                 {activeTab === tab.id
-                ? 'bg-[var(--bg-elevated)] text-[var(--fg)] shadow-sm'
-                : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'}
-                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                ? 'bg-bg-elevated text-fg shadow-sm'
+                : 'text-fg-muted hover:text-fg hover:bg-bg-hover'}
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             onclick={() => onTabChange(tab.id)}
         >
             <Icon name={tab.icon} size="sm" ariaHidden={true} />

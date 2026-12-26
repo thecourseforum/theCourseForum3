@@ -57,7 +57,7 @@
     </section>
 
     <!-- Divider -->
-    <hr class="border-t border-[var(--border)]" />
+    <hr class="border-t border-border" />
 
     <!-- Workload Section -->
     <section class="flex flex-col gap-3" aria-label="Workload">
@@ -92,13 +92,11 @@
     </section>
 
     <!-- Divider -->
-    <hr class="border-t border-[var(--border)]" />
+    <hr class="border-t border-border" />
 
     <!-- Total Hours Section -->
     <section class="flex flex-col gap-3" aria-label="Total hours per week">
-        <h3
-            class="text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
-        >
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-fg-muted">
             Total Hours / Week
         </h3>
         <RatingBar

@@ -43,7 +43,7 @@
 </script>
 
 <!-- Section card matching tcf2 .section-card structure:
-     bg-[var(--bg)] (sits inside elevated panel), border, rounded-xl, p-4, mb-3 spacing -->
+     bg-bg (sits inside elevated panel), border, rounded-xl, p-4, mb-3 spacing -->
 <a
     {href}
     target="_blank"
@@ -51,12 +51,12 @@
     aria-label="Section {number} — {type}{times
         ? `, ${times}`
         : ''} — opens in SIS"
-    class="flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 mb-3 last:mb-0 text-inherit no-underline transition-[border-color] duration-150 hover:border-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+    class="flex flex-col gap-2 rounded-xl border border-border bg-bg p-4 mb-3 last:mb-0 text-inherit no-underline transition-[border-color] duration-150 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 >
     <!-- Header: section number + type/units (tcf2 section-card__header) -->
     <div class="flex items-center justify-between">
-        <span class="font-semibold text-[var(--fg)]">Section {number}</span>
-        <span class="text-sm text-[var(--fg-muted)]">
+        <span class="font-semibold text-fg">Section {number}</span>
+        <span class="text-sm text-fg-muted">
             {type}{#if unitsLabel}&nbsp;({unitsLabel}){/if}
         </span>
     </div>
@@ -64,7 +64,7 @@
     <!-- Meta: times + enrollment stats (tcf2 section-card__meta) -->
     <div class="flex flex-wrap items-center justify-between gap-4">
         {#if times}
-            <div class="text-sm text-[var(--fg-muted)]">{times}</div>
+            <div class="text-sm text-fg-muted">{times}</div>
         {/if}
 
         <div class="flex flex-wrap gap-4">

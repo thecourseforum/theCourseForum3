@@ -31,7 +31,7 @@
             class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-950"
         >
             <svg
-                class="h-6 w-6 text-[var(--danger)]"
+                class="h-6 w-6 text-danger"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke-width="2"
@@ -45,11 +45,11 @@
                 />
             </svg>
         </div>
-        <p class="text-sm text-[var(--fg-muted)]">
+        <p class="text-sm text-fg-muted">
             <strong>This action cannot be undone.</strong> All of your reviews and
             data will be permanently deleted.
         </p>
-        <p class="mt-2 text-sm text-[var(--fg-muted)]">
+        <p class="mt-2 text-sm text-fg-muted">
             Are you sure you want to delete your profile?
         </p>
     </div>

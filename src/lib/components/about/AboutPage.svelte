@@ -53,26 +53,24 @@
             width="120"
             height="120"
         />
-        <h1 class="text-3xl font-bold text-[var(--fg)] sm:text-4xl">
-            theCourseForum
-        </h1>
-        <p class="mt-2 text-base text-[var(--fg-muted)]">
+        <h1 class="text-3xl font-bold text-fg sm:text-4xl">theCourseForum</h1>
+        <p class="mt-2 text-base text-fg-muted">
             Connecting you to the courses you love.
         </p>
     </header>
 
     <!-- Description -->
     <div class="mx-auto mb-8 max-w-3xl text-center">
-        <p class="text-sm leading-relaxed text-[var(--fg-muted)]">
-            <strong class="text-[var(--fg)]">theCourseForum</strong> is a place
-            for University of Virginia students to share their academic
-            experiences. These are captured in the form of course reviews, which
-            provide insight, advice, and caution to students before course
-            enrollment. We believe that reading
+        <p class="text-sm leading-relaxed text-fg-muted">
+            <strong class="text-fg">theCourseForum</strong> is a place for
+            University of Virginia students to share their academic experiences.
+            These are captured in the form of course reviews, which provide
+            insight, advice, and caution to students before course enrollment.
+            We believe that reading
             <em>student</em> reflections is the best way to understand a class and
             its professor without actually experiencing it.
         </p>
-        <p class="mt-4 text-sm italic text-[var(--fg-muted)]">
+        <p class="mt-4 text-sm italic text-fg-muted">
             Of the students, by the students, for the students...
         </p>
     </div>
@@ -93,21 +91,19 @@
         >
             <div class="grid gap-6 sm:grid-cols-2">
                 <article
-                    class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
+                    class="overflow-hidden rounded-xl border border-border bg-bg-elevated"
                 >
                     <div
                         class="h-40 bg-gradient-to-br from-blue-500/20 to-blue-700/20 flex items-center justify-center"
                     >
                         <span
-                            class="text-4xl font-bold text-[var(--fg-subtle)]"
+                            class="text-4xl font-bold text-fg-subtle"
                             aria-hidden="true">2005</span
                         >
                     </div>
                     <div class="p-5">
-                        <h3 class="text-lg font-semibold text-[var(--fg)]">
-                            Founding
-                        </h3>
-                        <p class="mt-2 text-sm text-[var(--fg-muted)]">
+                        <h3 class="text-lg font-semibold text-fg">Founding</h3>
+                        <p class="mt-2 text-sm text-fg-muted">
                             In Fall 2005, Jeff Bordogna and Alan Webb started
                             theCourseForum to let UVA students share classroom
                             experiences.
@@ -115,21 +111,19 @@
                     </div>
                 </article>
                 <article
-                    class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
+                    class="overflow-hidden rounded-xl border border-border bg-bg-elevated"
                 >
                     <div
                         class="h-40 bg-gradient-to-br from-green-500/20 to-green-700/20 flex items-center justify-center"
                     >
                         <span
-                            class="text-4xl font-bold text-[var(--fg-subtle)]"
+                            class="text-4xl font-bold text-fg-subtle"
                             aria-hidden="true">2013</span
                         >
                     </div>
                     <div class="p-5">
-                        <h3 class="text-lg font-semibold text-[var(--fg)]">
-                            Revival
-                        </h3>
-                        <p class="mt-2 text-sm text-[var(--fg-muted)]">
+                        <h3 class="text-lg font-semibold text-fg">Revival</h3>
+                        <p class="mt-2 text-sm text-fg-muted">
                             In 2012-2013, a student engineering team redesigned
                             the platform and modernized the overall
                             architecture.
@@ -137,42 +131,40 @@
                     </div>
                 </article>
                 <article
-                    class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
+                    class="overflow-hidden rounded-xl border border-border bg-bg-elevated"
                 >
                     <div
                         class="h-40 bg-gradient-to-br from-purple-500/20 to-purple-700/20 flex items-center justify-center"
                     >
                         <span
-                            class="text-4xl font-bold text-[var(--fg-subtle)]"
+                            class="text-4xl font-bold text-fg-subtle"
                             aria-hidden="true">2017</span
                         >
                     </div>
                     <div class="p-5">
-                        <h3 class="text-lg font-semibold text-[var(--fg)]">
-                            CIO Era
-                        </h3>
-                        <p class="mt-2 text-sm text-[var(--fg-muted)]">
+                        <h3 class="text-lg font-semibold text-fg">CIO Era</h3>
+                        <p class="mt-2 text-sm text-fg-muted">
                             In 2017, organizational growth and student impact
                             led to theCourseForum becoming an official UVA CIO.
                         </p>
                     </div>
                 </article>
                 <article
-                    class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
+                    class="overflow-hidden rounded-xl border border-border bg-bg-elevated"
                 >
                     <div
                         class="h-40 bg-gradient-to-br from-orange-500/20 to-orange-700/20 flex items-center justify-center"
                     >
                         <span
-                            class="text-4xl font-bold text-[var(--fg-subtle)]"
+                            class="text-4xl font-bold text-fg-subtle"
                             aria-hidden="true">2020</span
                         >
                     </div>
                     <div class="p-5">
-                        <h3 class="text-lg font-semibold text-[var(--fg)]">
+                        <h3 class="text-lg font-semibold text-fg">
                             Django Rebuild
                         </h3>
-                        <p class="mt-2 text-sm text-[var(--fg-muted)]">
+                        <p class="mt-2 text-sm text-fg-muted">
                             In Spring 2020, the site was rebuilt from scratch in
                             Django to create a more stable and extensible
                             platform.
@@ -193,9 +185,7 @@
                 {#each teamSections as section (section.title)}
                     {#if section.members.length > 0}
                         <div>
-                            <h2
-                                class="mb-4 text-xl font-semibold text-[var(--fg)]"
-                            >
+                            <h2 class="mb-4 text-xl font-semibold text-fg">
                                 {section.title}
                             </h2>
                             <div
@@ -222,7 +212,7 @@
                 <!-- Founders section first -->
                 {#if founders.length > 0}
                     <div>
-                        <h2 class="mb-4 text-xl font-semibold text-[var(--fg)]">
+                        <h2 class="mb-4 text-xl font-semibold text-fg">
                             Founders
                         </h2>
                         <div
@@ -238,9 +228,7 @@
                 {#if contributors.length > 0}
                     {#each contributors as group (group.group_name)}
                         <div>
-                            <h2
-                                class="mb-4 text-xl font-semibold text-[var(--fg)]"
-                            >
+                            <h2 class="mb-4 text-xl font-semibold text-fg">
                                 {group.group_name}
                             </h2>
                             <div
@@ -253,7 +241,7 @@
                         </div>
                     {/each}
                 {:else}
-                    <p class="text-sm text-[var(--fg-muted)]">
+                    <p class="text-sm text-fg-muted">
                         No contributors available.
                     </p>
                 {/if}
@@ -268,30 +256,28 @@
             hidden={activeTab !== "sponsors"}
         >
             <div
-                class="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8"
+                class="rounded-xl border border-border bg-bg-elevated p-6 sm:p-8"
             >
-                <h3 class="mb-2 text-lg font-semibold text-[var(--fg)]">
-                    Our Sponsors
-                </h3>
-                <p class="mb-6 text-sm text-[var(--fg-muted)]">
+                <h3 class="mb-2 text-lg font-semibold text-fg">Our Sponsors</h3>
+                <p class="mb-6 text-sm text-fg-muted">
                     Our sponsors help us keep theCourseForum running as a free
                     resource for UVA students.
                 </p>
                 <div class="grid grid-cols-2 gap-6 sm:grid-cols-3">
                     <article
-                        class="flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] p-6"
+                        class="flex items-center justify-center rounded-lg border border-border bg-bg p-6"
                     >
                         <span
-                            class="text-center text-sm font-medium text-[var(--fg-muted)]"
+                            class="text-center text-sm font-medium text-fg-muted"
                         >
                             UVA Parents Fund
                         </span>
                     </article>
                     <article
-                        class="flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] p-6"
+                        class="flex items-center justify-center rounded-lg border border-border bg-bg p-6"
                     >
                         <span
-                            class="text-center text-sm font-medium text-[var(--fg-muted)]"
+                            class="text-center text-sm font-medium text-fg-muted"
                         >
                             UVA Student Council
                         </span>
