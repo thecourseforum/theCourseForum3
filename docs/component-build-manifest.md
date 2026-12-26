@@ -302,7 +302,7 @@ The semantic colors in `src/app.css` are registered with Tailwind in its `@theme
 - **Status colors**: `text-success`, `text-warning`, `text-danger`
 - **Dark mode**: Use the `dark:` variant (auto-mapped to `[data-theme="dark"]`). Only override when semantic vars do not suffice.
 
-Prefer Tailwind's built-in stone/blue/orange/green/yellow/red scales where the mapping is 1:1 with the design tokens doc. Use `bg-white dark:bg-stone-900` over raw hex only when referencing the exact --bg-elevated token.
+Prefer Tailwind's built-in stone/blue/orange/green/yellow/red scales only for colors that have no name in `src/app.css`.
 
 **Color thresholds for ratings** (shared utility in `src/lib/utils/rating-colors.ts`):
 
