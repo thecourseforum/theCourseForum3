@@ -28,6 +28,7 @@
                 name="firstName"
                 type="text"
                 value={form?.firstName ?? ""}
+                required
                 autocomplete="given-name"
                 {inputClass}
             />
@@ -37,6 +38,7 @@
                 name="lastName"
                 type="text"
                 value={form?.lastName ?? ""}
+                required
                 autocomplete="family-name"
                 {inputClass}
             />
