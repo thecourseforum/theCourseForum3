@@ -222,12 +222,11 @@ export async function signIn(
 }
 
 /**
- * Register a new user. Attributes map to Cognito standard attributes.
+ * Register a new user.
  */
 export async function signUp(
     email: string,
     password: string,
-    attributes: { givenName?: string; familyName?: string } = {},
 ): Promise<SignUpResult> {
     const config = getAuthConfig();
     const secretHash = computeSecretHash(email);
@@ -238,20 +237,7 @@ export async function signUp(
                 Username: email,
                 Password: password,
                 ...(secretHash ? { SecretHash: secretHash } : {}),
-                UserAttributes: [
-                    { Name: "email", Value: email },
-                    ...(attributes.givenName
-                        ? [{ Name: "given_name", Value: attributes.givenName }]
-                        : []),
-                    ...(attributes.familyName
-                        ? [
-                              {
-                                  Name: "family_name",
-                                  Value: attributes.familyName,
-                              },
-                          ]
-                        : []),
-                ],
+                UserAttributes: [{ Name: "email", Value: email }],
             }),
         );
 

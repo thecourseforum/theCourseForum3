@@ -9,7 +9,7 @@ Client (forms) → SvelteKit routes → src/lib/server/auth/** → AWS Cognito (
                                            ↕
                                      httpOnly cookies ← → browser
                                            ↕
-                                     local `users` table (synced from Cognito claims)
+                                     local `users` table (names, profile; matched by computing ID)
 ```
 
 ## Auth Flows
@@ -19,14 +19,15 @@ Client (forms) → SvelteKit routes → src/lib/server/auth/** → AWS Cognito (
 1. Client POSTs email + password to a login route.
 2. Route calls `signIn(email, password)` → SDK `InitiateAuth` (USER_PASSWORD_AUTH).
 3. On success, route calls `setSession(cookies, tokens)` to set httpOnly cookies.
-4. The login route also creates the `users` row on first sign-in. Other requests never create one, so an old token can't bring back a deleted account.
+4. The login route also creates the `users` row if there is none, using the name in Cognito for accounts that signed up before names moved to the database. Other requests never create one, and they reject a user who has never signed in, so an old token can't bring back a deleted account or skip email verification.
 5. On challenge (e.g. NEW_PASSWORD_REQUIRED), route returns challenge info to client.
 
 ### Sign Up
 
 1. Client POSTs email + password + name to a signup route.
-2. Route calls `signUp(email, password, { givenName, familyName })` → SDK `SignUp`.
-3. User receives a verification code by email.
+2. Route calls `signUp(email, password)` → SDK `SignUp`. Names are not sent to Cognito.
+3. Route creates the `users` row with the name. An existing user keeps their name, because the email isn't verified yet, unless they have no name or have never signed in.
+4. User receives a verification code by email. They can't sign in until they enter it.
 
 ### Confirm Sign Up
 
