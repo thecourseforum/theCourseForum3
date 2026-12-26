@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 import AutocompleteDropdown from "./AutocompleteDropdown.svelte";
-import "../../../app.css";
 
 describe("AutocompleteDropdown", () => {
     it("renders nothing when visible is false", async () => {
