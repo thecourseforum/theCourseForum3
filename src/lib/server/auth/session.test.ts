@@ -32,6 +32,7 @@ const existingRow = {
     lastName: "User",
     graduationYear: 2027,
     computingId: "abc1de",
+    lastLogin: "2026-12-01T00:00:00Z",
 } as UserRow;
 
 // Spread args so an explicit `undefined` is not replaced by a default value.
@@ -177,6 +178,20 @@ describe("getSessionUser", () => {
         const cookies = cookieJar();
         expect(await getSessionUser(cookies)).toBeNull();
         expect(queries.createUser).not.toHaveBeenCalled();
+        expect(cookies.delete).toHaveBeenCalledWith("tcf_id_token", {
+            path: "/",
+        });
+    });
+
+    it("does not sign in a new signup from an old token", async () => {
+        verifyIdToken.mockResolvedValue(claims("abc1de@virginia.edu"));
+        queries.findUserByComputingId.mockResolvedValue({
+            ...existingRow,
+            lastLogin: null,
+        });
+        const cookies = cookieJar();
+        expect(await getSessionUser(cookies)).toBeNull();
+        expect(queries.updateUser).not.toHaveBeenCalled();
         expect(cookies.delete).toHaveBeenCalledWith("tcf_id_token", {
             path: "/",
         });

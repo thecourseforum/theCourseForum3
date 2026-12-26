@@ -188,6 +188,8 @@ export async function syncUserFromClaims(
     const user = await findUserByComputingId(computingId);
 
     if (user) {
+        if (!createMissing && !user.lastLogin) return null;
+
         // Update attributes if they've changed
         const updates: UserUpdate = {};
         if (user.email !== email) updates.email = email;
@@ -214,16 +216,10 @@ export async function syncUserFromClaims(
 
     // Create new user row
     const newUser = await createUser({
-        username: computingId,
         email,
         computingId,
         firstName,
         lastName,
-        password: "", // not used — auth is via Cognito
-        isSuperuser: false,
-        isStaff: false,
-        isActive: true,
-        dateJoined: new Date().toISOString(),
     });
 
     if (!newUser) return null;
