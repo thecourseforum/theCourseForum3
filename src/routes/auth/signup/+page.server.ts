@@ -31,6 +31,15 @@ export const actions: Actions = {
             });
         }
 
+        if (!firstName || !lastName) {
+            return fail(400, {
+                error: "First and last name are required.",
+                email,
+                firstName,
+                lastName,
+            });
+        }
+
         if (!parseUvaEmail(email)) {
             return fail(400, {
                 error: UVA_EMAIL_REQUIRED_MESSAGE,
@@ -41,8 +50,8 @@ export const actions: Actions = {
         }
 
         const result = await signUp(email, password, {
-            givenName: firstName || undefined,
-            familyName: lastName || undefined,
+            givenName: firstName,
+            familyName: lastName,
         });
 
         if (!result.ok) {
