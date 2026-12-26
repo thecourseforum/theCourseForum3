@@ -109,6 +109,7 @@
                 {name}
                 {placeholder}
                 {autocomplete}
+                {required}
                 {disabled}
                 {rows}
                 aria-invalid={fieldProps.invalid}
@@ -120,6 +121,7 @@
             <select
                 id={fieldProps.id}
                 {name}
+                {required}
                 {disabled}
                 aria-invalid={fieldProps.invalid}
                 aria-describedby={fieldProps.describedBy}
@@ -147,6 +149,7 @@
                 {autocomplete}
                 {inputmode}
                 {pattern}
+                {required}
                 {disabled}
                 aria-invalid={fieldProps.invalid}
                 aria-describedby={fieldProps.describedBy}
