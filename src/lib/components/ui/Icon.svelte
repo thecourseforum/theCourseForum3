@@ -20,6 +20,7 @@
     import Sun from "@lucide/svelte/icons/sun";
     import Trash from "@lucide/svelte/icons/trash";
     import TriangleExclamationPoint from "@lucide/svelte/icons/triangle-exclamation-point";
+    import User from "@lucide/svelte/icons/user";
     import Users from "@lucide/svelte/icons/users";
     import X from "@lucide/svelte/icons/x";
 
@@ -44,6 +45,7 @@
         Sun,
         Trash,
         TriangleExclamationPoint,
+        User,
         Users,
         X,
     } satisfies Record<string, LucideIcon>;
