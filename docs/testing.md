@@ -25,6 +25,8 @@ pnpm test:watch        # interactive watch mode
 ## Chromium setup
 
 Component tests run in a **real Chromium browser** driven by Playwright.
+`src/lib/components/test-setup.ts` loads `app.css` for all of them, so test files
+don't need to import it.
 
 Without Nix, download the browser once after `pnpm install`:
 
