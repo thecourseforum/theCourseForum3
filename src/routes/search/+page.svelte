@@ -119,7 +119,7 @@
                                             number={String(course.number)}
                                             title={course.title}
                                             semesterLastTaught={course.semesterLastTaught}
-                                            description={null}
+                                            description={course.description}
                                             averageRating={course.averageRating}
                                             averageDifficulty={course.averageDifficulty}
                                             averageGpa={course.averageGpa}
