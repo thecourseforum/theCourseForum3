@@ -16,7 +16,8 @@
     let isUpvoted = $derived(userVote === 1);
     let isDownvoted = $derived(userVote === -1);
 
-    const activeClass = "border-primary bg-primary text-white";
+    const activeClass =
+        "border-blue-600 bg-blue-600 text-white dark:border-primary dark:bg-primary";
     const inactiveClass =
         "border-border text-fg-muted hover:border-primary hover:text-primary dark:hover:border-blue-400 dark:hover:text-blue-400";
 
