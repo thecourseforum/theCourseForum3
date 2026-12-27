@@ -59,6 +59,7 @@
     let selectedClub = $derived(initialClub);
     let selectedSemester = $derived(initialSemester?.id ?? "");
     let selectedInstructor = $derived(initialInstructor?.id ?? "");
+    let preferredInstructor = $derived(initialInstructor?.id ?? "");
 
     // Course search state
     let courseQuery = $state("");
@@ -189,6 +190,7 @@
         // Reset downstream
         selectedSemester = "";
         selectedInstructor = "";
+        preferredInstructor = "";
         instructors = undefined;
         semesters = [];
     }
@@ -242,6 +244,8 @@
                                 : i.fullName || i.full_name || "",
                     }),
                 );
+                if (instructors?.some((i) => i.id === preferredInstructor))
+                    selectedInstructor = preferredInstructor;
             } else {
                 instructors = [];
                 instructorError =
@@ -266,6 +270,7 @@
 
     function handleInstructorChange(id: string) {
         selectedInstructor = id;
+        preferredInstructor = id;
     }
 
     function handleRatingChange(name: string, value: number) {
