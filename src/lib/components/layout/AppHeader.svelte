@@ -4,6 +4,7 @@
     import type { MePersonalization } from "$lib/types/me";
     import { ANONYMOUS_ME } from "$lib/types/me";
     import { getAccountInitials } from "$lib/utils/account-initials";
+    import { forgetRecentCourses } from "$lib/utils/recent-courses";
     import PageContainer from "$lib/components/layout/PageContainer.svelte";
     import SearchBar from "$lib/components/ui/SearchBar.svelte";
     import Dropdown from "$lib/components/ui/Dropdown.svelte";
@@ -190,7 +191,11 @@
                     My Reviews
                 </a>
                 <div class="border-t border-border mt-1 pt-1">
-                    <form method="post" action="/auth/logout">
+                    <form
+                        method="post"
+                        action="/auth/logout"
+                        onsubmit={forgetRecentCourses}
+                    >
                         <button
                             type="submit"
                             role="menuitem"

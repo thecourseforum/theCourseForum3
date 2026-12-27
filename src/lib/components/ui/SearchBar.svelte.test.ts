@@ -2,6 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 import { goto } from "$app/navigation";
+import {
+    getRecentCourses,
+    rememberRecentCourse,
+} from "$lib/utils/recent-courses";
 import SearchBar from "./SearchBar.svelte";
 
 vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
@@ -300,5 +304,127 @@ describe("SearchBar suggestions", () => {
             .elements()
             .map((el) => el.getAttribute("aria-controls"));
         expect(new Set(ids).size).toBe(2);
+    });
+});
+
+describe("SearchBar recently viewed", () => {
+    const listbox = () =>
+        page.getByRole("listbox", { name: "Recently viewed" });
+    const clear = () =>
+        page.getByRole("button", { name: "Clear recently viewed" });
+    const hint = () => page.getByText("Try CS 2100 or a professor's name");
+    const input = () => page.getByRole("combobox");
+
+    beforeEach(() => {
+        localStorage.clear();
+        vi.mocked(goto).mockClear();
+        for (const number of [1110, 2100]) {
+            rememberRecentCourse({
+                mnemonic: "CS",
+                number,
+                title: `Course ${number}`,
+            });
+        }
+    });
+
+    afterEach(() => localStorage.clear());
+
+    it("shows the newest course first once the box is focused", async () => {
+        await render(SearchBar, {});
+        await expect.element(listbox()).not.toBeInTheDocument();
+
+        await input().click();
+        await expect.element(listbox()).toBeInTheDocument();
+        expect(
+            page
+                .getByRole("option")
+                .elements()
+                .map((el) => el.querySelector("a")!.getAttribute("href")),
+        ).toEqual(["/CS/2100", "/CS/1110"]);
+    });
+
+    it("opens a course with the arrow keys and Enter", async () => {
+        await render(SearchBar, {});
+        await input().click();
+        await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+
+        expect(goto).toHaveBeenCalledWith("/CS/1110");
+        await expect.element(listbox()).not.toBeInTheDocument();
+    });
+
+    it("closes on Escape and hides while there is text", async () => {
+        await render(SearchBar, {});
+        await input().click();
+        await userEvent.keyboard("{Escape}");
+        await expect.element(listbox()).not.toBeInTheDocument();
+        await expect.element(input()).toHaveFocus();
+
+        await userEvent.keyboard("{ArrowDown}");
+        await expect.element(listbox()).toBeInTheDocument();
+        await userEvent.keyboard("c");
+        await expect.element(listbox()).not.toBeInTheDocument();
+        await userEvent.keyboard("{Backspace}");
+        await expect.element(listbox()).toBeInTheDocument();
+    });
+
+    it("clears the list with the mouse and shows the hint", async () => {
+        await render(SearchBar, {});
+        await input().click();
+        await clear().click();
+
+        await expect.element(hint()).toBeInTheDocument();
+        await expect.element(clear()).not.toBeInTheDocument();
+        await expect.element(input()).toHaveFocus();
+        expect(getRecentCourses()).toEqual([]);
+    });
+
+    it("reaches the clear button with Tab and closes after it", async () => {
+        await render(SearchBar, {});
+        await input().click();
+        await userEvent.keyboard("{Tab}");
+        await expect.element(clear()).toHaveFocus();
+        await new Promise((r) => setTimeout(r, 250));
+        await expect.element(listbox()).toBeInTheDocument();
+
+        await userEvent.keyboard("{Tab}");
+        await expect.element(listbox()).not.toBeInTheDocument();
+
+        await input().click();
+        await userEvent.keyboard("{Tab}{Enter}");
+        await expect.element(hint()).toBeInTheDocument();
+        await expect.element(input()).toHaveFocus();
+        expect(getRecentCourses()).toEqual([]);
+    });
+
+    it("opens a course clicked while the clear button has focus", async () => {
+        const screen = await render(SearchBar, {});
+        const click = vi.fn((event: Event) => event.preventDefault());
+        screen.container.addEventListener("click", click);
+        await input().click();
+        await userEvent.keyboard("{Tab}");
+        await expect.element(clear()).toHaveFocus();
+        click.mockClear();
+
+        await page.getByText("Course 1110").click({ delay: 50 });
+        const target = click.mock.calls[0]?.[0].target as Element | undefined;
+        expect(target?.closest("a")?.getAttribute("href")).toBe("/CS/1110");
+    });
+
+    it("keeps the highlight after the text is deleted", async () => {
+        await render(SearchBar, {});
+        await input().click();
+        await userEvent.keyboard("c{Backspace}{ArrowDown}");
+        await new Promise((r) => setTimeout(r, 350));
+
+        await expect
+            .element(page.getByRole("option", { name: "CS 2100" }))
+            .toHaveAttribute("aria-selected", "true");
+    });
+
+    it("shows nothing for clubs", async () => {
+        await render(SearchBar, { mode: "clubs" });
+        await input().click();
+        await expect.element(input()).toHaveFocus();
+        await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
     });
 });
