@@ -24,6 +24,19 @@ const classMatchers = [
     { type: "objectValues", path: "^(?!.*iconName$).*$" },
 ];
 
+const pageReloads = {
+    selector: `:matches(${[
+        "AssignmentExpression[left.name='location']",
+        "AssignmentExpression[left.object.name=/^(window|document|globalThis)$/][left.property.name='location']",
+        "AssignmentExpression[left.object.name='location'][left.property.name='href']",
+        "AssignmentExpression[left.object.property.name='location'][left.property.name='href']",
+        "CallExpression[callee.object.name='location'][callee.property.name=/^(assign|replace)$/]",
+        "CallExpression[callee.object.property.name='location'][callee.property.name=/^(assign|replace)$/]",
+    ].join(", ")})`,
+    message:
+        "This reloads the whole page. Use goto() from $app/navigation instead.",
+};
+
 export default defineConfig(
     includeIgnoreFile(gitignorePath),
     js.configs.recommended,
@@ -95,10 +108,30 @@ export default defineConfig(
         },
     },
     {
+        files: ["src/**/*.svelte", "src/**/*.ts"],
+        rules: {
+            "no-restricted-syntax": ["error", pageReloads],
+            "@typescript-eslint/no-restricted-imports": [
+                "error",
+                {
+                    paths: [
+                        {
+                            name: "@lucide/svelte",
+                            message:
+                                "This can ship every icon. Import one, such as @lucide/svelte/icons/sun.",
+                            allowTypeImports: true,
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+    {
         files: ["src/routes/**/*.svelte"],
         rules: {
             "no-restricted-syntax": [
                 "error",
+                pageReloads,
                 {
                     selector:
                         "SvelteElement[kind='component'] > SvelteStartTag > SvelteAttribute > SvelteMustacheTag > Literal[raw='null']",
