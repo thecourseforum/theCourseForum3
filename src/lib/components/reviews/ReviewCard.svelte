@@ -43,7 +43,9 @@
         categoryLabels?: { instructor: string; difficulty: string };
         isOwned?: boolean;
         userVote?: -1 | 0 | 1;
-        onVote?: (id: string, action: "upvote" | "downvote") => void;
+        onVote:
+            | ((id: string, action: "upvote" | "downvote") => void)
+            | undefined;
         onDelete?: (id: string) => void;
     } = $props();
 
