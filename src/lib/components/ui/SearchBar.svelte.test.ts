@@ -211,7 +211,7 @@ describe("SearchBar suggestions", () => {
         expect(selected()).toBeNull();
     });
 
-    it("clears the highlight when typing and when new results arrive", async () => {
+    it("clears the suggestions while new ones load", async () => {
         await setup();
         let resolve!: (response: Response) => void;
         fetchMock.mockImplementation(() => new Promise((r) => (resolve = r)));
@@ -219,16 +219,42 @@ describe("SearchBar suggestions", () => {
         await userEvent.keyboard("{ArrowDown}");
         await expect.poll(selected).not.toBeNull();
         await userEvent.keyboard("3");
-        await expect.poll(selected).toBeNull();
+        await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
 
         await expect.poll(() => fetchMock.mock.calls.length).toBe(2);
-        await userEvent.keyboard("{ArrowDown}");
-        await expect.poll(selected).not.toBeNull();
         resolve(respond(3240));
         await expect
             .element(page.getByRole("option", { name: "CS 3240" }))
             .toHaveAttribute("aria-selected", "false");
         expect(selected()).toBeNull();
+    });
+
+    it("searches for the new text when Enter comes before its suggestions", async () => {
+        const { input, submit } = await setup();
+        fetchMock.mockImplementation(() => new Promise(() => {}));
+
+        await userEvent.fill(input, "math");
+        await userEvent.keyboard("{ArrowDown}{Enter}");
+
+        expect(submit).toHaveBeenCalledOnce();
+        expect(goto).not.toHaveBeenCalled();
+        await expect.element(input).toHaveValue("math");
+        await expect.poll(() => fetchMock.mock.calls.length).toBe(2);
+    });
+
+    it("keeps the text on Escape while suggestions load", async () => {
+        const { input } = await setup();
+        let resolve!: (response: Response) => void;
+        fetchMock.mockImplementation(() => new Promise((r) => (resolve = r)));
+
+        await userEvent.keyboard("3{Escape}");
+        await expect.element(input).toHaveValue("cs3");
+        await expect.element(input).toHaveFocus();
+
+        await expect.poll(() => fetchMock.mock.calls.length).toBe(2);
+        resolve(respond(3240));
+        await new Promise((r) => setTimeout(r, 50));
+        await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
     });
 
     it("ignores a slow response for an older query", async () => {
