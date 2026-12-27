@@ -139,8 +139,8 @@
         const target = event.target as HTMLInputElement;
         value = target.value;
         open = true;
-        activeIndex = -1;
         latestRequest++;
+        setGroups([]);
 
         // Debounced autocomplete fetch
         if (debounceTimer) clearTimeout(debounceTimer);
@@ -177,7 +177,7 @@
                 }
                 break;
             case "Escape":
-                if (autocompleteVisible) {
+                if (open) {
                     event.preventDefault();
                     closeList();
                 } else {
