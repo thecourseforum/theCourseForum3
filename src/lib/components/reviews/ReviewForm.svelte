@@ -85,6 +85,8 @@
             : undefined,
     );
     let instructorError = $state<string>("");
+    let latestSemesterRequest = 0;
+    let latestInstructorRequest = 0;
 
     // Semester cascade fetch: when selectedCourse changes, load semesters
     $effect(() => {
@@ -187,6 +189,7 @@
         selectedCourse = course;
         courseQuery = "";
         courseSearchResults = [];
+        latestInstructorRequest++;
         // Reset downstream
         selectedSemester = "";
         selectedInstructor = "";
@@ -197,14 +200,16 @@
 
     // --- Semester fetch ---
     async function fetchSemesters(courseId: string) {
+        const request = ++latestSemesterRequest;
         semestersLoading = true;
         semesters = [];
         try {
             const res = await fetch(
                 `${semestersUrl}?course=${encodeURIComponent(courseId)}`,
             );
-            if (res.ok) {
-                const data = await res.json();
+            const data = res.ok ? await res.json() : null;
+            if (request !== latestSemesterRequest) return;
+            if (data) {
                 semesters = (data.semesters || []).map(
                     (s: { id: number; label: string }) => ({
                         id: String(s.id),
@@ -213,22 +218,24 @@
                 );
             }
         } catch {
-            semesters = [];
+            if (request === latestSemesterRequest) semesters = [];
         } finally {
-            semestersLoading = false;
+            if (request === latestSemesterRequest) semestersLoading = false;
         }
     }
 
     // --- Instructor fetch ---
     async function fetchInstructors(courseId: string, semesterId: string) {
+        const request = ++latestInstructorRequest;
         instructors = undefined;
         instructorError = "";
         try {
             const res = await fetch(
                 `${instructorsUrl}?course=${encodeURIComponent(courseId)}&semester=${encodeURIComponent(semesterId)}`,
             );
-            if (res.ok) {
-                const data = await res.json();
+            const data = res.ok ? await res.json() : null;
+            if (request !== latestInstructorRequest) return;
+            if (data) {
                 instructors = (data.instructors || []).map(
                     (i: {
                         id: number;
@@ -252,6 +259,7 @@
                     "Could not load instructors. Try another term.";
             }
         } catch {
+            if (request !== latestInstructorRequest) return;
             instructors = [];
             instructorError = "Could not load instructors. Try another term.";
         }
