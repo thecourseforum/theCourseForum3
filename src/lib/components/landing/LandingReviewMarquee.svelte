@@ -15,7 +15,7 @@
 {#if items.length > 0}
     <section
         aria-label="Recent reviews"
-        class="marquee-viewport w-full overflow-hidden py-6"
+        class="marquee-viewport w-full overflow-hidden py-6 motion-reduce:overflow-visible"
         role="marquee"
         onfocusin={(event) =>
             (isPaused = (event.target as Element).matches(":focus-visible"))}
@@ -32,7 +32,7 @@
                     <a
                         href={item.href}
                         class={[
-                            "w-[min(22rem,92vw)] shrink-0 rounded-xl border border-border bg-bg-elevated p-6 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-fg-subtle hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                            "w-[min(22rem,92vw)] shrink-0 rounded-xl border border-border bg-bg-elevated p-6 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-fg-subtle hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:max-w-full",
                             set === 1 && "motion-reduce:hidden",
                         ]}
                     >

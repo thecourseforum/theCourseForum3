@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page } from "vitest/browser";
+import type {} from "@vitest/browser-playwright";
+import { cdp, page } from "vitest/browser";
 import LandingPage from "./LandingPage.svelte";
 
 const sampleReviews = [
@@ -123,4 +124,43 @@ describe("LandingPage", () => {
         const section = page.getByRole("region", { name: "Recent reviews" });
         await expect.element(section).not.toBeInTheDocument();
     });
+
+    it.each([320, 390])(
+        "fits the review cards and their focus rings at %ipx with reduced motion",
+        async (width) => {
+            const setMotion = (value: string) =>
+                cdp().send("Emulation.setEmulatedMedia", {
+                    features: [{ name: "prefers-reduced-motion", value }],
+                });
+            await page.viewport(width, 800);
+            await setMotion("reduce");
+            try {
+                const screen = await render(LandingPage, {
+                    spotlightReviews: [
+                        {
+                            href: "/CS/2150/1",
+                            text: "Excellent course, but the labs take a long time every week.",
+                            source: "CS 2150 · John Smith",
+                        },
+                    ],
+                });
+
+                const marquee =
+                    screen.container.querySelector('[role="marquee"]')!;
+                const card = marquee
+                    .querySelector("a")!
+                    .getBoundingClientRect();
+                const area = marquee.getBoundingClientRect();
+                expect(card.left).toBeGreaterThanOrEqual(area.left);
+                expect(card.right).toBeLessThanOrEqual(area.right);
+                expect(getComputedStyle(marquee).overflow).toBe("visible");
+                expect(
+                    document.documentElement.scrollWidth,
+                ).toBeLessThanOrEqual(width);
+            } finally {
+                await setMotion("");
+                await page.viewport(414, 896);
+            }
+        },
+    );
 });
