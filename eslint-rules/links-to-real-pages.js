@@ -24,7 +24,11 @@ const routes = readdirSync(new URL("src/routes/", root), {
     recursive: true,
     withFileTypes: true,
 })
-    .filter((entry) => /^\+(page\.svelte|server\.ts)$/.test(entry.name))
+    .filter(
+        (entry) =>
+            /^\+(page\.svelte|server\.ts)$/.test(entry.name) &&
+            !entry.parentPath.includes("(legacy)"),
+    )
     .map((entry) =>
         entry.parentPath
             .slice(fileURLToPath(new URL("src/routes", root)).length)
