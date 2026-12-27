@@ -1,4 +1,6 @@
 <script lang="ts">
+    import type { Snippet } from "svelte";
+
     export type AutocompleteItem = {
         type: "course" | "instructor" | "club";
         code?: string;
@@ -19,6 +21,8 @@
         action = "navigate",
         id,
         activeIndex = -1,
+        label = "Search suggestions",
+        header,
     }: {
         items?: AutocompleteItem[];
         groups?: AutocompleteGroup[];
@@ -27,6 +31,8 @@
         action?: "navigate" | "review" | "schedule";
         id?: string;
         activeIndex?: number;
+        label?: string;
+        header?: Snippet;
     } = $props();
 
     // Build effective groups: use `groups` if provided, otherwise derive from `items`
@@ -68,73 +74,85 @@
     });
 
     function handleMousedown(event: MouseEvent) {
-        if (event.target === event.currentTarget) event.preventDefault();
+        if (!(event.target as Element).closest("a")) event.preventDefault();
     }
 </script>
 
 {#if visible}
-    <ul
-        bind:this={listEl}
-        {id}
-        class="absolute left-0 right-0 top-full z-50 mt-2 max-h-[min(25rem,calc(100vh-8rem))] overflow-y-auto rounded-xl border border-border bg-bg-elevated py-2 text-left shadow-xl"
-        role="listbox"
-        aria-label="Search suggestions"
-        tabindex="-1"
+    <div
+        class="absolute left-0 right-0 top-full z-50 mt-2 flex max-h-[min(25rem,calc(100vh-8rem))] flex-col rounded-xl border border-border bg-bg-elevated py-2 text-left shadow-xl"
+        role="presentation"
         onmousedown={handleMousedown}
     >
-        {#if !hasResults}
-            <li
-                class="px-4 py-2 text-sm text-fg-muted"
-                role="option"
-                aria-disabled="true"
-                aria-selected="false"
-            >
-                {emptyText}
-            </li>
-        {:else}
-            {#each effectiveGroups as group, gi (gi)}
-                {#if group.items.length > 0}
-                    <li
-                        class="px-4 py-1 text-xs font-bold uppercase tracking-wide text-primary dark:text-blue-400"
-                        role="presentation"
-                    >
-                        {group.label}
-                    </li>
-                    {#each group.items as item, ii (ii)}
-                        {@const flatIndex =
-                            effectiveGroups
-                                .slice(0, gi)
-                                .reduce((acc, g) => acc + g.items.length, 0) +
-                            ii}
-                        <li
-                            id={id ? `${id}-opt-${flatIndex}` : undefined}
-                            role="option"
-                            aria-selected={activeIndex === flatIndex}
-                        >
-                            <a
-                                href={item.href}
-                                tabindex="-1"
-                                class="flex items-center gap-3 px-4 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
-                                    {activeIndex === flatIndex
-                                    ? 'bg-bg-muted text-fg ring-2 ring-inset ring-ring'
-                                    : 'text-fg hover:bg-bg-muted'}"
-                                data-action={action}
+        {@render header?.()}
+        <ul
+            bind:this={listEl}
+            {id}
+            class="min-h-0 overflow-y-auto"
+            role="listbox"
+            aria-label={label}
+            tabindex="-1"
+        >
+            {#if !hasResults}
+                <li
+                    class="px-4 py-2 text-sm text-fg-muted"
+                    role="option"
+                    aria-disabled="true"
+                    aria-selected="false"
+                >
+                    {emptyText}
+                </li>
+            {:else}
+                {#each effectiveGroups as group, gi (gi)}
+                    {#if group.items.length > 0}
+                        {#if group.label}
+                            <li
+                                class="px-4 py-1 text-xs font-bold uppercase tracking-wide text-primary dark:text-blue-400"
+                                role="presentation"
                             >
-                                {#if item.code}
+                                {group.label}
+                            </li>
+                        {/if}
+                        {#each group.items as item, ii (ii)}
+                            {@const flatIndex =
+                                effectiveGroups
+                                    .slice(0, gi)
+                                    .reduce(
+                                        (acc, g) => acc + g.items.length,
+                                        0,
+                                    ) + ii}
+                            <li
+                                id={id ? `${id}-opt-${flatIndex}` : undefined}
+                                role="option"
+                                aria-selected={activeIndex === flatIndex}
+                            >
+                                <a
+                                    href={item.href}
+                                    tabindex="-1"
+                                    class="flex items-center gap-3 px-4 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
+                                    {activeIndex === flatIndex
+                                        ? 'bg-bg-muted text-fg ring-2 ring-inset ring-ring'
+                                        : 'text-fg hover:bg-bg-muted'}"
+                                    data-action={action}
+                                >
+                                    {#if item.code}
+                                        <span
+                                            class="shrink-0 whitespace-nowrap font-semibold text-fg"
+                                        >
+                                            {item.code}
+                                        </span>
+                                    {/if}
                                     <span
-                                        class="shrink-0 whitespace-nowrap font-semibold text-fg"
+                                        class="truncate text-sm text-fg-muted"
                                     >
-                                        {item.code}
+                                        {item.title}
                                     </span>
-                                {/if}
-                                <span class="truncate text-sm text-fg-muted">
-                                    {item.title}
-                                </span>
-                            </a>
-                        </li>
-                    {/each}
-                {/if}
-            {/each}
-        {/if}
-    </ul>
+                                </a>
+                            </li>
+                        {/each}
+                    {/if}
+                {/each}
+            {/if}
+        </ul>
+    </div>
 {/if}

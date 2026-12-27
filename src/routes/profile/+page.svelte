@@ -4,6 +4,7 @@
     import { enhance } from "$app/forms";
     import ProfilePage from "$lib/components/account/ProfilePage.svelte";
     import { ME_CONTEXT, type MeContext } from "$lib/types/me";
+    import { forgetRecentCourses } from "$lib/utils/recent-courses";
 
     let { data, form } = $props();
     const { refresh } = getContext<MeContext>(ME_CONTEXT);
@@ -36,6 +37,7 @@
         {formErrors}
         me={data.me}
         onDelete={() => {
+            forgetRecentCourses();
             const deleteForm = document.createElement("form");
             deleteForm.method = "POST";
             deleteForm.action = "?/delete";
