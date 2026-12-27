@@ -1,9 +1,50 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 import VoteButtons from "./VoteButtons.svelte";
 
+function luminance(color: string) {
+    const context = document.createElement("canvas").getContext("2d")!;
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((byte) => {
+        const channel = byte / 255;
+        return channel <= 0.04045
+            ? channel / 12.92
+            : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(element: Element) {
+    const { color, backgroundColor } = getComputedStyle(element);
+    const [dark, light] = [luminance(color), luminance(backgroundColor)].sort(
+        (a, b) => a - b,
+    );
+    return (light + 0.05) / (dark + 0.05);
+}
+
 describe("VoteButtons", () => {
+    afterEach(() => {
+        document.documentElement.removeAttribute("data-theme");
+    });
+
+    it.each([
+        ["light", 1, "Upvote review"],
+        ["light", -1, "Downvote review"],
+        ["dark", 1, "Upvote review"],
+        ["dark", -1, "Downvote review"],
+    ] as const)(
+        "is easy to read in %s mode when the vote is %i",
+        async (theme, userVote, name) => {
+            document.documentElement.setAttribute("data-theme", theme);
+            await render(VoteButtons, { reviewId: "r", userVote });
+
+            const button = page.getByRole("button", { name, exact: true });
+            expect(contrast(button.element())).toBeGreaterThanOrEqual(4.5);
+        },
+    );
+
     it("renders vote count and both buttons in neutral state", async () => {
         await render(VoteButtons, {
             reviewId: "r1",
@@ -32,7 +73,7 @@ describe("VoteButtons", () => {
         );
         expect(upBtn).not.toBeNull();
         expect(upBtn!.getAttribute("aria-pressed")).toBe("true");
-        expect(upBtn!.classList).toContain("bg-primary");
+        expect(upBtn!.classList).toContain("bg-blue-600");
 
         const downBtn = screen.container.querySelector(
             'button[aria-label="Downvote review"]',
@@ -52,7 +93,7 @@ describe("VoteButtons", () => {
         );
         expect(downBtn).not.toBeNull();
         expect(downBtn!.getAttribute("aria-pressed")).toBe("true");
-        expect(downBtn!.classList).toContain("bg-primary");
+        expect(downBtn!.classList).toContain("bg-blue-600");
 
         const upBtn = screen.container.querySelector(
             'button[aria-label="Upvote review"]',
