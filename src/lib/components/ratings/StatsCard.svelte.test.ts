@@ -1,3 +1,4 @@
+import "../../../app.css";
 import { describe, it, expect } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
@@ -39,6 +40,20 @@ describe("StatsCard", () => {
         });
 
         await expect.element(page.getByText("--")).toBeInTheDocument();
+    });
+
+    it("keeps the placeholder on one line in a narrow card", async () => {
+        const screen = await render(StatsCard, {
+            value: null,
+            label: "GPA",
+            format: "decimal2",
+            colorScale: "gpa",
+        });
+        screen.container.style.width = "60px";
+
+        const valueEl = screen.getByText("--").element() as HTMLElement;
+        const lineHeight = parseFloat(getComputedStyle(valueEl).lineHeight);
+        expect(valueEl.offsetHeight).toBeLessThan(lineHeight * 1.5);
     });
 
     it("applies success color class for high rating", async () => {

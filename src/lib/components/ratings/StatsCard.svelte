@@ -34,7 +34,9 @@
     role="group"
     aria-label={`${label}: ${formattedValue}`}
 >
-    <span class="text-3xl font-bold tabular-nums sm:text-4xl {colorClass}">
+    <span
+        class="whitespace-nowrap text-3xl font-bold tabular-nums sm:text-4xl {colorClass}"
+    >
         {formattedValue}
     </span>
     <span class="text-sm font-medium text-[var(--fg-muted)]">
