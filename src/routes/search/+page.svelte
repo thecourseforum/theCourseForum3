@@ -8,7 +8,11 @@
 
     let { data } = $props();
 
-    let activeTab = $state<string>(untrack(() => data.defaultTab ?? "courses"));
+    let q = $derived(data.q);
+    let activeTab: string = $derived.by(() => {
+        void q;
+        return untrack(() => data.defaultTab);
+    });
 
     let tabs = $derived([
         {
