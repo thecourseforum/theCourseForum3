@@ -366,7 +366,6 @@
                 difficulty: ratings.difficulty!,
                 recommendability: ratings.recommendability!,
                 enjoyability: ratings.enjoyability!,
-                hoursPerWeek: hoursSum,
                 amountReading: workload.amount_reading || 0,
                 amountWriting: workload.amount_writing || 0,
                 amountGroup: workload.amount_group || 0,

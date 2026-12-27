@@ -172,7 +172,7 @@ export async function getCourseInstructorReviewStats(
             AVG(amount_writing) AS avg_writing,
             AVG(amount_group) AS avg_group,
             AVG(amount_homework) AS avg_homework,
-            AVG(hours_per_week) AS avg_hours
+            AVG(amount_reading + amount_writing + amount_group + amount_homework) AS avg_hours
         FROM review
         WHERE course_id = ${courseId}
           AND instructor_id = ${instructorId}

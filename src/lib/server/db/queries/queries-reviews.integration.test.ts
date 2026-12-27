@@ -66,7 +66,12 @@ describe("getReviewsForCourseInstructor", () => {
             expect(review.enjoyability).toBe(5);
             expect(review.recommendability).toBe(5);
             expect(review.difficulty).toBe(3);
-            expect(review.hoursPerWeek).toBe(8);
+            expect(review.hoursPerWeek).toBe(
+                review.amountReading +
+                    review.amountWriting +
+                    review.amountGroup +
+                    review.amountHomework,
+            );
         }
     });
 
@@ -383,6 +388,7 @@ describe("getCourseInstructorReviewStats", () => {
             expect(stats.ratingAverages.instructor).toBeCloseTo(20 / 12);
             expect(stats.ratingAverages.enjoyability).toBeCloseTo(20 / 12);
             expect(stats.ratingAverages.recommendability).toBeCloseTo(20 / 12);
+            expect(stats.ratingAverages.totalHours).toBe(8);
             expect(highest.total).toBe(11);
             expect(lowest.total).toBe(11);
             expect(highest.items).toHaveLength(10);

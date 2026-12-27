@@ -15,7 +15,6 @@ export interface CreateReviewInput {
     difficulty: number;
     recommendability: number;
     enjoyability: number;
-    hoursPerWeek: number;
     amountReading: number;
     amountWriting: number;
     amountGroup: number;
@@ -41,6 +40,11 @@ export async function createReview(
     input: CreateReviewInput,
 ): Promise<CreatedReview> {
     const now = new Date().toISOString();
+    const hoursPerWeek =
+        input.amountReading +
+        input.amountWriting +
+        input.amountGroup +
+        input.amountHomework;
 
     const [row] = await db.execute<{
         id: number;
@@ -58,7 +62,7 @@ export async function createReview(
             ) VALUES (
                 ${input.text}, ${input.instructorRating}, ${input.difficulty},
                 ${input.recommendability}, ${input.enjoyability},
-                ${input.hoursPerWeek}, ${input.amountReading}, ${input.amountWriting},
+                ${hoursPerWeek}, ${input.amountReading}, ${input.amountWriting},
                 ${input.amountGroup}, ${input.amountHomework},
                 ${input.courseId}, ${input.instructorId}, ${input.semesterId}, ${input.userId},
                 false, ${now}, ${now}

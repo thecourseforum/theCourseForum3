@@ -17,7 +17,6 @@ const createReviewSchema = z.object({
     difficulty: z.number().int().min(1).max(5),
     recommendability: z.number().int().min(1).max(5),
     enjoyability: z.number().int().min(1).max(5),
-    hoursPerWeek: z.number().int().min(0).max(80),
     amountReading: z.number().int().min(0).max(20),
     amountWriting: z.number().int().min(0).max(20),
     amountGroup: z.number().int().min(0).max(20),
