@@ -9,7 +9,10 @@ import {
     upsertVote,
     clearVote,
 } from "./mutations";
-import { getReviewsForCourseInstructor } from "./reviews";
+import {
+    getPaginatedReviewsForCourseInstructor,
+    getReviewsForCourseInstructor,
+} from "./reviews";
 import { client, db } from "../test-client";
 import { sql } from "drizzle-orm";
 
@@ -211,5 +214,28 @@ describe("upsertVote and clearVote", () => {
         const result = await clearVote(testReviewId, testUserId);
         expect(result).not.toBeNull();
         expect(result!.userVote).toBe(0);
+    });
+
+    it("dates votes after reviews loaded before them and before reviews loaded after them", async () => {
+        const { courseId, instructorId } = await getTestIds();
+        const load = () =>
+            getPaginatedReviewsForCourseInstructor(courseId, instructorId);
+
+        const before = await load();
+        const voted = await upsertVote(testReviewId, testUserId, 1);
+        const between = await load();
+        const cleared = await clearVote(testReviewId, testUserId);
+        const after = await load();
+
+        const times = [
+            before.loadedAt,
+            voted!.savedAt,
+            between.loadedAt,
+            cleared!.savedAt,
+            after.loadedAt,
+        ];
+        expect(before.loadedAt).toBeGreaterThan(0);
+        expect(times).toEqual([...times].sort((a, b) => a - b));
+        expect(new Set(times).size).toBe(times.length);
     });
 });

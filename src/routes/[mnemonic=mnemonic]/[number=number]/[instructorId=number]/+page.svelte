@@ -366,7 +366,7 @@
 
         <!-- Review List -->
         {#if data.reviews.length > 0}
-            <ReviewList reviews={data.reviews} />
+            <ReviewList reviews={data.reviews} loadedAt={data.loadedAt} />
 
             <!-- Pagination -->
             {#if data.totalPages > 1}
