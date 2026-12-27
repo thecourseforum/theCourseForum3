@@ -84,6 +84,15 @@ describe("searchCourses", () => {
         expect(cs2100!.averageDifficulty).toBeCloseTo(3.0, 4);
         expect(cs2100!.averageGpa).toBeCloseTo(3.45, 4);
     });
+
+    it("includes the semester each course was last taught", async () => {
+        const results = await searchCourses("CS 2100");
+        const cs2100 = results.find(
+            (r) => r.mnemonic === "CS" && r.number === 2100,
+        );
+        expect(cs2100).toBeDefined();
+        expect(cs2100!.semesterLastTaught).toBe("Fall 2025");
+    });
 });
 
 describe("searchInstructors", () => {
