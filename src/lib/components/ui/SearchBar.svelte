@@ -37,18 +37,26 @@
     const listboxId = `${uid}-listbox`;
 
     let open = $state(false);
-    let activeIndex = $state(-1);
-    let suggestions = $state<AutocompleteGroup[]>([]);
+    let suggestions = $state<{ query: string; groups: AutocompleteGroup[] }>({
+        query: "",
+        groups: [],
+    });
     let recentItems = $state<AutocompleteItem[]>([]);
     let showRecent = $derived(mode === "courses" && value.length === 0);
     let hasRecent = $derived(showRecent && recentItems.length > 0);
     let autocompleteGroups = $derived.by(() => {
-        if (value.length > 0) return suggestions;
+        if (value.length > 0) {
+            return suggestions.query === value ? suggestions.groups : [];
+        }
         return hasRecent ? [{ label: "", items: recentItems }] : [];
     });
     let autocompleteItems = $derived(
         autocompleteGroups.flatMap((g) => g.items),
     );
+    let activeIndex = $derived.by(() => {
+        void autocompleteItems;
+        return -1;
+    });
     let autocompleteVisible = $derived(
         open && (showRecent || autocompleteGroups.length > 0),
     );
@@ -57,7 +65,6 @@
     let clearEl = $state<HTMLButtonElement | null>(null);
     let closeTimer: ReturnType<typeof setTimeout> | undefined;
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
-    let latestRequest = 0;
 
     function closeList() {
         open = false;
@@ -103,22 +110,17 @@
         activeIndex = -1;
     }
 
-    function setGroups(groups: AutocompleteGroup[]) {
-        suggestions = groups;
-        activeIndex = -1;
+    function needsSuggestions(query: string) {
+        return query === value && autocompleteItems.length === 0;
     }
 
     async function fetchAutocomplete(query: string) {
-        const request = latestRequest;
+        const groups: AutocompleteGroup[] = [];
         try {
             const res = await fetch(
                 `/api/search?q=${encodeURIComponent(query)}&mode=${mode}`,
             );
             const data = res.ok ? await res.json() : {};
-            if (request !== latestRequest) return;
-
-            const groups: AutocompleteGroup[] = [];
-
             if (data.courses && data.courses.length > 0) {
                 groups.push({
                     label: "Courses",
@@ -168,25 +170,23 @@
                     ),
                 });
             }
-
-            setGroups(groups);
         } catch {
-            if (request === latestRequest) setGroups([]);
+            groups.length = 0;
         }
+        if (needsSuggestions(query)) suggestions = { query, groups };
     }
 
     function handleInput(event: Event) {
         const target = event.target as HTMLInputElement;
-        value = target.value;
+        const query = target.value;
+        value = query;
         open = true;
-        latestRequest++;
-        setGroups([]);
 
         // Debounced autocomplete fetch
         if (debounceTimer) clearTimeout(debounceTimer);
-        if (value.length < 2) return;
+        if (query.length < 2 || !needsSuggestions(query)) return;
         debounceTimer = setTimeout(() => {
-            fetchAutocomplete(value);
+            if (needsSuggestions(query)) fetchAutocomplete(query);
         }, 250);
     }
 
