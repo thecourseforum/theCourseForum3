@@ -9,6 +9,7 @@
     import { ME_CONTEXT } from "$lib/types/me";
     import { ANONYMOUS_ME } from "$lib/types/me";
     import { rememberAccountInitials } from "$lib/utils/account-initials";
+    import { withReturnPath } from "$lib/utils/return-path";
 
     let { children } = $props();
 
@@ -109,6 +110,7 @@
 
 <AppLayout
     {currentRoute}
+    signInHref={withReturnPath("/auth/login", page.url)}
     showSearch={currentRoute !== "/"}
     searchQuery={currentRoute === "/search"
         ? (page.url.searchParams.get("q") ?? "")

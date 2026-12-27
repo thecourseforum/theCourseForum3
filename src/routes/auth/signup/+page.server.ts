@@ -7,6 +7,7 @@ import {
     parseUvaEmail,
     UVA_EMAIL_REQUIRED_MESSAGE,
 } from "$lib/server/auth/email";
+import { withReturnPath } from "$lib/utils/return-path";
 
 export const load: PageServerLoad = async ({ setHeaders }) => {
     setPrivateNoStore(setHeaders);
@@ -14,7 +15,7 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 };
 
 export const actions: Actions = {
-    default: async ({ request, setHeaders }) => {
+    default: async ({ request, url, setHeaders }) => {
         setPrivateNoStore(setHeaders);
 
         const formData = await request.formData();
@@ -78,6 +79,12 @@ export const actions: Actions = {
         }
 
         // Redirect to verification page
-        redirect(303, `/auth/verify?username=${encodeURIComponent(email)}`);
+        redirect(
+            303,
+            withReturnPath(
+                `/auth/verify?username=${encodeURIComponent(email)}`,
+                url,
+            ),
+        );
     },
 };

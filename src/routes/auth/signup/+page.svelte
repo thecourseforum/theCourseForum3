@@ -1,8 +1,10 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
+    import { page } from "$app/state";
     import Alert from "$lib/components/ui/Alert.svelte";
     import AuthCard from "$lib/components/auth/AuthCard.svelte";
     import FormField from "$lib/components/ui/forms/FormField.svelte";
+    import { withReturnPath } from "$lib/utils/return-path";
 
     let { form } = $props();
 
@@ -78,7 +80,7 @@
         <p class="text-center">
             Already have an account?
             <a
-                href="/auth/login"
+                href={withReturnPath("/auth/login", page.url)}
                 class="font-medium text-primary hover:underline"
             >
                 Sign in

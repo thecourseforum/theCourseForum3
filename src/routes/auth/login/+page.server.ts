@@ -11,7 +11,7 @@ import {
     parseUvaEmail,
     UVA_EMAIL_REQUIRED_MESSAGE,
 } from "$lib/server/auth/email";
-import { localRedirectPath } from "$lib/server/auth/redirect";
+import { returnPath, withReturnPath } from "$lib/utils/return-path";
 
 export const load: PageServerLoad = async ({ setHeaders }) => {
     setPrivateNoStore(setHeaders);
@@ -43,7 +43,10 @@ export const actions: Actions = {
             if (result.code === "USER_NOT_CONFIRMED") {
                 redirect(
                     303,
-                    `/auth/verify?username=${encodeURIComponent(email)}`,
+                    withReturnPath(
+                        `/auth/verify?username=${encodeURIComponent(email)}`,
+                        url,
+                    ),
                 );
             }
             return fail(401, { error: result.message, email });
@@ -67,6 +70,6 @@ export const actions: Actions = {
         }
         setSession(cookies, result.tokens);
 
-        redirect(303, localRedirectPath(url.searchParams.get("redirectTo")));
+        redirect(303, returnPath(url));
     },
 };

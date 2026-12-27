@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-const signIn = (page: Page) => page.locator('header a[href="/auth/login"]');
+const signIn = (page: Page) => page.locator('header a[href^="/auth/login"]');
 const profileLink = (page: Page) =>
     page.locator("header").getByRole("link", { name: "My Profile" });
 

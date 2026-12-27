@@ -2,6 +2,7 @@ import { fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 import { confirmSignUp, resendConfirmationCode } from "$lib/server/auth";
 import { setPrivateNoStore } from "$lib/server/cache";
+import { withReturnPath } from "$lib/utils/return-path";
 
 export const load: PageServerLoad = async ({ url, setHeaders }) => {
     setPrivateNoStore(setHeaders);
@@ -10,7 +11,7 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
 };
 
 export const actions: Actions = {
-    confirm: async ({ request, setHeaders }) => {
+    confirm: async ({ request, url, setHeaders }) => {
         setPrivateNoStore(setHeaders);
 
         const formData = await request.formData();
@@ -30,7 +31,7 @@ export const actions: Actions = {
             return fail(400, { error: result.message, username });
         }
 
-        redirect(303, "/auth/login");
+        redirect(303, withReturnPath("/auth/login", url));
     },
 
     resend: async ({ request, setHeaders }) => {

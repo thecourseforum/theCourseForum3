@@ -12,12 +12,14 @@
 
     let {
         currentRoute = "/",
+        signInHref = "/auth/login",
         showSearch = true,
         searchQuery = "",
         mode = "courses",
         me = ANONYMOUS_ME,
     }: {
         currentRoute?: string;
+        signInHref?: string;
         showSearch?: boolean;
         searchQuery?: string;
         mode?: "courses" | "clubs";
@@ -218,7 +220,7 @@
             <Button
                 variant="primary"
                 size="sm"
-                href="/auth/login"
+                href={signInHref}
                 class="in-data-logged-in:hidden"
             >
                 Sign In

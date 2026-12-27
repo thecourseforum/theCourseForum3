@@ -5,6 +5,7 @@ import { getReviewsByUser } from "$lib/server/db/queries";
 import { db } from "$lib/server/db";
 import { reviews } from "$lib/server/db/schema";
 import { eq, and } from "drizzle-orm";
+import { withReturnPath } from "$lib/utils/return-path";
 
 /**
  * /profile/reviews — My Reviews (PRIVATE page).
@@ -14,7 +15,7 @@ import { eq, and } from "drizzle-orm";
  */
 export const load: PageServerLoad = async ({ locals, url, setHeaders }) => {
     if (!locals.user) {
-        redirect(302, "/auth/login");
+        redirect(302, withReturnPath("/auth/login", url));
     }
 
     setPrivateNoStore(setHeaders);
@@ -42,9 +43,9 @@ export const actions: Actions = {
     /**
      * Delete a review by ID. Verifies the review belongs to the current user.
      */
-    delete: async ({ request, locals, setHeaders }) => {
+    delete: async ({ request, locals, url, setHeaders }) => {
         if (!locals.user) {
-            redirect(302, "/auth/login");
+            redirect(302, withReturnPath("/auth/login", url));
         }
 
         setPrivateNoStore(setHeaders);

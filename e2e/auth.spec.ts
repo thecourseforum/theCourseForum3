@@ -102,4 +102,54 @@ test.describe("Auth login page", () => {
             `/auth/login?redirectTo=${encodeURIComponent("/reviews/new?course=1")}`,
         );
     });
+
+    test("keeps the current page through sign in and sign up", async ({
+        page,
+    }) => {
+        const returnTo = `redirectTo=${encodeURIComponent("/CS/2100?recency=all")}`;
+        await page.goto("/CS/2100?recency=all");
+        await page.getByRole("link", { name: "Sign In" }).click();
+        await expect(page).toHaveURL(`/auth/login?${returnTo}`);
+
+        await page.getByRole("link", { name: "Sign up" }).click();
+        await expect(page).toHaveURL(`/auth/signup?${returnTo}`);
+        await expect(
+            page.getByRole("banner").getByRole("link", { name: "Sign In" }),
+        ).toHaveAttribute("href", `/auth/login?${returnTo}`);
+
+        await page
+            .getByRole("main")
+            .getByRole("link", { name: "Sign in" })
+            .click();
+        await expect(page).toHaveURL(`/auth/login?${returnTo}`);
+
+        await page.getByRole("link", { name: /forgot your password/i }).click();
+        await expect(page).toHaveURL(`/auth/forgot?${returnTo}`);
+    });
+
+    test("updates the Sign In link without a full page load", async ({
+        page,
+    }) => {
+        await page.goto("/");
+        const signIn = page.getByRole("link", { name: "Sign In" });
+        await expect(signIn).toHaveAttribute("href", "/auth/login");
+
+        await page
+            .getByRole("banner")
+            .getByRole("link", { name: "About" })
+            .click();
+        await expect(signIn).toHaveAttribute(
+            "href",
+            "/auth/login?redirectTo=%2Fabout",
+        );
+    });
+
+    test("sends logged-out visitors back to the same page of My Reviews", async ({
+        page,
+    }) => {
+        await page.goto("/profile/reviews?page=2");
+        await expect(page).toHaveURL(
+            `/auth/login?redirectTo=${encodeURIComponent("/profile/reviews?page=2")}`,
+        );
+    });
 });

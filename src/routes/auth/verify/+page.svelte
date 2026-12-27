@@ -1,8 +1,10 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
+    import { page } from "$app/state";
     import Alert from "$lib/components/ui/Alert.svelte";
     import AuthCard from "$lib/components/auth/AuthCard.svelte";
     import FormField from "$lib/components/ui/forms/FormField.svelte";
+    import { withReturnPath } from "$lib/utils/return-path";
 
     let { data, form } = $props();
 
@@ -22,7 +24,12 @@
         {/if}
     {/snippet}
 
-    <form method="POST" action="?/confirm" use:enhance class="space-y-4">
+    <form
+        method="POST"
+        action={withReturnPath("?/confirm", page.url)}
+        use:enhance
+        class="space-y-4"
+    >
         <input
             type="hidden"
             name="username"
@@ -51,7 +58,11 @@
     </form>
 
     {#snippet footer()}
-        <form method="POST" action="?/resend" use:enhance>
+        <form
+            method="POST"
+            action={withReturnPath("?/resend", page.url)}
+            use:enhance
+        >
             <input
                 type="hidden"
                 name="username"
