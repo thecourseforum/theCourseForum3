@@ -52,7 +52,7 @@
         // Submit a POST form to delete the review
         const form = document.createElement("form");
         form.method = "POST";
-        form.action = `?/delete&reviewId=${id}`;
+        form.action = `?/delete&page=${data.reviews.currentPage}`;
         const input = document.createElement("input");
         input.type = "hidden";
         input.name = "reviewId";

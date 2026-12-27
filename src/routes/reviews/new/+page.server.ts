@@ -3,6 +3,7 @@ import { redirect } from "@sveltejs/kit";
 import { setPrivateNoStore } from "$lib/server/cache";
 import { db } from "$lib/server/db";
 import { sql } from "drizzle-orm";
+import { withReturnPath } from "$lib/utils/return-path";
 
 /**
  * /reviews/new — PRIVATE page for writing a new review.
@@ -13,10 +14,7 @@ import { sql } from "drizzle-orm";
  */
 export const load: PageServerLoad = async ({ locals, setHeaders, url }) => {
     if (!locals.user) {
-        redirect(
-            302,
-            `/auth/login?redirectTo=${encodeURIComponent(url.pathname + url.search)}`,
-        );
+        redirect(302, withReturnPath("/auth/login", url));
     }
 
     setPrivateNoStore(setHeaders);

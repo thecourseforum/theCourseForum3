@@ -2,9 +2,11 @@
     import { getContext } from "svelte";
     import type { SubmitFunction } from "@sveltejs/kit";
     import { enhance } from "$app/forms";
+    import { page } from "$app/state";
     import Alert from "$lib/components/ui/Alert.svelte";
     import AuthCard from "$lib/components/auth/AuthCard.svelte";
     import FormField from "$lib/components/ui/forms/FormField.svelte";
+    import { withReturnPath } from "$lib/utils/return-path";
     import { ME_CONTEXT, type MeContext } from "$lib/types/me";
 
     let { form } = $props();
@@ -62,7 +64,7 @@
         <div class="space-y-2 text-center">
             <p>
                 <a
-                    href="/auth/forgot"
+                    href={withReturnPath("/auth/forgot", page.url)}
                     class="font-medium text-primary hover:underline"
                 >
                     Forgot your password?
@@ -71,7 +73,7 @@
             <p>
                 Don't have an account?
                 <a
-                    href="/auth/signup"
+                    href={withReturnPath("/auth/signup", page.url)}
                     class="font-medium text-primary hover:underline"
                 >
                     Sign up

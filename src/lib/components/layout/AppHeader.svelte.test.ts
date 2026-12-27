@@ -93,6 +93,23 @@ describe("AppHeader", () => {
         expect(signInLink).not.toBeNull();
     });
 
+    it("updates the Sign In link when the page changes", async () => {
+        const screen = await render(AppHeader, {
+            signInHref: "/auth/login?redirectTo=%2FCS%2F2100",
+        });
+        const signIn = page.getByRole("link", { name: "Sign In" });
+        await expect
+            .element(signIn)
+            .toHaveAttribute("href", "/auth/login?redirectTo=%2FCS%2F2100");
+
+        await screen.rerender({
+            signInHref: "/auth/login?redirectTo=%2Fabout",
+        });
+        await expect
+            .element(signIn)
+            .toHaveAttribute("href", "/auth/login?redirectTo=%2Fabout");
+    });
+
     it.each([
         { case: "a user icon", state: "", initials: "", icon: true },
         {
