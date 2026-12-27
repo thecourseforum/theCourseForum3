@@ -65,7 +65,7 @@
 
     <!-- Feature Cards Grid -->
     <section
-        class="grid w-full max-w-[80rem] gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        class="grid w-full max-w-[80rem] gap-4 sm:grid-cols-2"
         aria-label="Features"
     >
         {#if modeNoun === "club"}
