@@ -146,7 +146,10 @@ describe("SearchBar suggestions", () => {
         vi.stubGlobal("fetch", fetchMock);
     });
 
-    afterEach(() => vi.unstubAllGlobals());
+    afterEach(() => {
+        localStorage.clear();
+        vi.unstubAllGlobals();
+    });
 
     async function setup() {
         const screen = await render(SearchBar, { placeholder: "Search..." });
@@ -157,7 +160,7 @@ describe("SearchBar suggestions", () => {
         const input = page.getByRole("combobox");
         await userEvent.type(input, "cs");
         await expect.element(page.getByRole("listbox")).toBeInTheDocument();
-        return { input, submit };
+        return { input, submit, screen };
     }
 
     it("moves the highlight with the arrow keys and wraps", async () => {
@@ -283,6 +286,111 @@ describe("SearchBar suggestions", () => {
             .element(page.getByRole("option", { name: "CS 3240" }))
             .toHaveAttribute("aria-selected", "true");
         expect(page.getByRole("option").elements()).toHaveLength(1);
+    });
+
+    it.each(["math", ""])(
+        "drops the suggestions when navigation changes the text to %j",
+        async (value) => {
+            rememberRecentCourse({
+                mnemonic: "CS",
+                number: 3240,
+                title: "Recent course",
+            });
+            const { input, screen } = await setup();
+            await userEvent.keyboard("{ArrowDown}");
+            await screen.rerender({ value });
+
+            await expect.element(input).toHaveValue(value);
+            await expect
+                .element(page.getByText("Course 1110"))
+                .not.toBeInTheDocument();
+            await userEvent.keyboard("{Enter}");
+            expect(goto).not.toHaveBeenCalled();
+        },
+    );
+
+    it.each(["math", ""])(
+        "ignores a reply after navigation changes the text to %j",
+        async (value) => {
+            const { screen } = await setup();
+            let resolve!: (response: Response) => void;
+            fetchMock.mockImplementation(
+                () => new Promise((r) => (resolve = r)),
+            );
+            await userEvent.keyboard("3");
+            await expect.poll(() => fetchMock.mock.calls.length).toBe(2);
+
+            await screen.rerender({ value });
+            resolve(respond(3240));
+            await new Promise((r) => setTimeout(r, 50));
+            await expect
+                .element(page.getByText("Course 3240"))
+                .not.toBeInTheDocument();
+        },
+    );
+
+    it.each(["math", ""])(
+        "sends no request once navigation changes the text to %j",
+        async (value) => {
+            const { screen } = await setup();
+            await userEvent.keyboard("3");
+            await screen.rerender({ value });
+            await new Promise((r) => setTimeout(r, 350));
+
+            expect(fetchMock).toHaveBeenCalledOnce();
+        },
+    );
+
+    it("keeps the highlight when the text returns to a loaded query", async () => {
+        await setup();
+        await userEvent.keyboard("3{Backspace}{ArrowDown}");
+        await new Promise((r) => setTimeout(r, 350));
+
+        await expect
+            .element(page.getByRole("option", { name: "CS 1110" }))
+            .toHaveAttribute("aria-selected", "true");
+        expect(fetchMock).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+        ["succeeds", async () => respond(1110, 2100)],
+        ["fails", async () => new Response("", { status: 500 })],
+    ])(
+        "keeps the highlight when a repeat request for the same text %s",
+        async (_name, reply) => {
+            const { input } = await setup();
+            const pending: ((response: Response) => void)[] = [];
+            fetchMock.mockImplementation(
+                () => new Promise((r) => pending.push(r)),
+            );
+            await userEvent.fill(input, "math");
+            await expect.poll(() => pending.length).toBe(1);
+            await userEvent.keyboard("3{Backspace}");
+            await expect.poll(() => pending.length).toBe(2);
+
+            pending[0](respond(1110, 2100));
+            await expect.element(page.getByRole("listbox")).toBeInTheDocument();
+            await userEvent.keyboard("{ArrowDown}");
+            pending[1](await reply());
+            await new Promise((r) => setTimeout(r, 50));
+
+            await expect
+                .element(page.getByRole("option", { name: "CS 1110" }))
+                .toHaveAttribute("aria-selected", "true");
+        },
+    );
+
+    it("skips a repeat request once suggestions for the text have loaded", async () => {
+        const { input } = await setup();
+        let resolve!: (response: Response) => void;
+        fetchMock.mockImplementation(() => new Promise((r) => (resolve = r)));
+        await userEvent.fill(input, "math");
+        await expect.poll(() => fetchMock.mock.calls.length).toBe(2);
+        await userEvent.keyboard("3{Backspace}");
+        resolve(respond(1110));
+        await new Promise((r) => setTimeout(r, 350));
+
+        expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
     it.each([
