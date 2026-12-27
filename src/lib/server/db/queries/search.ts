@@ -16,6 +16,7 @@ export interface CourseSearchResult {
     number: number;
     title: string;
     combinedMnemonicNumber: string;
+    description: string;
     semesterLastTaught: string;
     averageRating: number | null;
     averageDifficulty: number | null;
@@ -67,6 +68,7 @@ export async function searchCourses(
         number: number;
         title: string;
         combined_mnemonic_number: string;
+        description: string;
         semester_season: string;
         semester_year: number;
         avg_rating: string | null;
@@ -80,6 +82,7 @@ export async function searchCourses(
             c.number,
             c.title,
             c.combined_mnemonic_number,
+            c.description,
             sem.season AS semester_season,
             sem.year AS semester_year,
             (
@@ -113,6 +116,7 @@ export async function searchCourses(
         number: r.number,
         title: r.title,
         combinedMnemonicNumber: r.combined_mnemonic_number,
+        description: r.description,
         semesterLastTaught: formatSemesterLabel({
             season: r.semester_season,
             year: r.semester_year,

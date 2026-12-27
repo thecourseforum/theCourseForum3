@@ -3,7 +3,7 @@ import { render } from "vitest-browser-svelte";
 import SearchPage from "../../../routes/search/+page.svelte";
 
 describe("search page", () => {
-    it("shows the last taught semester and links to page 2 without cancelling navigation", async () => {
+    it("shows the description and last taught semester, and links to page 2 without cancelling navigation", async () => {
         const screen = await render(SearchPage, {
             data: {
                 q: "CS",
@@ -20,6 +20,7 @@ describe("search page", () => {
                             number: 2100,
                             title: "Data Structures",
                             combinedMnemonicNumber: "CS 2100",
+                            description: "Lists, trees and hash tables.",
                             semesterLastTaught: "Fall 2025",
                             averageRating: null,
                             averageDifficulty: null,
@@ -35,6 +36,9 @@ describe("search page", () => {
         });
 
         await expect.element(screen.getByText("Fall 2025")).toBeInTheDocument();
+        await expect
+            .element(screen.getByText("Lists, trees and hash tables."))
+            .toBeInTheDocument();
 
         const page2Link = screen.container.querySelector<HTMLAnchorElement>(
             'a[aria-label="Go to page 2"]',
