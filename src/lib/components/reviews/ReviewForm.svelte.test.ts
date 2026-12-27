@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 import ReviewForm from "./ReviewForm.svelte";
@@ -182,5 +182,97 @@ describe("ReviewForm", () => {
                 page.getByText("Need a different class? Search again below."),
             )
             .toBeInTheDocument();
+    });
+});
+
+describe("ReviewForm instructor", () => {
+    const smith = { id: 1, fullName: "Jane Smith" };
+    const jones = { id: 2, fullName: "Amy Jones" };
+    const otherCourse = {
+        id: 9,
+        mnemonic: "MATH",
+        number: 1310,
+        title: "Calculus I",
+    };
+    const taughtBy: Record<string, (typeof smith)[]> = {
+        "10": [smith, jones],
+        "20": [jones],
+    };
+
+    const term = () => page.getByLabelText("When did you take this?");
+    const instructor = () => page.getByLabelText("Instructor", { exact: true });
+
+    async function renderPrefilled() {
+        vi.spyOn(window, "fetch").mockImplementation(async (input) => {
+            const url = new URL(String(input), location.origin);
+            if (url.pathname === "/api/search")
+                return Response.json({ courses: [otherCourse] });
+            if (url.pathname === "/api/semesters")
+                return Response.json({
+                    semesters: [
+                        { id: 10, label: "Fall 2025" },
+                        { id: 20, label: "Spring 2025" },
+                    ],
+                });
+            return Response.json({
+                instructors: taughtBy[url.searchParams.get("semester")!],
+            });
+        });
+        await render(ReviewForm, {
+            mode: "course",
+            initialCourse: mockCourse,
+            initialInstructor: { id: "1", name: "Jane Smith" },
+            ...baseUrls,
+        });
+    }
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it("keeps the prefilled instructor in a term they taught", async () => {
+        await renderPrefilled();
+
+        await term().selectOptions("Fall 2025");
+
+        await expect.element(instructor()).toBeEnabled();
+        await expect.element(instructor()).toHaveValue("1");
+        await expect.element(page.getByLabelText("Your Review")).toBeEnabled();
+    });
+
+    it("clears the prefilled instructor in a term they didn't teach", async () => {
+        await renderPrefilled();
+
+        await term().selectOptions("Spring 2025");
+
+        await expect.element(instructor()).toBeEnabled();
+        await expect.element(instructor()).toHaveValue("");
+        await expect.element(page.getByLabelText("Your Review")).toBeDisabled();
+
+        await term().selectOptions("Fall 2025");
+        await expect.element(instructor()).toHaveValue("1");
+    });
+
+    it("keeps an instructor the user picked when the term changes", async () => {
+        await renderPrefilled();
+        await term().selectOptions("Fall 2025");
+        await expect.element(instructor()).toBeEnabled();
+        await instructor().selectOptions("Amy Jones");
+
+        await term().selectOptions("Spring 2025");
+
+        await expect.element(instructor()).toBeEnabled();
+        await expect.element(instructor()).toHaveValue("2");
+    });
+
+    it("clears the instructor when the course changes", async () => {
+        await renderPrefilled();
+        await page.getByLabelText("Search for a course").fill("MATH");
+        await page.getByRole("button", { name: /MATH/ }).click();
+
+        await term().selectOptions("Fall 2025");
+
+        await expect.element(instructor()).toBeEnabled();
+        await expect.element(instructor()).toHaveValue("");
     });
 });
