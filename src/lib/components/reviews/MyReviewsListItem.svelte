@@ -89,6 +89,7 @@
         {categoryLabels}
         {isOwned}
         {userVote}
+        onVote={undefined}
         onDelete={handleDeleteClick}
     />
 
