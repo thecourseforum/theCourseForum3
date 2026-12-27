@@ -70,7 +70,7 @@ export async function getReviewsForCourseInstructor(
     let query;
     switch (sort) {
         case "helpful":
-            query = sql`${baseSelect} ORDER BY sum_votes DESC, r.created DESC`;
+            query = sql`${baseSelect} ORDER BY COALESCE(SUM(v.value), 0) DESC, r.created DESC`;
             break;
         case "highest":
             query = sql`${baseSelect} ORDER BY (r.instructor_rating + r.enjoyability + r.recommendability) DESC, r.created DESC`;
@@ -265,7 +265,7 @@ export async function getPaginatedReviewsForCourseInstructor(
     let query;
     switch (sort) {
         case "helpful":
-            query = sql`${baseSelect} ORDER BY sum_votes DESC, r.created DESC LIMIT ${pageSize} OFFSET ${offset}`;
+            query = sql`${baseSelect} ORDER BY COALESCE(SUM(v.value), 0) DESC, r.created DESC LIMIT ${pageSize} OFFSET ${offset}`;
             break;
         case "highest":
             query = sql`${baseSelect} ORDER BY (r.instructor_rating + r.enjoyability + r.recommendability) DESC, r.created DESC LIMIT ${pageSize} OFFSET ${offset}`;

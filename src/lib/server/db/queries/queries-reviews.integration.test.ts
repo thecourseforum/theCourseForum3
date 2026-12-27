@@ -97,6 +97,92 @@ describe("getReviewsForCourseInstructor", () => {
         }
     });
 
+    it("sorts by helpful as numbers, not text", async () => {
+        const totals = [9, -2, 10, 0];
+        const fixture = await client.begin(async (tx) => {
+            const [department] = await tx`SELECT id FROM department LIMIT 1`;
+            const [semester] =
+                await tx`SELECT id FROM semester ORDER BY number DESC LIMIT 1`;
+            const [user] = await tx`SELECT id FROM users LIMIT 1`;
+            const [subdepartment] = await tx`
+                INSERT INTO subdepartment (name, description, mnemonic, department_id)
+                VALUES ('Helpful Sort Fixture', '', 'HSRT', ${department.id})
+                RETURNING id
+            `;
+            const [course] = await tx`
+                INSERT INTO course (
+                    title, description, number, semester_last_taught_id,
+                    subdepartment_id, combined_mnemonic_number
+                ) VALUES ('Helpful Sort Fixture', '', 9877, ${semester.id}, ${subdepartment.id}, 'HSRT 9877')
+                RETURNING id
+            `;
+            const [instructor] = await tx`
+                INSERT INTO instructor (first_name, last_name, full_name, email, hidden)
+                VALUES ('Helpful', 'Fixture', 'Helpful Fixture', 'helpful.fixture@example.edu', false)
+                RETURNING id
+            `;
+            for (const total of totals) {
+                const [review] = await tx`
+                    INSERT INTO review (
+                        text, instructor_rating, difficulty, enjoyability,
+                        recommendability, hours_per_week, amount_reading,
+                        amount_writing, amount_group, amount_homework,
+                        created, modified, course_id, instructor_id,
+                        semester_id, user_id, hidden
+                    ) VALUES (
+                        'Helpful fixture', 3, 3, 3, 3, 4, 1, 1, 1, 1,
+                        now(), now(), ${course.id}, ${instructor.id},
+                        ${semester.id}, ${user.id}, false
+                    )
+                    RETURNING id
+                `;
+                await tx`
+                    INSERT INTO vote (value, review_id, user_id)
+                    VALUES (${total}, ${review.id}, ${user.id})
+                `;
+            }
+            return {
+                courseId: course.id as number,
+                instructorId: instructor.id as number,
+                subdepartmentId: subdepartment.id as number,
+            };
+        });
+
+        try {
+            const all = await getReviewsForCourseInstructor(
+                fixture.courseId,
+                fixture.instructorId,
+                "helpful",
+            );
+            const firstPage = await getPaginatedReviewsForCourseInstructor(
+                fixture.courseId,
+                fixture.instructorId,
+                "helpful",
+                1,
+                3,
+            );
+
+            expect(all.map((review) => review.sumVotes)).toEqual([
+                10, 9, 0, -2,
+            ]);
+            expect(firstPage.items.map((review) => review.sumVotes)).toEqual([
+                10, 9, 0,
+            ]);
+        } finally {
+            await client.begin(async (tx) => {
+                await tx`
+                    DELETE FROM vote WHERE review_id IN (
+                        SELECT id FROM review WHERE course_id = ${fixture.courseId}
+                    )
+                `;
+                await tx`DELETE FROM review WHERE course_id = ${fixture.courseId}`;
+                await tx`DELETE FROM course WHERE id = ${fixture.courseId}`;
+                await tx`DELETE FROM instructor WHERE id = ${fixture.instructorId}`;
+                await tx`DELETE FROM subdepartment WHERE id = ${fixture.subdepartmentId}`;
+            });
+        }
+    });
+
     it("sorts by highest (composite rating DESC)", async () => {
         const { courseId, instructorId } = await getCS2100Ids();
         const reviews = await getReviewsForCourseInstructor(
