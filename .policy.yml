@@ -1,0 +1,152 @@
+policy:
+    approval:
+        - or:
+              - only Dependabot has changed this
+              - and:
+                    - someone with write access has approved
+                    - a repository settings owner has approved the latest push
+                    - a database or ops owner has approved the latest push
+                    - a cache owner has approved the latest push
+                    - an auth owner has approved the latest push
+                    - or:
+                          - the CI owner has approved the latest push
+                          - the CI owner opened this and someone else has approved the latest push
+                    - or:
+                          - the dependency owner has approved the latest push
+                          - the dependency owner opened this and someone else has approved the latest push
+    disapproval:
+        options:
+            methods:
+                disapprove:
+                    github_review: true
+                revoke:
+                    github_review: true
+        requires:
+            permissions: ["write"]
+
+approval_defaults:
+    options:
+        invalidate_on_push: false
+        methods:
+            comments: []
+            github_review: true
+
+approval_rules:
+    - name: only Dependabot has changed this
+      if:
+          has_author_in:
+              users: ["dependabot[bot]"]
+          author_is_only_contributor: true
+          has_valid_signatures_by:
+              users: ["web-flow"]
+
+    - name: someone with write access has approved
+      requires:
+          count: 1
+          permissions: ["write"]
+
+    - name: a repository settings owner has approved the latest push
+      if:
+          changed_files:
+              paths:
+                  - '^\.github/'
+                  - '^\.policy\.yml$'
+              ignore:
+                  - '^\.github/workflows/ci\.yml$'
+      options:
+          invalidate_on_push: true
+          allow_non_author_contributor: true
+      requires:
+          count: 1
+          users: ["gyoge0", "jackrhoa"]
+
+    - name: the CI owner has approved the latest push
+      if:
+          changed_files:
+              paths:
+                  - '^\.github/workflows/ci\.yml$'
+      options:
+          invalidate_on_push: true
+          allow_non_author_contributor: true
+      requires:
+          count: 1
+          users: ["ArislanT"]
+
+    - name: the CI owner opened this and someone else has approved the latest push
+      if:
+          changed_files:
+              paths:
+                  - '^\.github/workflows/ci\.yml$'
+          has_author_in:
+              users: ["ArislanT"]
+      options:
+          invalidate_on_push: true
+      requires:
+          count: 1
+          permissions: ["write"]
+
+    - name: a database or ops owner has approved the latest push
+      if:
+          changed_files:
+              paths:
+                  - "^drizzle/"
+                  - '^drizzle\.config\.ts$'
+                  - "^ops/"
+      options:
+          invalidate_on_push: true
+          allow_non_author_contributor: true
+      requires:
+          count: 1
+          users: ["gyoge0", "adityakhandelwal09", "jackrhoa"]
+
+    - name: the dependency owner has approved the latest push
+      if:
+          changed_files:
+              paths:
+                  - '^package\.json$'
+                  - "^[^/]*lock"
+      options:
+          invalidate_on_push: true
+          allow_non_author_contributor: true
+      requires:
+          count: 1
+          users: ["jackrhoa"]
+
+    - name: the dependency owner opened this and someone else has approved the latest push
+      if:
+          changed_files:
+              paths:
+                  - '^package\.json$'
+                  - "^[^/]*lock"
+          has_author_in:
+              users: ["jackrhoa"]
+      options:
+          invalidate_on_push: true
+      requires:
+          count: 1
+          permissions: ["write"]
+
+    - name: a cache owner has approved the latest push
+      if:
+          changed_files:
+              paths:
+                  - "^src/lib/server/cache/"
+      options:
+          invalidate_on_push: true
+          allow_non_author_contributor: true
+      requires:
+          count: 1
+          users: ["jackrhoa", "gyoge0"]
+
+    - name: an auth owner has approved the latest push
+      if:
+          changed_files:
+              paths:
+                  - "^src/lib/server/auth/"
+                  - "^src/functions/"
+      options:
+          invalidate_on_push: true
+          allow_non_author_contributor: true
+      requires:
+          count: 1
+          users: ["richardhe789", "jackrhoa"]
