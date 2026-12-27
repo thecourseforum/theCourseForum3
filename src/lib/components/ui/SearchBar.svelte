@@ -6,6 +6,10 @@
         AutocompleteItem,
         AutocompleteGroup,
     } from "$lib/components/ui/AutocompleteDropdown.svelte";
+    import {
+        forgetRecentCourses,
+        getRecentCourses,
+    } from "$lib/utils/recent-courses";
 
     let {
         variant = "default",
@@ -34,13 +38,24 @@
 
     let open = $state(false);
     let activeIndex = $state(-1);
-    let autocompleteItems = $state<AutocompleteItem[]>([]);
-    let autocompleteGroups = $state<AutocompleteGroup[]>([]);
+    let suggestions = $state<AutocompleteGroup[]>([]);
+    let recentItems = $state<AutocompleteItem[]>([]);
+    let showRecent = $derived(mode === "courses" && value.length === 0);
+    let hasRecent = $derived(showRecent && recentItems.length > 0);
+    let autocompleteGroups = $derived.by(() => {
+        if (value.length > 0) return suggestions;
+        return hasRecent ? [{ label: "", items: recentItems }] : [];
+    });
+    let autocompleteItems = $derived(
+        autocompleteGroups.flatMap((g) => g.items),
+    );
     let autocompleteVisible = $derived(
-        open && value.length > 0 && autocompleteGroups.length > 0,
+        open && (showRecent || autocompleteGroups.length > 0),
     );
 
     let inputEl = $state<HTMLInputElement | null>(null);
+    let clearEl = $state<HTMLButtonElement | null>(null);
+    let closeTimer: ReturnType<typeof setTimeout> | undefined;
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     let latestRequest = 0;
 
@@ -50,26 +65,51 @@
     }
 
     function handleFocus() {
+        clearTimeout(closeTimer);
+        recentItems = getRecentCourses().map((course) => ({
+            type: "course",
+            code: `${course.mnemonic} ${course.number}`,
+            title: course.title,
+            href: `/${course.mnemonic}/${course.number}`,
+        }));
         open = true;
     }
 
-    function handleBlur() {
+    function handleBlur(event: FocusEvent) {
+        if (clearEl && event.relatedTarget === clearEl) {
+            activeIndex = -1;
+            return;
+        }
         // Delay to allow click on autocomplete items
-        setTimeout(closeList, 200);
+        closeTimer = setTimeout(closeList, 200);
+    }
+
+    function handleClearBlur(event: FocusEvent) {
+        if (event.relatedTarget !== inputEl) {
+            closeTimer = setTimeout(closeList, 200);
+        }
+    }
+
+    function handleClearKeydown(event: KeyboardEvent) {
+        if (event.key !== "Escape") return;
+        inputEl?.focus();
+        closeList();
+    }
+
+    function clearRecent() {
+        forgetRecentCourses();
+        inputEl?.focus();
+        recentItems = [];
+        activeIndex = -1;
     }
 
     function setGroups(groups: AutocompleteGroup[]) {
-        autocompleteGroups = groups;
-        autocompleteItems = groups.flatMap((g) => g.items);
+        suggestions = groups;
         activeIndex = -1;
     }
 
     async function fetchAutocomplete(query: string) {
         const request = latestRequest;
-        if (!query || query.length < 2) {
-            setGroups([]);
-            return;
-        }
         try {
             const res = await fetch(
                 `/api/search?q=${encodeURIComponent(query)}&mode=${mode}`,
@@ -144,6 +184,7 @@
 
         // Debounced autocomplete fetch
         if (debounceTimer) clearTimeout(debounceTimer);
+        if (value.length < 2) return;
         debounceTimer = setTimeout(() => {
             fetchAutocomplete(value);
         }, 250);
@@ -157,7 +198,7 @@
         switch (event.key) {
             case "ArrowDown":
             case "ArrowUp":
-                if (!value || count === 0) return;
+                if (count === 0) return;
                 event.preventDefault();
                 if (!open) {
                     open = true;
@@ -267,13 +308,36 @@
         {/if}
     </div>
 
+    {#snippet recentHeader()}
+        <div class="flex items-center justify-between px-4 py-1">
+            <span
+                class="text-xs font-bold uppercase tracking-wide text-primary dark:text-blue-400"
+            >
+                Recently viewed
+            </span>
+            <button
+                bind:this={clearEl}
+                type="button"
+                class="rounded px-1 text-xs text-fg-muted hover:text-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Clear recently viewed"
+                onclick={clearRecent}
+                onblur={handleClearBlur}
+                onkeydown={handleClearKeydown}
+            >
+                Clear
+            </button>
+        </div>
+    {/snippet}
+
     <AutocompleteDropdown
         id={listboxId}
+        label={hasRecent ? "Recently viewed" : "Search suggestions"}
+        header={hasRecent ? recentHeader : undefined}
         {activeIndex}
         items={autocompleteItems}
         groups={autocompleteGroups}
         visible={autocompleteVisible}
-        emptyText="No results found."
+        emptyText="Try CS 2100 or a professor's name"
         action="navigate"
     />
 </form>

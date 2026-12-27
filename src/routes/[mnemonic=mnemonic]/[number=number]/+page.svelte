@@ -4,6 +4,7 @@
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
     import RecencyToggle from "$lib/components/ui/RecencyToggle.svelte";
     import InstructorCard from "$lib/components/catalog/InstructorCard.svelte";
+    import { rememberRecentCourse } from "$lib/utils/recent-courses";
 
     let { data } = $props();
 
@@ -11,6 +12,8 @@
     const instructors = $derived(data.instructors);
     const disciplines = $derived(data.disciplines);
     const prerequisites = $derived(data.prerequisites);
+
+    $effect(() => rememberRecentCourse(course));
 
     // 3-level breadcrumb: School -> /browse, Dept -> /{mnemonic}, Course (current)
     const breadcrumbItems = $derived([

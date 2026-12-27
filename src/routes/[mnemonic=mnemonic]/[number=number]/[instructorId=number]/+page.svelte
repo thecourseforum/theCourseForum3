@@ -10,8 +10,11 @@
     import ReviewList from "$lib/components/reviews/ReviewList.svelte";
     import Pagination from "$lib/components/ui/Pagination.svelte";
     import SectionCard from "$lib/components/catalog/SectionCard.svelte";
+    import { rememberRecentCourse } from "$lib/utils/recent-courses";
 
     let { data } = $props();
+
+    $effect(() => rememberRecentCourse(data.course));
 
     // Zeroed buckets so the Grade Distribution panel always renders (the chart
     // shows its own "No grade data" empty state when every bucket is 0).

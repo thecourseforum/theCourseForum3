@@ -1,6 +1,10 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
+import {
+    getRecentCourses,
+    rememberRecentCourse,
+} from "$lib/utils/recent-courses";
 import AppHeader from "./AppHeader.svelte";
 import type { MePersonalization } from "$lib/types/me";
 
@@ -336,6 +340,13 @@ describe("AppHeader", () => {
         const logoutButton = logoutForm!.querySelector('button[type="submit"]');
         expect(logoutButton).not.toBeNull();
         expect(logoutButton!.textContent?.trim()).toBe("Sign Out");
+
+        rememberRecentCourse({ mnemonic: "CS", number: 2100, title: "DSA" });
+        logoutForm!.addEventListener("submit", (event) =>
+            event.preventDefault(),
+        );
+        (logoutButton as HTMLElement).click();
+        expect(getRecentCourses()).toEqual([]);
     });
 
     it("shows search bar when showSearch is true", async () => {
