@@ -306,6 +306,87 @@ describe("ReviewList voting", () => {
         expect(fetchMock).toHaveBeenCalledOnce();
     });
 
+    it("saves the last button clicked while the account loads", async () => {
+        const fetchMock = respondWith(200, {
+            sumVotes: 2,
+            userVote: -1,
+            savedAt: SAVED_AT,
+        });
+        const loading = Promise.withResolvers<void>();
+        await renderList({}, () => loading.promise);
+
+        await upvote().click();
+        await downvote().click();
+        loading.resolve();
+
+        await vi.waitFor(() => expect(setVote).toHaveBeenCalledWith("42", -1));
+        expect(fetchMock).toHaveBeenCalledOnce();
+        expect(fetchMock).toHaveBeenCalledWith(
+            "/api/reviews/42/vote",
+            expect.objectContaining({
+                body: JSON.stringify({ action: "down" }),
+            }),
+        );
+        await expect
+            .element(page.getByLabelText("2 votes"))
+            .toBeInTheDocument();
+    });
+
+    it("keeps an existing vote when it is the last one clicked while the account loads", async () => {
+        const fetchMock = respondWith(200, {
+            sumVotes: 3,
+            userVote: 1,
+            savedAt: SAVED_AT,
+        });
+        const votes: MeContext["me"]["votes"] = {};
+        const loading = Promise.withResolvers<void>();
+        await renderList(votes, () => loading.promise);
+
+        await downvote().click();
+        await upvote().click();
+        votes["42"] = 1;
+        loading.resolve();
+
+        await vi.waitFor(() => expect(setVote).toHaveBeenCalledWith("42", 1));
+        expect(fetchMock).toHaveBeenCalledWith(
+            "/api/reviews/42/vote",
+            expect.objectContaining({ body: JSON.stringify({ action: "up" }) }),
+        );
+    });
+
+    it("shows the final total when newer reviews load between two votes", async () => {
+        const first = Promise.withResolvers<Response>();
+        vi.spyOn(window, "fetch")
+            .mockReturnValueOnce(first.promise)
+            .mockResolvedValueOnce(
+                new Response(
+                    JSON.stringify({
+                        sumVotes: 5,
+                        userVote: -1,
+                        savedAt: SAVED_AT + 1,
+                    }),
+                ),
+            );
+        const screen = await renderList();
+
+        await upvote().click();
+        await screen.rerender({
+            reviews: [{ ...review, sumVotes: 6 }],
+            loadedAt: SAVED_AT - 1,
+        });
+        await downvote().click();
+        first.resolve(
+            new Response(
+                JSON.stringify({ sumVotes: 7, userVote: 1, savedAt: SAVED_AT }),
+            ),
+        );
+
+        await vi.waitFor(() => expect(setVote).toHaveBeenCalledWith("42", -1));
+        await expect
+            .element(page.getByLabelText("5 votes"))
+            .toBeInTheDocument();
+    });
+
     it("keeps the final total when the review leaves the list while saving", async () => {
         const first = Promise.withResolvers<Response>();
         vi.spyOn(window, "fetch")

@@ -18,7 +18,7 @@
     let failed = $state<Record<string, boolean>>({});
     const latestVotes: Record<string, -1 | 0 | 1> = {};
     const saving: Record<string, boolean> = {};
-    const waiting: Record<string, boolean> = {};
+    const waiting: Record<string, { clicked: -1 | 1; changed: boolean }> = {};
 
     function savedTotal(id: string, loaded: number) {
         const saved = savedTotals[id];
@@ -26,16 +26,22 @@
     }
 
     async function handleVote(id: string, direction: "upvote" | "downvote") {
-        if (waiting[id]) return;
+        const click = direction === "upvote" ? 1 : -1;
+        const earlier = waiting[id];
+        waiting[id] = {
+            clicked: click,
+            changed:
+                !!earlier && (earlier.changed || earlier.clicked !== click),
+        };
+        if (earlier) return;
 
         failed[id] = false;
-        waiting[id] = true;
         await ready();
-        waiting[id] = false;
 
-        const clicked = direction === "upvote" ? 1 : -1;
+        const { clicked, changed } = waiting[id];
+        delete waiting[id];
         const current = unsaved[id]?.vote ?? me.votes[id] ?? 0;
-        const vote = current === clicked ? 0 : clicked;
+        const vote = current === clicked && !changed ? 0 : clicked;
         latestVotes[id] = vote;
 
         if (me.isAuthenticated) {
