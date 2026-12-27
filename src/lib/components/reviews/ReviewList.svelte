@@ -4,12 +4,13 @@
     import ReviewCard, { type ReviewData } from "./ReviewCard.svelte";
     import { ME_CONTEXT, type MeContext } from "$lib/types/me";
 
-    let { reviews }: { reviews: ReviewData[] } = $props();
+    let { reviews, loadedAt }: { reviews: ReviewData[]; loadedAt: number } =
+        $props();
 
     const { me, ready, setVote } = getContext<MeContext>(ME_CONTEXT);
 
     let savedTotals = $state<
-        Record<string, { total: number; outdated: number[] }>
+        Record<string, { total: number; savedAt: number }>
     >({});
     let unsaved = $state<Record<string, { total: number; vote: -1 | 0 | 1 }>>(
         {},
@@ -21,13 +22,12 @@
 
     function savedTotal(id: string, loaded: number) {
         const saved = savedTotals[id];
-        return saved?.outdated.includes(loaded) ? saved.total : loaded;
+        return saved && loadedAt <= saved.savedAt ? saved.total : loaded;
     }
 
     async function handleVote(id: string, direction: "upvote" | "downvote") {
         if (waiting[id]) return;
 
-        const loaded = reviews.find((r) => r.id === id)?.sumVotes ?? 0;
         failed[id] = false;
         waiting[id] = true;
         await ready();
@@ -39,6 +39,7 @@
         latestVotes[id] = vote;
 
         if (me.isAuthenticated) {
+            const loaded = reviews.find((r) => r.id === id)?.sumVotes ?? 0;
             const total = unsaved[id]?.total ?? savedTotal(id, loaded);
             unsaved[id] = { total: total - current + vote, vote };
         }
@@ -51,7 +52,7 @@
             do {
                 sent = latestVotes[id];
                 try {
-                    if (!(await saveVote(id, sent, loaded))) return;
+                    if (!(await saveVote(id, sent))) return;
                 } catch {
                     failed[id] = latestVotes[id] === sent;
                 }
@@ -62,7 +63,7 @@
         }
     }
 
-    async function saveVote(id: string, vote: -1 | 0 | 1, loaded: number) {
+    async function saveVote(id: string, vote: -1 | 0 | 1) {
         const action = vote === 0 ? "clear" : vote === 1 ? "up" : "down";
 
         const response = await fetch(`/api/reviews/${id}/vote`, {
@@ -83,15 +84,9 @@
         const result = (await response.json()) as {
             sumVotes: number;
             userVote: -1 | 0 | 1;
+            savedAt: number;
         };
-        const saved = savedTotals[id];
-        savedTotals[id] = {
-            total: result.sumVotes,
-            outdated: [
-                ...(saved ? [...saved.outdated, saved.total] : []),
-                loaded,
-            ],
-        };
+        savedTotals[id] = { total: result.sumVotes, savedAt: result.savedAt };
         setVote(id, result.userVote);
         return true;
     }
