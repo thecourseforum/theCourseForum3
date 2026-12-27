@@ -218,6 +218,7 @@ export async function getPaginatedReviewsForCourseInstructor(
     page: number;
     pageSize: number;
     totalPages: number;
+    loadedAt: number;
 }> {
     const offset = (page - 1) * pageSize;
 
@@ -249,6 +250,7 @@ export async function getPaginatedReviewsForCourseInstructor(
             sem.season AS semester_season,
             sem.year AS semester_year,
             COALESCE(SUM(v.value), 0)::text AS sum_votes,
+            (EXTRACT(EPOCH FROM statement_timestamp()) * 1000)::float8 AS loaded_at,
             r.user_id
         FROM review r
         JOIN semester sem ON sem.id = r.semester_id
@@ -293,6 +295,7 @@ export async function getPaginatedReviewsForCourseInstructor(
         semester_season: string;
         semester_year: number;
         sum_votes: string;
+        loaded_at: number;
         user_id: number;
     }>(query);
 
@@ -323,6 +326,7 @@ export async function getPaginatedReviewsForCourseInstructor(
         page,
         pageSize,
         totalPages: Math.ceil(total / pageSize),
+        loadedAt: rows[0]?.loaded_at ?? 0,
     };
 }
 

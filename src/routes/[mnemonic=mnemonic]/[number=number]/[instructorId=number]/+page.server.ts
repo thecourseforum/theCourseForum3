@@ -130,6 +130,7 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
             totalHours: r.hoursPerWeek,
             sumVotes: r.sumVotes,
         })),
+        loadedAt: paginatedReviews.loadedAt,
         reviewIds,
         reviewCount: reviewStats.reviewCount,
         ratingAverages: reviewStats.ratingAverages,

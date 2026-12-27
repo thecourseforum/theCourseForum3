@@ -15,7 +15,6 @@ const voteSchema = z.object({
 /**
  * POST /api/reviews/[reviewId]/vote — upvote, downvote, or clear vote on a review.
  * Requires authentication (locals.user).
- * Returns { sumVotes, userVote } after the operation.
  */
 export const POST: RequestHandler = async ({
     request,
@@ -75,5 +74,6 @@ export const POST: RequestHandler = async ({
     return json({
         sumVotes: result.sumVotes,
         userVote: result.userVote,
+        savedAt: result.savedAt,
     });
 };

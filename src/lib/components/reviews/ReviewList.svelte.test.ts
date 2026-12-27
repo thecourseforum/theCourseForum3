@@ -16,6 +16,9 @@ const review = {
     sumVotes: 3,
 };
 
+const LOADED_AT = 1000;
+const SAVED_AT = 2000;
+
 const setVote = vi.fn();
 
 async function renderList(
@@ -32,7 +35,7 @@ async function renderList(
         setOwned: vi.fn(),
     };
     return render(ReviewList, {
-        props: { reviews: [review] },
+        props: { reviews: [review], loadedAt: LOADED_AT },
         context: new Map([[ME_CONTEXT, context]]),
     });
 }
@@ -51,7 +54,11 @@ describe("ReviewList voting", () => {
     afterEach(() => vi.restoreAllMocks());
 
     it("saves a vote and shows the total returned by the server", async () => {
-        const fetchMock = respondWith(200, { sumVotes: 9, userVote: -1 });
+        const fetchMock = respondWith(200, {
+            sumVotes: 9,
+            userVote: -1,
+            savedAt: SAVED_AT,
+        });
         await renderList();
 
         await downvote().click();
@@ -69,8 +76,8 @@ describe("ReviewList voting", () => {
         expect(setVote).toHaveBeenCalledWith("42", -1);
     });
 
-    it("keeps the saved total when a new sort order brings an older count", async () => {
-        respondWith(200, { sumVotes: 4, userVote: 1 });
+    it("keeps the saved total when a new sort order was loaded before the vote", async () => {
+        respondWith(200, { sumVotes: 4, userVote: 1, savedAt: SAVED_AT });
         const screen = await renderList();
 
         await upvote().click();
@@ -79,7 +86,11 @@ describe("ReviewList voting", () => {
             .toBeInTheDocument();
 
         await screen.rerender({
-            reviews: [{ ...review, id: "43", sumVotes: 7 }, { ...review }],
+            reviews: [
+                { ...review, id: "43", sumVotes: 7 },
+                { ...review, sumVotes: 2 },
+            ],
+            loadedAt: SAVED_AT - 1,
         });
 
         await expect
@@ -88,16 +99,33 @@ describe("ReviewList voting", () => {
         await expect
             .element(upvote().nth(1).getByLabelText("4 votes"))
             .toBeInTheDocument();
+    });
 
-        await screen.rerender({ reviews: [{ ...review, sumVotes: 10 }] });
+    it("shows a newer count even when it matches the one before the vote", async () => {
+        respondWith(200, { sumVotes: 4, userVote: 1, savedAt: SAVED_AT });
+        const screen = await renderList();
+
+        await upvote().click();
+        await expect
+            .element(page.getByLabelText("4 votes"))
+            .toBeInTheDocument();
+
+        await screen.rerender({
+            reviews: [{ ...review }],
+            loadedAt: SAVED_AT + 1,
+        });
 
         await expect
-            .element(page.getByLabelText("10 votes"))
+            .element(page.getByLabelText("3 votes"))
             .toBeInTheDocument();
     });
 
     it("clears the vote when the active button is clicked again", async () => {
-        const fetchMock = respondWith(200, { sumVotes: 2, userVote: 0 });
+        const fetchMock = respondWith(200, {
+            sumVotes: 2,
+            userVote: 0,
+            savedAt: SAVED_AT,
+        });
         await renderList({ "42": 1 });
 
         await upvote().click();
@@ -112,7 +140,11 @@ describe("ReviewList voting", () => {
     });
 
     it("waits for existing votes to load before choosing the action", async () => {
-        const fetchMock = respondWith(200, { sumVotes: 2, userVote: 0 });
+        const fetchMock = respondWith(200, {
+            sumVotes: 2,
+            userVote: 0,
+            savedAt: SAVED_AT,
+        });
         const votes: MeContext["me"]["votes"] = {};
         const loading = Promise.withResolvers<void>();
         await renderList(votes, () => loading.promise);
@@ -173,7 +205,9 @@ describe("ReviewList voting", () => {
         await expect.element(upvote()).toHaveAttribute("aria-pressed", "true");
 
         response.resolve(
-            new Response(JSON.stringify({ sumVotes: 6, userVote: 1 })),
+            new Response(
+                JSON.stringify({ sumVotes: 6, userVote: 1, savedAt: SAVED_AT }),
+            ),
         );
         await expect
             .element(page.getByLabelText("6 votes"))
@@ -195,7 +229,13 @@ describe("ReviewList voting", () => {
             .spyOn(window, "fetch")
             .mockReturnValueOnce(first.promise)
             .mockResolvedValueOnce(
-                new Response(JSON.stringify({ sumVotes: 2, userVote: -1 })),
+                new Response(
+                    JSON.stringify({
+                        sumVotes: 2,
+                        userVote: -1,
+                        savedAt: SAVED_AT,
+                    }),
+                ),
             );
         await renderList();
 
@@ -208,7 +248,9 @@ describe("ReviewList voting", () => {
         expect(fetchMock).toHaveBeenCalledTimes(1);
 
         first.resolve(
-            new Response(JSON.stringify({ sumVotes: 4, userVote: 1 })),
+            new Response(
+                JSON.stringify({ sumVotes: 4, userVote: 1, savedAt: SAVED_AT }),
+            ),
         );
 
         await vi.waitFor(() => expect(setVote).toHaveBeenCalledWith("42", -1));
@@ -228,7 +270,13 @@ describe("ReviewList voting", () => {
             .spyOn(window, "fetch")
             .mockReturnValueOnce(first.promise)
             .mockResolvedValueOnce(
-                new Response(JSON.stringify({ sumVotes: 2, userVote: -1 })),
+                new Response(
+                    JSON.stringify({
+                        sumVotes: 2,
+                        userVote: -1,
+                        savedAt: SAVED_AT,
+                    }),
+                ),
             );
         await renderList();
 
@@ -242,7 +290,11 @@ describe("ReviewList voting", () => {
     });
 
     it("counts repeat clicks as one while the account loads", async () => {
-        const fetchMock = respondWith(200, { sumVotes: 4, userVote: 1 });
+        const fetchMock = respondWith(200, {
+            sumVotes: 4,
+            userVote: 1,
+            savedAt: SAVED_AT,
+        });
         const loading = Promise.withResolvers<void>();
         await renderList({}, () => loading.promise);
 
@@ -259,24 +311,38 @@ describe("ReviewList voting", () => {
         vi.spyOn(window, "fetch")
             .mockReturnValueOnce(first.promise)
             .mockResolvedValueOnce(
-                new Response(JSON.stringify({ sumVotes: 2, userVote: -1 })),
+                new Response(
+                    JSON.stringify({
+                        sumVotes: 2,
+                        userVote: -1,
+                        savedAt: SAVED_AT,
+                    }),
+                ),
             );
         const screen = await renderList();
 
         await upvote().click();
         await downvote().click();
-        await screen.rerender({ reviews: [] });
+        await screen.rerender({ reviews: [], loadedAt: LOADED_AT });
         first.resolve(
-            new Response(JSON.stringify({ sumVotes: 4, userVote: 1 })),
+            new Response(
+                JSON.stringify({ sumVotes: 4, userVote: 1, savedAt: SAVED_AT }),
+            ),
         );
         await vi.waitFor(() => expect(setVote).toHaveBeenCalledWith("42", -1));
 
-        await screen.rerender({ reviews: [{ ...review, sumVotes: 4 }] });
+        await screen.rerender({
+            reviews: [{ ...review, sumVotes: 4 }],
+            loadedAt: LOADED_AT,
+        });
         await expect
             .element(page.getByLabelText("2 votes"))
             .toBeInTheDocument();
 
-        await screen.rerender({ reviews: [{ ...review, sumVotes: 0 }] });
+        await screen.rerender({
+            reviews: [{ ...review, sumVotes: 0 }],
+            loadedAt: SAVED_AT + 1,
+        });
         await expect
             .element(page.getByLabelText("0 votes"))
             .toBeInTheDocument();

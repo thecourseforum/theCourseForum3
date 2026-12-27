@@ -116,6 +116,7 @@ export async function checkDuplicateReview(
 export interface VoteResult {
     sumVotes: number;
     userVote: number; // 1, -1, or 0
+    savedAt: number;
     courseId: number;
     instructorId: number;
     subdeptMnemonic: string;
@@ -143,6 +144,7 @@ export async function upsertVote(
 
     const rows = await db.execute<{
         sum_votes: string;
+        saved_at: number;
         course_id: number;
         instructor_id: number;
         subdept_mnemonic: string;
@@ -151,6 +153,7 @@ export async function upsertVote(
     }>(sql`
         SELECT
             COALESCE(SUM(v.value), 0)::text AS sum_votes,
+            (EXTRACT(EPOCH FROM statement_timestamp()) * 1000)::float8 AS saved_at,
             r.course_id,
             r.instructor_id,
             sd.mnemonic AS subdept_mnemonic,
@@ -170,6 +173,7 @@ export async function upsertVote(
     return {
         sumVotes: parseInt(r.sum_votes, 10),
         userVote: value,
+        savedAt: r.saved_at,
         courseId: r.course_id,
         instructorId: r.instructor_id,
         subdeptMnemonic: r.subdept_mnemonic,
@@ -195,6 +199,7 @@ export async function clearVote(
 
     const rows = await db.execute<{
         sum_votes: string;
+        saved_at: number;
         course_id: number;
         instructor_id: number;
         subdept_mnemonic: string;
@@ -203,6 +208,7 @@ export async function clearVote(
     }>(sql`
         SELECT
             COALESCE(SUM(v.value), 0)::text AS sum_votes,
+            (EXTRACT(EPOCH FROM statement_timestamp()) * 1000)::float8 AS saved_at,
             r.course_id,
             r.instructor_id,
             sd.mnemonic AS subdept_mnemonic,
@@ -222,6 +228,7 @@ export async function clearVote(
     return {
         sumVotes: parseInt(r.sum_votes, 10),
         userVote: 0,
+        savedAt: r.saved_at,
         courseId: r.course_id,
         instructorId: r.instructor_id,
         subdeptMnemonic: r.subdept_mnemonic,
