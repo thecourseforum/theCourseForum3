@@ -15,6 +15,7 @@ import {
 } from "./reviews";
 import { client, db } from "../test-client";
 import { sql } from "drizzle-orm";
+import { POST } from "../../../../routes/api/reviews/+server";
 
 afterAll(async () => {
     await client.end();
@@ -65,7 +66,6 @@ describe("createReview + getReviewsForCourseInstructor integration", () => {
             difficulty: 3,
             recommendability: 4,
             enjoyability: 5,
-            hoursPerWeek: 10,
             amountReading: 2,
             amountWriting: 1,
             amountGroup: 2,
@@ -99,6 +99,7 @@ describe("createReview + getReviewsForCourseInstructor integration", () => {
         expect(newReview!.difficulty).toBe(3);
         expect(newReview!.enjoyability).toBe(5);
         expect(newReview!.recommendability).toBe(4);
+        expect(newReview!.hoursPerWeek).toBe(8);
     });
 
     it("changes the course average rating after creating a review", async () => {
@@ -130,6 +131,47 @@ describe("createReview + getReviewsForCourseInstructor integration", () => {
             );
         }
     });
+});
+
+describe("POST /api/reviews", () => {
+    it.each([{ hoursPerWeek: 0 }, { hoursPerWeek: 80 }, {}])(
+        "saves the sum of the four amounts as the total hours when sent %o",
+        async (sentTotal) => {
+            const { userId, ...ids } = await getTestIds();
+            const response = await POST({
+                request: new Request("http://localhost/api/reviews", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        text: "Total hours test review. ".repeat(10),
+                        instructorRating: 4,
+                        difficulty: 3,
+                        recommendability: 4,
+                        enjoyability: 5,
+                        amountReading: 20,
+                        amountWriting: 1,
+                        amountGroup: 2,
+                        amountHomework: 3,
+                        ...ids,
+                        ...sentTotal,
+                    }),
+                }),
+                locals: { user: { id: userId } },
+                setHeaders: () => {},
+            } as unknown as Parameters<typeof POST>[0]);
+            const { id } = await response.json();
+
+            try {
+                expect(response.status).toBe(201);
+                const [saved] = await db.execute<{ hours_per_week: number }>(
+                    sql`SELECT hours_per_week FROM review WHERE id = ${id}`,
+                );
+                expect(saved.hours_per_week).toBe(26);
+            } finally {
+                if (id)
+                    await db.execute(sql`DELETE FROM review WHERE id = ${id}`);
+            }
+        },
+    );
 });
 
 describe("checkDuplicateReview", () => {

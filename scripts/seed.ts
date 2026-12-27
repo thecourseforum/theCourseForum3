@@ -746,7 +746,6 @@ async function seed() {
         difficulty: number;
         enjoyability: number;
         recommendability: number;
-        hours: number;
     };
 
     // Deterministic review generation with variety
@@ -757,70 +756,60 @@ async function seed() {
             difficulty: 3,
             enjoyability: 5,
             recommendability: 5,
-            hours: 8,
         },
         {
             rating: 4,
             difficulty: 4,
             enjoyability: 4,
             recommendability: 4,
-            hours: 12,
         },
         {
             rating: 3,
             difficulty: 5,
             enjoyability: 2,
             recommendability: 3,
-            hours: 15,
         },
         {
             rating: 5,
             difficulty: 2,
             enjoyability: 5,
             recommendability: 5,
-            hours: 6,
         },
         {
             rating: 2,
             difficulty: 5,
             enjoyability: 2,
             recommendability: 2,
-            hours: 20,
         },
         {
             rating: 4,
             difficulty: 3,
             enjoyability: 4,
             recommendability: 5,
-            hours: 10,
         },
         {
             rating: 3,
             difficulty: 4,
             enjoyability: 3,
             recommendability: 3,
-            hours: 14,
         },
         {
             rating: 5,
             difficulty: 1,
             enjoyability: 5,
             recommendability: 5,
-            hours: 4,
         },
         {
             rating: 1,
             difficulty: 5,
             enjoyability: 1,
             recommendability: 1,
-            hours: 25,
         },
         {
             rating: 4,
             difficulty: 2,
             enjoyability: 4,
             recommendability: 4,
-            hours: 7,
         },
     ];
 
@@ -879,29 +868,39 @@ async function seed() {
     const reviewRows = await db
         .insert(reviews)
         .values(
-            reviewDefs.map((r, idx) => ({
-                text: reviewTexts[idx % reviewTexts.length],
-                instructorRating: r.rating as unknown as number,
-                difficulty: r.difficulty as unknown as number,
-                recommendability: r.recommendability as unknown as number,
-                enjoyability: r.enjoyability as unknown as number,
-                hoursPerWeek: r.hours as unknown as number,
-                amountReading: ((idx % 5) + 1) as unknown as number,
-                amountWriting: ((idx % 4) + 1) as unknown as number,
-                amountGroup: ((idx % 3) + 1) as unknown as number,
-                amountHomework: ((idx % 5) + 2) as unknown as number,
-                created: timestamp(
-                    `2024-${String((idx % 11) + 1).padStart(2, "0")}-${String((idx % 28) + 1).padStart(2, "0")}T10:00:00Z`,
-                ),
-                modified: timestamp(
-                    `2024-${String((idx % 11) + 1).padStart(2, "0")}-${String((idx % 28) + 1).padStart(2, "0")}T10:00:00Z`,
-                ),
-                courseId: courseIds[r.courseIdx],
-                instructorId: instrIds[r.instrIdx],
-                semesterId: semesterIds[r.semIdx],
-                userId: userIds[r.userIdx],
-                hidden: false,
-            })),
+            reviewDefs.map((r, idx) => {
+                const amountReading = (idx % 5) + 1;
+                const amountWriting = (idx % 4) + 1;
+                const amountGroup = (idx % 3) + 1;
+                const amountHomework = (idx % 5) + 2;
+                return {
+                    text: reviewTexts[idx % reviewTexts.length],
+                    instructorRating: r.rating as unknown as number,
+                    difficulty: r.difficulty as unknown as number,
+                    recommendability: r.recommendability as unknown as number,
+                    enjoyability: r.enjoyability as unknown as number,
+                    hoursPerWeek:
+                        amountReading +
+                        amountWriting +
+                        amountGroup +
+                        amountHomework,
+                    amountReading,
+                    amountWriting,
+                    amountGroup,
+                    amountHomework,
+                    created: timestamp(
+                        `2024-${String((idx % 11) + 1).padStart(2, "0")}-${String((idx % 28) + 1).padStart(2, "0")}T10:00:00Z`,
+                    ),
+                    modified: timestamp(
+                        `2024-${String((idx % 11) + 1).padStart(2, "0")}-${String((idx % 28) + 1).padStart(2, "0")}T10:00:00Z`,
+                    ),
+                    courseId: courseIds[r.courseIdx],
+                    instructorId: instrIds[r.instrIdx],
+                    semesterId: semesterIds[r.semIdx],
+                    userId: userIds[r.userIdx],
+                    hidden: false,
+                };
+            }),
         )
         .returning({ id: reviews.id });
     const reviewIds = reviewRows.map((r) => r.id);
