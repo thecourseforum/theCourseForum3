@@ -26,14 +26,7 @@ export interface RedirectResult {
 export async function resolveLegacyRedirect(
     url: URL,
 ): Promise<RedirectResult | null> {
-    const pathname = url.pathname;
-
-    // ─── Trailing-slash normalization (except root) ────────────────────────────
-    if (pathname.length > 1 && pathname.endsWith("/")) {
-        const stripped = pathname.slice(0, -1).replace(/^\/+/, "/");
-        const search = url.search;
-        return { location: stripped + search, status: 301 };
-    }
+    const pathname = url.pathname.replace(/\/$/, "");
 
     // ─── Static path rewrites ──────────────────────────────────────────────────
     const staticRedirects: Record<string, string> = {

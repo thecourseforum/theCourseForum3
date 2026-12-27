@@ -1,4 +1,8 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
+
+const courseRows = vi.hoisted(
+    () => [] as { mnemonic: string; number: number }[],
+);
 
 // Mock the DB module to avoid real database connections.
 // DB-dependent redirect paths will be tested separately.
@@ -8,7 +12,7 @@ vi.mock("$lib/server/db/index.js", () => ({
             from: () => ({
                 innerJoin: () => ({
                     where: () => ({
-                        limit: () => Promise.resolve([]),
+                        limit: () => Promise.resolve(courseRows),
                     }),
                 }),
                 where: () => ({
@@ -39,42 +43,41 @@ function url(path: string, search = ""): URL {
 }
 
 describe("resolveLegacyRedirect", () => {
-    describe("trailing-slash normalization", () => {
-        it("strips trailing slash and preserves query string", async () => {
-            const result = await resolveLegacyRedirect(
-                url("/browse/CS/", "?page=2"),
-            );
-            expect(result).toEqual({
-                location: "/browse/CS?page=2",
-                status: 301,
-            });
-        });
-
-        it("strips trailing slash for nested paths", async () => {
-            const result = await resolveLegacyRedirect(
-                url("/profile/reviews/"),
-            );
-            expect(result).toEqual({
-                location: "/profile/reviews",
-                status: 301,
-            });
+    describe("trailing slashes", () => {
+        afterEach(() => {
+            courseRows.length = 0;
         });
 
         it.each([
-            ["//evil.example/", "/evil.example"],
-            ["///evil.example/", "/evil.example"],
-            ["/.//evil.example/", "/evil.example"],
-            ["/\\evil.example/", "/evil.example"],
-            ["//evil.example//", "/evil.example/"],
-            ["//", "/"],
-            ["///", "/"],
-        ])("keeps %s on this site", async (path, location) => {
+            ["/login/", "/auth/login"],
+            ["/login/?next=/browse", "/auth/login?next=/browse"],
+            ["/cognito-callback/", "/auth/callback"],
+            ["/logout/", "/auth/logout"],
+            ["/reviews/", "/profile/reviews"],
+            ["/clubs/12/", "/browse"],
+            ["/schedule/", "/browse"],
+            ["/course/cs/2100/", "/CS/2100"],
+            ["/course/1/", "/CS/2100"],
+            ["/course/1/3/", "/CS/2100/3"],
+            ["/course/1/3/sort=recent/", "/CS/2100/3?sort=recent"],
+        ])("sends %s straight to %s", async (path, location) => {
+            courseRows.push({ mnemonic: "CS", number: 2100 });
             const result = await resolveLegacyRedirect(url(path));
             expect(result).toEqual({ location, status: 301 });
         });
 
-        it("does NOT strip the root path slash", async () => {
-            const result = await resolveLegacyRedirect(url("/"));
+        it.each([
+            "/",
+            "/browse/",
+            "/profile/reviews/",
+            "/CS/2100/",
+            "/department/7/",
+            "//evil.example/",
+            "/.//evil.example/",
+            "/\\evil.example/",
+            "///",
+        ])("leaves %s to SvelteKit", async (path) => {
+            const result = await resolveLegacyRedirect(url(path));
             expect(result).toBeNull();
         });
     });

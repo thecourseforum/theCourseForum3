@@ -66,21 +66,26 @@ default, and combined section filters.
 
 ## 301 redirect table (implement in hooks.server.ts, before routing)
 
+Old URLs ending in a slash go straight to the new page. When only the slash
+changes, SvelteKit removes it itself (`trailingSlash: "never"`) with a 308
+instead of a 301. `/login/` and `/clubs/` take both steps because they also
+match the `[mnemonic]` route.
+
 | Old Django URL                             | → 301 New                      | Notes                                        |
 | ------------------------------------------ | ------------------------------ | -------------------------------------------- |
 | `/course/<MN>/<num>/`                      | `/<MN>/<num>`                  | trailing-slash drop + uppercase mnemonic     |
 | `/course/<id>/<instr>/`                    | `/<MN>/<num>/<instr>`          | look up mnemonic+number from course_id       |
 | `/course/<id>/<instr>/sort=<m>`            | `/<MN>/<num>/<instr>?sort=<m>` | path→query                                   |
 | `/department/<id>/`                        | `/department/<id>` (real page) | redirect removed; served by department route |
-| `/instructor/<id>/`                        | `/instructor/<id>`             | shape unchanged (drop trailing slash)        |
+| `/instructor/<id>/`                        | `/instructor/<id>`             | 308 from SvelteKit                           |
 | `/reviews/`                                | `/profile/reviews`             |                                              |
-| `/reviews/new/`                            | `/reviews/new`                 |                                              |
-| `/profile/`                                | `/profile`                     |                                              |
-| `/search/`                                 | `/search`                      |                                              |
+| `/reviews/new/`                            | `/reviews/new`                 | 308 from SvelteKit                           |
+| `/profile/`                                | `/profile`                     | 308 from SvelteKit                           |
+| `/search/`                                 | `/search`                      | 308 from SvelteKit                           |
 | `/login/`                                  | `/auth/login`                  |                                              |
 | `/cognito-callback/`                       | `/auth/callback`               |                                              |
 | `/logout/`                                 | `/auth/logout`                 | POST                                         |
-| `/about/` `/privacy/` `/terms/` `/browse/` | same w/o slash                 |                                              |
+| `/about/` `/privacy/` `/terms/` `/browse/` | same w/o slash                 | 308 from SvelteKit                           |
 | clubs/_ schedule/_ (out of scope)          | `/browse`                      | preserve SEO juice; or 410 later             |
 
 Q&A views (`new_question`, etc.) are **dead code** in Django (imported, no urlpatterns) — no redirect needed.
