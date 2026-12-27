@@ -95,6 +95,20 @@ export default defineConfig(
         },
     },
     {
+        files: ["src/routes/**/*.svelte"],
+        rules: {
+            "no-restricted-syntax": [
+                "error",
+                {
+                    selector:
+                        "SvelteElement[kind='component'] > SvelteStartTag > SvelteAttribute > SvelteMustacheTag > Literal[raw='null']",
+                    message:
+                        "Pass real data instead of null, or the page will always show it as missing.",
+                },
+            ],
+        },
+    },
+    {
         files: ["sst.config.ts"],
         rules: {
             // SST generates the platform declarations loaded by this reference.
