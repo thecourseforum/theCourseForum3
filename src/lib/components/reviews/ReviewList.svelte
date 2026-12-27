@@ -8,14 +8,24 @@
 
     const { me, ready, setVote } = getContext<MeContext>(ME_CONTEXT);
 
-    let voteTotals = $derived<Record<string, number>>(
-        Object.fromEntries(reviews.map((r) => [r.id, r.sumVotes])),
-    );
+    let savedTotals = $state<
+        Record<string, { total: number; outdated: number[] }>
+    >({});
     let pending = $state<Record<string, boolean>>({});
     let failed = $state<Record<string, boolean>>({});
 
+    function voteTotal(id: string, loadedTotal: number) {
+        const saved = savedTotals[id];
+        return saved?.outdated.includes(loadedTotal)
+            ? saved.total
+            : loadedTotal;
+    }
+
     async function handleVote(id: string, direction: "upvote" | "downvote") {
         if (pending[id]) return;
+
+        const loadedTotal = reviews.find((r) => r.id === id)?.sumVotes ?? 0;
+        const previousTotal = voteTotal(id, loadedTotal);
 
         pending[id] = true;
         failed[id] = false;
@@ -46,7 +56,14 @@
                 sumVotes: number;
                 userVote: -1 | 0 | 1;
             };
-            voteTotals = { ...voteTotals, [id]: result.sumVotes };
+            savedTotals[id] = {
+                total: result.sumVotes,
+                outdated: [
+                    ...(savedTotals[id]?.outdated ?? []),
+                    loadedTotal,
+                    previousTotal,
+                ],
+            };
             setVote(id, result.userVote);
         } catch {
             failed[id] = true;
@@ -60,7 +77,10 @@
     {#each reviews as review (review.id)}
         <div>
             <ReviewCard
-                review={{ ...review, sumVotes: voteTotals[review.id] }}
+                review={{
+                    ...review,
+                    sumVotes: voteTotal(review.id, review.sumVotes),
+                }}
                 userVote={me.votes[review.id] ?? 0}
                 isOwned={me.ownedReviewIds.has(review.id)}
                 onVote={handleVote}

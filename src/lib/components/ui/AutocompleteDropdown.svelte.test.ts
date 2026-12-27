@@ -1,7 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import { goto } from "$app/navigation";
 import AutocompleteDropdown from "./AutocompleteDropdown.svelte";
+
+vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
 
 describe("AutocompleteDropdown", () => {
     it("renders nothing when visible is false", async () => {
@@ -184,5 +187,29 @@ describe("AutocompleteDropdown", () => {
         const listbox = screen.container.querySelector('[role="listbox"]');
         expect(listbox).not.toBeNull();
         expect(listbox!.getAttribute("aria-label")).toBe("Search suggestions");
+    });
+
+    it("opens the highlighted item without a full page load on Enter", async () => {
+        const screen = await render(AutocompleteDropdown, {
+            visible: true,
+            items: [
+                {
+                    type: "course",
+                    code: "CS 1110",
+                    title: "Intro to Programming",
+                    href: "/CS/1110",
+                },
+            ],
+        });
+
+        screen.container
+            .querySelector<HTMLAnchorElement>('a[href="/CS/1110"]')!
+            .focus();
+        await userEvent.keyboard("{ArrowDown}{Enter}");
+
+        expect(goto).toHaveBeenCalledWith("/CS/1110");
+        await expect
+            .element(page.getByRole("option", { name: "CS 1110" }))
+            .toHaveAttribute("aria-selected", "false");
     });
 });

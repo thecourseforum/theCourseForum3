@@ -30,7 +30,7 @@ async function renderList(
         setVote,
         setOwned: vi.fn(),
     };
-    await render(ReviewList, {
+    return render(ReviewList, {
         props: { reviews: [review] },
         context: new Map([[ME_CONTEXT, context]]),
     });
@@ -66,6 +66,33 @@ describe("ReviewList voting", () => {
             }),
         );
         expect(setVote).toHaveBeenCalledWith("42", -1);
+    });
+
+    it("keeps the saved total when a new sort order brings an older count", async () => {
+        respondWith(200, { sumVotes: 4, userVote: 1 });
+        const screen = await renderList();
+
+        await upvote().click();
+        await expect
+            .element(page.getByLabelText("4 votes"))
+            .toBeInTheDocument();
+
+        await screen.rerender({
+            reviews: [{ ...review, id: "43", sumVotes: 7 }, { ...review }],
+        });
+
+        await expect
+            .element(upvote().nth(0).getByLabelText("7 votes"))
+            .toBeInTheDocument();
+        await expect
+            .element(upvote().nth(1).getByLabelText("4 votes"))
+            .toBeInTheDocument();
+
+        await screen.rerender({ reviews: [{ ...review, sumVotes: 10 }] });
+
+        await expect
+            .element(page.getByLabelText("10 votes"))
+            .toBeInTheDocument();
     });
 
     it("clears the vote when the active button is clicked again", async () => {

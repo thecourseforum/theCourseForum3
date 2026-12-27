@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { SvelteURLSearchParams } from "svelte/reactivity";
+    import { afterNavigate, goto } from "$app/navigation";
     import PageContainer from "$lib/components/layout/PageContainer.svelte";
     import Card from "$lib/components/ui/Card.svelte";
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
@@ -75,6 +77,21 @@
     const paginationBaseHref = $derived(
         `/${data.course.mnemonic}/${data.course.number}/${data.instructor.id}?sort=${data.sort}`,
     );
+
+    let sortSelect = $state<HTMLSelectElement>();
+
+    afterNavigate(() => {
+        if (sortSelect) sortSelect.value = data.sort;
+    });
+
+    function handleSortChange(
+        event: Event & { currentTarget: HTMLSelectElement },
+    ) {
+        const params = new SvelteURLSearchParams(window.location.search);
+        params.set("sort", event.currentTarget.value);
+        params.delete("page");
+        goto(`?${params}#reviews`, { keepFocus: true, noScroll: true });
+    }
 </script>
 
 <svelte:head>
@@ -337,18 +354,12 @@
                     <select
                         class="w-44 shrink-0 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm text-[var(--fg)]"
                         aria-label="Sort reviews"
-                        onchange={(e) => {
-                            const target = e.currentTarget;
-                            if (target.value) {
-                                window.location.href = `?sort=${target.value}#reviews`;
-                            }
-                        }}
+                        bind:this={sortSelect}
+                        value={data.sort}
+                        onchange={handleSortChange}
                     >
                         {#each sortOptions as option (option.value)}
-                            <option
-                                value={option.value}
-                                selected={data.sort === option.value}
-                            >
+                            <option value={option.value}>
                                 {option.label}
                             </option>
                         {/each}

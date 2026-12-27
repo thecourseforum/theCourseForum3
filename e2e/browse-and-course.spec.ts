@@ -109,4 +109,33 @@ test.describe("Browse and course navigation", () => {
         // Grade/GPA indicator in the stats region
         await expect(page.getByText(/GPA/i).first()).toBeVisible();
     });
+
+    test("sorting reviews updates the page without a full reload", async ({
+        page,
+    }) => {
+        await page.goto("/CS/2100/1?page=1&ref=share");
+        const sort = page.getByLabel("Sort reviews");
+        await page.waitForLoadState("networkidle");
+        await page.evaluate(() => {
+            document.documentElement.dataset.sameDocument = "true";
+        });
+
+        await sort.focus();
+        await sort.selectOption("highest");
+        await expect(page).toHaveURL(
+            "/CS/2100/1?ref=share&sort=highest#reviews",
+        );
+        await expect(sort).toBeFocused();
+
+        await page.goBack();
+        await expect(page).toHaveURL("/CS/2100/1?page=1&ref=share");
+        await expect(sort).toHaveValue("recent");
+
+        await page.goForward();
+        await expect(sort).toHaveValue("highest");
+        await expect(page.locator("html")).toHaveAttribute(
+            "data-same-document",
+            "true",
+        );
+    });
 });
