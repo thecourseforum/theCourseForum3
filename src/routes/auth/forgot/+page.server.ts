@@ -2,6 +2,7 @@ import { fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 import { forgotPassword, confirmForgotPassword } from "$lib/server/auth";
 import { setPrivateNoStore } from "$lib/server/cache";
+import { withReturnPath } from "$lib/utils/return-path";
 
 export const load: PageServerLoad = async ({ setHeaders }) => {
     setPrivateNoStore(setHeaders);
@@ -43,7 +44,7 @@ export const actions: Actions = {
     /**
      * Step 2: Confirm new password with the code.
      */
-    confirm: async ({ request, setHeaders }) => {
+    confirm: async ({ request, url, setHeaders }) => {
         setPrivateNoStore(setHeaders);
 
         const formData = await request.formData();
@@ -69,6 +70,6 @@ export const actions: Actions = {
             });
         }
 
-        redirect(303, "/auth/login");
+        redirect(303, withReturnPath("/auth/login", url));
     },
 };

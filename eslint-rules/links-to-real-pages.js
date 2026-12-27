@@ -80,6 +80,10 @@ function linksIn(node) {
         case "TSAsExpression":
         case "TSSatisfiesExpression":
             return linksIn(node.expression);
+        case "CallExpression":
+            return node.callee.name === "withReturnPath"
+                ? linksIn(node.arguments[0])
+                : [];
         default:
             return [];
     }

@@ -32,7 +32,8 @@ it("sends an unverified user to verification without signing them in", async () 
         ),
     ).rejects.toMatchObject({
         status: 303,
-        location: "/auth/verify?username=mst3k%40virginia.edu",
+        location:
+            "/auth/verify?username=mst3k%40virginia.edu&redirectTo=%2Fprofile",
     });
     expect(auth.setSession).not.toHaveBeenCalled();
     expect(event.cookies.set).not.toHaveBeenCalled();

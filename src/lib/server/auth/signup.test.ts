@@ -20,6 +20,7 @@ function submit(fields: Record<string, string>) {
                 ...fields,
             }),
         }),
+        url: new URL("http://localhost/auth/signup?redirectTo=/CS/2100"),
         setHeaders: vi.fn(),
     };
     return actions.default(
@@ -78,7 +79,8 @@ describe("signing up", () => {
             }),
         ).rejects.toMatchObject({
             status: 303,
-            location: "/auth/verify?username=MST3K%40virginia.edu",
+            location:
+                "/auth/verify?username=MST3K%40virginia.edu&redirectTo=%2FCS%2F2100",
         });
         expect(signUp.mock.calls).toEqual([
             ["MST3K@virginia.edu", "Test1234!"],

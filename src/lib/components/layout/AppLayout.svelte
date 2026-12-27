@@ -18,6 +18,7 @@
         me = ANONYMOUS_ME,
         mode = "courses",
         currentRoute = undefined,
+        signInHref = undefined,
         showSearch = true,
         searchQuery = "",
         showAd = false,
@@ -35,6 +36,7 @@
         me?: MePersonalization;
         mode?: "courses" | "clubs";
         currentRoute?: string;
+        signInHref?: string;
         showSearch?: boolean;
         searchQuery?: string;
         showAd?: boolean;
@@ -52,7 +54,14 @@
 </script>
 
 <div class="flex min-h-screen flex-col bg-bg">
-    <AppHeader {currentRoute} {showSearch} {searchQuery} {mode} {me} />
+    <AppHeader
+        {currentRoute}
+        {signInHref}
+        {showSearch}
+        {searchQuery}
+        {mode}
+        {me}
+    />
 
     {#if messages.length > 0}
         <div

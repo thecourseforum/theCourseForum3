@@ -1,8 +1,10 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
+    import { page } from "$app/state";
     import Alert from "$lib/components/ui/Alert.svelte";
     import AuthCard from "$lib/components/auth/AuthCard.svelte";
     import FormField from "$lib/components/ui/forms/FormField.svelte";
+    import { withReturnPath } from "$lib/utils/return-path";
 
     let { form } = $props();
 
@@ -24,7 +26,12 @@
     {/snippet}
 
     {#if step === "request"}
-        <form method="POST" action="?/request" use:enhance class="space-y-4">
+        <form
+            method="POST"
+            action={withReturnPath("?/request", page.url)}
+            use:enhance
+            class="space-y-4"
+        >
             <FormField
                 id="email"
                 label="Email"
@@ -45,7 +52,12 @@
             </button>
         </form>
     {:else}
-        <form method="POST" action="?/confirm" use:enhance class="space-y-4">
+        <form
+            method="POST"
+            action={withReturnPath("?/confirm", page.url)}
+            use:enhance
+            class="space-y-4"
+        >
             <input type="hidden" name="email" value={form?.email ?? ""} />
 
             <FormField
@@ -83,7 +95,7 @@
     {#snippet footer()}
         <p class="text-center">
             <a
-                href="/auth/login"
+                href={withReturnPath("/auth/login", page.url)}
                 class="font-medium text-primary hover:underline"
             >
                 Back to sign in
