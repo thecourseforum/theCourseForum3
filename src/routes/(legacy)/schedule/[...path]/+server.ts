@@ -1,0 +1,8 @@
+import { redirect } from "@sveltejs/kit";
+import type { RequestHandler } from "./$types";
+
+export const trailingSlash = "ignore";
+
+export const GET: RequestHandler = () => {
+    redirect(301, "/browse");
+};
