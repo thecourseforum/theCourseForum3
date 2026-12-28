@@ -28,26 +28,29 @@ echo "DUMP_PATH:    $DUMP_PATH"
 echo ""
 
 # Step 1: Apply 0000_old_schema.sql (creates the old Django schema structure)
-echo "[1/4] Applying 0000_old_schema.sql (old Django schema)..."
+echo "[1/6] Applying 0000_old_schema.sql (old Django schema)..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0000_old_schema.sql" --quiet
 echo "      Done."
 
 # Step 2: Load data from the dump (data-only, no ownership, triggers disabled)
-echo "[2/4] Loading data from dump (pg_restore --data-only)..."
+echo "[2/6] Loading data from dump (pg_restore --data-only)..."
 pg_restore --data-only --no-owner --disable-triggers -d "$DATABASE_URL" "$DUMP_PATH"
 echo "      Done."
 
 # Step 3: Apply transformation migrations (drop infra, rename tables, idiomatic cleanup)
-echo "[3/5] Applying 0001_drop_django_infra.sql..."
+echo "[3/6] Applying 0001_drop_django_infra.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0001_drop_django_infra.sql" --quiet
 echo "      Done."
 
-echo "[4/5] Applying 0002_rename_tables.sql..."
+echo "[4/6] Applying 0002_rename_tables.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0002_rename_tables.sql" --quiet
 echo "      Done."
 
-echo "[5/5] Applying 0003_idiomatic_cleanup.sql..."
+echo "[5/6] Applying 0003_idiomatic_cleanup.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0003_idiomatic_cleanup.sql" --quiet
+
+echo "[6/6] Applying 0004_review_edits.sql..."
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$DRIZZLE_DIR/0004_review_edits.sql" --quiet
 echo "      Done."
 
 # Step 6: Record migrations in drizzle's journal table so drizzle-kit knows they're applied
@@ -64,7 +67,8 @@ INSERT INTO "__drizzle_migrations" (hash, created_at) VALUES
     ('0000_old_schema', extract(epoch from now()) * 1000),
     ('0001_drop_django_infra', extract(epoch from now()) * 1000),
     ('0002_rename_tables', extract(epoch from now()) * 1000),
-    ('0003_idiomatic_cleanup', extract(epoch from now()) * 1000);
+    ('0003_idiomatic_cleanup', extract(epoch from now()) * 1000),
+    ('0004_review_edits', extract(epoch from now()) * 1000);
 SQL
 echo "      Done."
 

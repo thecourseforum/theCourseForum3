@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { page } from "$app/state";
     import PageContainer from "$lib/components/layout/PageContainer.svelte";
     import Card from "$lib/components/ui/Card.svelte";
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
@@ -365,6 +366,9 @@
             <div class="flex flex-col gap-4">
                 {#each data.reviews as review (review.id)}
                     <ReviewCard
+                        returnUrl={page.url.pathname +
+                            page.url.search +
+                            "#reviews"}
                         {review}
                         userVote={me.votes[review.id] ?? 0}
                         isOwned={me.ownedReviewIds.has(review.id)}

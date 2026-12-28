@@ -22,6 +22,7 @@
                 authorName: "",
                 semester: r.semesterLabel,
                 createdAt: r.created,
+                editedAt: r.editedAt,
                 text: r.text || null,
                 instructor: r.instructorRating,
                 difficulty: r.difficulty,

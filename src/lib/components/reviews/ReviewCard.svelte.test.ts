@@ -209,6 +209,9 @@ describe("ReviewCard", () => {
             onDelete,
         });
 
+        await expect
+            .element(page.getByRole("link", { name: "Edit review" }))
+            .toBeInTheDocument();
         const deleteBtn = page.getByRole("button", {
             name: "Delete review",
         });
@@ -225,6 +228,9 @@ describe("ReviewCard", () => {
             'button[aria-label="Delete review"]',
         );
         expect(deleteBtn).toBeNull();
+        expect(
+            screen.container.querySelector('a[aria-label="Edit review"]'),
+        ).toBeNull();
     });
 
     it("renders vote buttons with correct sum and userVote=1 (personalized upvote)", async () => {

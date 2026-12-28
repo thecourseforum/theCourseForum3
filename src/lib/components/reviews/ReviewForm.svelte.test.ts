@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 import ReviewForm from "./ReviewForm.svelte";
@@ -183,4 +183,63 @@ describe("ReviewForm", () => {
             )
             .toBeInTheDocument();
     });
+});
+
+it("prefills an edit, locks only the course, and submits only editable fields", async () => {
+    const semester = { id: "2", label: "Spring 2025" };
+    const review = {
+        text: "I enjoyed this class. ".repeat(12).trim(),
+        instructorRating: 4,
+        difficulty: 2,
+        enjoyability: 5,
+        recommendability: 4,
+        amountReading: 1,
+        amountWriting: 0,
+        amountHomework: 3,
+        amountGroup: 2,
+    };
+    const submit = vi.fn();
+    const screen = await render(ReviewForm, {
+        mode: "course",
+        ...baseUrls,
+        initialCourse: mockCourse,
+        initialInstructor: { id: "8", name: "A. Smith" },
+        initialSemester: semester,
+        edit: {
+            review,
+            semesters: [
+                {
+                    ...semester,
+                    instructors: [
+                        { id: "8", name: "A. Smith" },
+                        { id: "9", name: "B. Jones" },
+                    ],
+                },
+            ],
+            returnUrl: "/profile/reviews",
+        },
+        onSubmit: submit,
+    });
+    expect(screen.container.querySelector("textarea")?.value).toBe(review.text);
+    expect(
+        screen.container.querySelector('[aria-label="Search for a course"]'),
+    ).toBeNull();
+    expect(screen.container.querySelector("a")?.getAttribute("href")).toBe(
+        "/profile/reviews",
+    );
+    const instructor = screen.container.querySelector<HTMLSelectElement>(
+        "#logistics-instructor",
+    )!;
+    expect(instructor.value).toBe("8");
+    instructor.value = "9";
+    instructor.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(submit).not.toHaveBeenCalled();
+    await page.getByRole("button", { name: "Save Changes" }).click();
+    expect(Object.fromEntries(submit.mock.calls[0][0])).toEqual(
+        Object.fromEntries(
+            Object.entries({ ...review, semesterId: 2, instructorId: 9 }).map(
+                ([k, v]) => [k, String(v)],
+            ),
+        ),
+    );
 });

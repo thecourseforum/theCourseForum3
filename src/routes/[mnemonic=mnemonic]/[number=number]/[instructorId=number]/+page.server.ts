@@ -118,6 +118,7 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
             authorName: "Anonymous",
             semester: r.semesterLabel,
             createdAt: r.created,
+            editedAt: r.editedAt,
             text: r.text || null,
             instructor: r.instructorRating,
             difficulty: r.difficulty,

@@ -6,11 +6,16 @@ import { describe, it, expect, afterAll } from "vitest";
 import {
     createReview,
     checkDuplicateReview,
+    getReviewForEdit,
+    updateReview,
     deleteReview,
     upsertVote,
     clearVote,
 } from "./mutations";
-import { getReviewsForCourseInstructor } from "./reviews";
+import {
+    getReviewsForCourseInstructor,
+    getCourseInstructorReviewStats,
+} from "./reviews";
 import { client, db } from "../test-client";
 import { sql } from "drizzle-orm";
 
@@ -293,4 +298,116 @@ describe("deleteReview", () => {
         const result = await deleteReview(99999, testIds.userId);
         expect(result).toBeNull();
     });
+});
+
+it("only edits visible reviews owned by the author and retains votes and dates", async () => {
+    const ids = await getTestIds();
+    const [author] = await db.execute<{ id: number }>(sql`
+        SELECT id FROM users u WHERE NOT EXISTS (
+            SELECT FROM review WHERE user_id = u.id AND course_id = ${ids.courseId}
+        ) LIMIT 1
+    `);
+    ids.userId = author.id;
+    const input = {
+        ...ids,
+        text: "A useful class. ".repeat(20),
+        instructorRating: 2,
+        difficulty: 4,
+        enjoyability: 3,
+        recommendability: 4,
+        amountReading: 1,
+        amountWriting: 2,
+        amountGroup: 0,
+        amountHomework: 1,
+        hoursPerWeek: 4,
+    };
+    const { id } = await createReview(input);
+    try {
+        const [other] = await db.execute<{ id: number }>(
+            sql`SELECT id FROM users WHERE id != ${ids.userId} LIMIT 1`,
+        );
+        await upsertVote(id, other.id, 1);
+        const stats = () =>
+            getCourseInstructorReviewStats(ids.courseId, ids.instructorId);
+        const list = async () =>
+            (
+                await getReviewsForCourseInstructor(
+                    ids.courseId,
+                    ids.instructorId,
+                )
+            ).find((r) => r.id === id);
+        const before = await list();
+        const avg = (await stats()).ratingAverages.instructor;
+        expect(await getReviewForEdit(id, other.id)).toBeNull();
+        expect((await getReviewForEdit(id, ids.userId))?.review.text).toBe(
+            input.text,
+        );
+        const changes = {
+            ...input,
+            text: "Updated review. ".repeat(20),
+            instructorRating: 5,
+            amountReading: 4,
+        };
+        expect(await updateReview(id, other.id, changes)).toBeNull();
+        expect(
+            await updateReview(id, ids.userId, { ...changes, semesterId: -1 }),
+        ).toBeNull();
+        expect(await updateReview(id, ids.userId, changes)).toMatchObject({
+            courseId: ids.courseId,
+            instructorId: ids.instructorId,
+        });
+        expect(await list()).toMatchObject({
+            id,
+            created: before!.created,
+            sumVotes: 1,
+            text: changes.text,
+            hoursPerWeek: 7,
+            editedAt: expect.anything(),
+        });
+        expect((await stats()).ratingAverages.instructor).toBeGreaterThan(avg!);
+        const edit = await getReviewForEdit(id, ids.userId);
+        const term = edit!.semesters.find((t) =>
+            t.instructors.some((i) => Number(i.id) !== ids.instructorId),
+        )!;
+        const next = term.instructors.find(
+            (i) => Number(i.id) !== ids.instructorId,
+        )!;
+        const move = {
+            ...changes,
+            semesterId: Number(term.id),
+            instructorId: Number(next.id),
+        };
+        expect(
+            await updateReview(id, ids.userId, { ...move, instructorId: -1 }),
+        ).toBeNull();
+        const existing = await createReview(move);
+        try {
+            expect(await updateReview(id, ids.userId, move)).toBe("duplicate");
+        } finally {
+            await deleteReview(existing.id, ids.userId);
+        }
+        expect(await updateReview(id, ids.userId, move)).toMatchObject({
+            previousInstructorId: ids.instructorId,
+            instructorId: move.instructorId,
+            courseId: ids.courseId,
+        });
+        expect(await list()).toBeUndefined();
+        expect(
+            await getReviewsForCourseInstructor(
+                ids.courseId,
+                move.instructorId,
+            ),
+        ).toContainEqual(
+            expect.objectContaining({
+                id,
+                sumVotes: 1,
+                created: before!.created,
+            }),
+        );
+        await db.execute(sql`UPDATE review SET hidden=true WHERE id=${id}`);
+        expect(await getReviewForEdit(id, ids.userId)).toBeNull();
+        expect(await updateReview(id, ids.userId, input)).toBeNull();
+    } finally {
+        await deleteReview(id, ids.userId);
+    }
 });
