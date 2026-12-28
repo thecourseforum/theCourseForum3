@@ -19,9 +19,15 @@
         ownedReviewIds: new SvelteSet(),
     });
 
+    let hydration = Promise.resolve();
+
     const meContext: MeContext = {
         me,
-        refresh: hydrateMe,
+        refresh() {
+            hydration = hydrateMe();
+            return hydration;
+        },
+        ready: () => hydration,
         clear() {
             me.isAuthenticated = false;
             me.user = null;

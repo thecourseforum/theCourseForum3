@@ -6,6 +6,7 @@ import {
     parseUvaEmail,
     UVA_EMAIL_REQUIRED_MESSAGE,
 } from "$lib/server/auth/email";
+import { localRedirectPath } from "$lib/server/auth/redirect";
 
 export const load: PageServerLoad = async ({ setHeaders }) => {
     setPrivateNoStore(setHeaders);
@@ -53,7 +54,6 @@ export const actions: Actions = {
 
         setSession(cookies, result.tokens);
 
-        const redirectTo = url.searchParams.get("redirectTo") ?? "/";
-        redirect(303, redirectTo);
+        redirect(303, localRedirectPath(url.searchParams.get("redirectTo")));
     },
 };

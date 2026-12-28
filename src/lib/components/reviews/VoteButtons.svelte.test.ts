@@ -128,6 +128,17 @@ describe("VoteButtons", () => {
         expect(onVote).toHaveBeenCalledWith("r-click2", "downvote");
     });
 
+    it("disables both buttons when there is no vote handler", async () => {
+        await render(VoteButtons, { reviewId: "r-static", sumVotes: 4 });
+
+        await expect
+            .element(page.getByRole("button", { name: "Upvote review" }))
+            .toBeDisabled();
+        await expect
+            .element(page.getByRole("button", { name: "Downvote review" }))
+            .toBeDisabled();
+    });
+
     it("uses singular 'vote' label when sumVotes is 1", async () => {
         const screen = await render(VoteButtons, {
             reviewId: "r-singular",

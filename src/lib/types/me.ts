@@ -16,6 +16,7 @@ export interface MePersonalization {
 export interface MeContext {
     me: MePersonalization;
     refresh: () => Promise<void>;
+    ready: () => Promise<void>;
     clear: () => void;
     setVote: (reviewId: string, vote: -1 | 0 | 1) => void;
     setOwned: (reviewId: string, owned: boolean) => void;

@@ -32,13 +32,14 @@
 >
     <button
         type="button"
-        class="inline-flex items-center justify-center gap-1 h-8 rounded px-2 transition-colors duration-150
+        class="inline-flex items-center justify-center gap-1 h-8 rounded px-2 transition-colors duration-150 disabled:pointer-events-none
             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
             {isUpvoted
             ? 'text-[var(--success)] bg-green-500/10'
             : 'text-[var(--fg-muted)] hover:text-[var(--success)] hover:bg-[var(--bg-muted)]'}"
         aria-label="Upvote review"
         aria-pressed={isUpvoted}
+        disabled={!onVote}
         onclick={handleUpvote}
     >
         <Icon name="ChevronUp" size="sm" ariaHidden={true} />
@@ -57,13 +58,14 @@
 
     <button
         type="button"
-        class="inline-flex items-center justify-center h-8 w-8 rounded transition-colors duration-150
+        class="inline-flex items-center justify-center h-8 w-8 rounded transition-colors duration-150 disabled:pointer-events-none
             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
             {isDownvoted
             ? 'text-[var(--danger)] bg-red-500/10'
             : 'text-[var(--fg-muted)] hover:text-[var(--danger)] hover:bg-[var(--bg-muted)]'}"
         aria-label="Downvote review"
         aria-pressed={isDownvoted}
+        disabled={!onVote}
         onclick={handleDownvote}
     >
         <Icon name="ChevronDown" size="sm" ariaHidden={true} />

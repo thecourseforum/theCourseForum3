@@ -1,10 +1,21 @@
 <script lang="ts">
+    import { getContext } from "svelte";
+    import type { SubmitFunction } from "@sveltejs/kit";
     import { enhance } from "$app/forms";
     import Alert from "$lib/components/ui/Alert.svelte";
     import AuthCard from "$lib/components/auth/AuthCard.svelte";
     import FormField from "$lib/components/ui/forms/FormField.svelte";
+    import { ME_CONTEXT, type MeContext } from "$lib/types/me";
 
     let { form } = $props();
+    const { refresh } = getContext<MeContext>(ME_CONTEXT);
+
+    const handleLogin: SubmitFunction =
+        () =>
+        async ({ result, update }) => {
+            if (result.type === "redirect") await refresh();
+            await update();
+        };
 
     const inputClass =
         "bg-[var(--bg)] text-[var(--fg)] placeholder:text-[var(--fg-subtle)]";
@@ -17,7 +28,7 @@
         {/if}
     {/snippet}
 
-    <form method="POST" use:enhance class="space-y-4">
+    <form method="POST" use:enhance={handleLogin} class="space-y-4">
         <FormField
             id="email"
             label="Email"

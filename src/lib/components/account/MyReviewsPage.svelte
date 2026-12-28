@@ -49,10 +49,6 @@
         onPageChange?.(page);
     }
 
-    function handleVote(id: string, action: "upvote" | "downvote") {
-        onVote?.(id, action);
-    }
-
     function handleDelete(id: string) {
         onDelete?.(id);
     }
@@ -139,7 +135,7 @@
                         }}
                         isOwned={me.ownedReviewIds.has(review.id)}
                         userVote={me.votes[review.id] ?? 0}
-                        onVote={handleVote}
+                        {onVote}
                         onDelete={handleDelete}
                     />
                 {/each}
