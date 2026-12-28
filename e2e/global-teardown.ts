@@ -1,8 +1,5 @@
 /**
- * Playwright globalTeardown — stops the ephemeral test database container.
- *
- * The container is lightweight and can also be left running for rapid
- * re-runs during development. This teardown ensures a clean state in CI.
+ * Playwright globalTeardown — removes the disposable test database container.
  */
 
 import { execSync } from "node:child_process";

@@ -47,7 +47,7 @@ export default defineConfig({
             HOST: "0.0.0.0",
             NODE_ENV: "production",
             // Always use the test DB — override any DATABASE_URL from devshell
-            DATABASE_URL: "postgres://tcf:tcf@localhost:55444/tcf_test",
+            DATABASE_URL: `postgres://tcf:tcf@127.0.0.1:${process.env.TEST_PG_PORT || "55444"}/tcf_test`,
             // Auth env — dummy values so the app boots without real Cognito.
             COGNITO_USER_POOL_ID: "us-east-1_LOCAL",
             COGNITO_CLIENT_ID: "local-client-id",

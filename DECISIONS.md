@@ -137,7 +137,7 @@ Specs (e2e/): home, browse→subject→course→course-instructor, search, **don
 `Cache-Control: public, s-maxage=604800, swr` + `Cache-Tag: course:1, subdept:CS, dept:1` + `xkey`; `/api/me` unauth = `private, no-store`
 anonymous JSON), auth (native login form + validation). **19 pass, 2 skip** (live-login + review-flow gated on cognito-local,
 which target A omits — run under compose/target B to exercise them). Not in default `pnpm test` (needs docker).
-**(P1)** playwright.config DATABASE_URL hardcoded to the test DB (port 55444) to avoid leaking the devshell's default (5432) into e2e.
+**(P1)** Playwright sets `DATABASE_URL` to the test database (`TEST_PG_PORT`, default 55444), not the devshell's database.
 
 ### D11 — Parity pass with tcf2 (owner-requested 2026-06-18)
 
