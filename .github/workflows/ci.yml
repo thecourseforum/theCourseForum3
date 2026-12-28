@@ -81,7 +81,7 @@ jobs:
               run: pnpm db:seed
 
             - name: Load integration test fixtures
-              run: node --experimental-strip-types scripts/seed-test-recency.ts
+              run: node --experimental-strip-types tests/fixtures/recency.ts
 
             - name: Run integration tests
               run: pnpm test:integration

@@ -38,7 +38,7 @@ done
 
 pnpm db:migrate
 pnpm db:seed
-node --experimental-strip-types scripts/seed-test-recency.ts
+node --experimental-strip-types tests/fixtures/recency.ts
 
 trap - EXIT
 printf '\n[test-db] Ready. Export this in your shell:\nexport DATABASE_URL="%s"\n' "$DATABASE_URL"
