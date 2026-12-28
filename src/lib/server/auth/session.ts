@@ -11,7 +11,7 @@
  * On each request, hooks call getSessionUser():
  *   1. Read id_token cookie → verify → extract claims.
  *   2. If expired but refresh_token present → refresh tokens → re-set cookies.
- *   3. Look up (or upsert) the users row by email/computingId.
+ *   3. Look up the users row by email/computingId.
  *   4. Return AppUser or null.
  */
 import type { Cookies } from "@sveltejs/kit";
@@ -159,8 +159,7 @@ export async function getSessionUser(
         return null;
     }
 
-    // Sync/upsert user from claims to local DB
-    const user = await syncUserFromClaims(claims);
+    const user = await syncUserFromClaims(claims, { createMissing: false });
     if (!user) clearSession(cookies);
     return user;
 }
@@ -174,6 +173,7 @@ export async function getSessionUser(
  */
 export async function syncUserFromClaims(
     claims: CognitoIdTokenPayload,
+    { createMissing = true }: { createMissing?: boolean } = {},
 ): Promise<AppUser | null> {
     // cognito-local may encode the claim as the string "true"
     if (String(claims.email_verified) !== "true") return null;
@@ -209,6 +209,8 @@ export async function syncUserFromClaims(
             computingId: user.computingId,
         };
     }
+
+    if (!createMissing) return null;
 
     // Create new user row
     const newUser = await createUser({
