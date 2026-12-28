@@ -99,6 +99,13 @@
     }
 </script>
 
-<AppLayout {currentRoute} {me}>
+<AppLayout
+    {currentRoute}
+    showSearch={currentRoute !== "/"}
+    searchQuery={currentRoute === "/search"
+        ? (page.url.searchParams.get("q") ?? "")
+        : ""}
+    {me}
+>
     {@render children()}
 </AppLayout>
