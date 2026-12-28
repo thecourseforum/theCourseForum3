@@ -3,7 +3,18 @@
  */
 import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { db } from "../index";
-import { users } from "../schema";
+import {
+    answers,
+    questions,
+    reviews,
+    savedCourses,
+    scheduleBookmarks,
+    schedules,
+    users,
+    voteAnswers,
+    voteQuestions,
+    votes,
+} from "../schema";
 import type { ReviewWriteContext } from "$lib/server/cache/tags";
 
 export type UserRow = typeof users.$inferSelect;
@@ -12,7 +23,10 @@ export type NewUser = Pick<
     "email" | "computingId" | "firstName" | "lastName"
 >;
 export type UserUpdate = Partial<
-    Pick<UserRow, "email" | "firstName" | "lastName" | "lastLogin">
+    Pick<
+        UserRow,
+        "email" | "firstName" | "lastName" | "lastLogin" | "cognitoSub"
+    >
 >;
 
 /** Find the user with this computing ID, or null if there is none. */
@@ -22,7 +36,18 @@ export async function findUserByComputingId(
     const [user] = await db
         .select()
         .from(users)
-        .where(eq(users.computingId, computingId))
+        .where(and(eq(users.computingId, computingId), isNull(users.deletedAt)))
+        .limit(1);
+    return user ?? null;
+}
+
+export async function findUserByCognitoSub(
+    cognitoSub: string,
+): Promise<UserRow | null> {
+    const [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.cognitoSub, cognitoSub))
         .limit(1);
     return user ?? null;
 }
@@ -31,12 +56,32 @@ export async function findUserByComputingId(
 export async function updateUser(
     id: number,
     updates: UserUpdate,
-): Promise<void> {
-    await db.update(users).set(updates).where(eq(users.id, id));
+    expectedSub?: string,
+): Promise<boolean> {
+    const updated = await db
+        .update(users)
+        .set(updates)
+        .where(
+            and(
+                eq(users.id, id),
+                eq(users.isActive, true),
+                isNull(users.deletedAt),
+                expectedSub === undefined
+                    ? undefined
+                    : or(
+                          isNull(users.cognitoSub),
+                          eq(users.cognitoSub, expectedSub),
+                      ),
+            ),
+        )
+        .returning({ id: users.id });
+    return updated.length > 0;
 }
 
 /** Insert a user and return the new row, or null if nothing was inserted. */
-export async function createUser(values: NewUser): Promise<UserRow | null> {
+export async function createUser(
+    values: NewUser & { cognitoSub?: string },
+): Promise<UserRow | null> {
     const [user] = await db
         .insert(users)
         .values({ ...newUserRow(values), lastLogin: new Date().toISOString() })
@@ -50,6 +95,7 @@ export async function saveSignup(values: NewUser): Promise<void> {
         .values(newUserRow(values))
         .onConflictDoUpdate({
             target: users.computingId,
+            targetWhere: isNull(users.deletedAt),
             set: { firstName: values.firstName, lastName: values.lastName },
             setWhere: or(
                 isNull(users.lastLogin),
@@ -70,15 +116,25 @@ function newUserRow(values: NewUser): typeof users.$inferInsert {
     };
 }
 
-export async function deleteUser(
-    id: number,
-    beforeCommit?: () => Promise<void>,
-): Promise<ReviewWriteContext[]> {
+const USER_CONTENT = [
+    reviews,
+    votes,
+    savedCourses,
+    questions,
+    answers,
+    voteQuestions,
+    voteAnswers,
+    schedules,
+];
+
+export async function deleteUser(id: number): Promise<ReviewWriteContext[]> {
     return db.transaction(async (tx) => {
-        await tx.execute(sql`SELECT 1 FROM users WHERE id = ${id} FOR UPDATE`);
-        await tx.execute(
-            sql`SELECT 1 FROM review WHERE user_id = ${id} FOR UPDATE`,
-        );
+        const [user] = await tx
+            .select({ id: users.id })
+            .from(users)
+            .where(and(eq(users.id, id), isNull(users.deletedAt)))
+            .for("update");
+        if (!user) return [];
 
         const affected = await tx.execute<{
             course_id: number;
@@ -93,50 +149,27 @@ export async function deleteUser(
             FROM review r
             JOIN course c ON c.id = r.course_id
             JOIN subdepartment sd ON sd.id = c.subdepartment_id
-            WHERE r.user_id = ${id}
-               OR r.id IN (SELECT review_id FROM vote WHERE user_id = ${id})
+            WHERE r.deleted_at IS NULL
+              AND (r.user_id = ${id}
+               OR r.id IN (SELECT review_id FROM vote WHERE user_id = ${id}))
             ORDER BY own DESC
         `);
 
-        const ownQuestions = sql`(SELECT id FROM question WHERE user_id = ${id})`;
-        const ownSchedules = sql`(SELECT id FROM schedule WHERE user_id = ${id})`;
-
-        await tx.execute(sql`
-            DELETE FROM vote_answer
-            WHERE user_id = ${id}
-               OR answer_id IN (
-                   SELECT id FROM answer
-                   WHERE user_id = ${id} OR question_id IN ${ownQuestions}
-               )
-        `);
-        await tx.execute(sql`
-            DELETE FROM answer
-            WHERE user_id = ${id} OR question_id IN ${ownQuestions}
-        `);
-        await tx.execute(sql`
-            DELETE FROM vote_question
-            WHERE user_id = ${id} OR question_id IN ${ownQuestions}
-        `);
-        await tx.execute(sql`DELETE FROM question WHERE user_id = ${id}`);
-
-        await tx.execute(sql`
-            DELETE FROM schedule_bookmark
-            WHERE viewer_id = ${id} OR schedule_id IN ${ownSchedules}
-        `);
-        await tx.execute(
-            sql`DELETE FROM scheduled_course WHERE schedule_id IN ${ownSchedules}`,
-        );
-        await tx.execute(sql`DELETE FROM schedule WHERE user_id = ${id}`);
-        await tx.execute(sql`DELETE FROM saved_course WHERE user_id = ${id}`);
-
-        await tx.execute(sql`
-            DELETE FROM vote
-            WHERE user_id = ${id}
-               OR review_id IN (SELECT id FROM review WHERE user_id = ${id})
-        `);
-        await tx.execute(sql`DELETE FROM review WHERE user_id = ${id}`);
-        await tx.delete(users).where(eq(users.id, id));
-        await beforeCommit?.();
+        const deletedAt = sql`now()`;
+        for (const table of USER_CONTENT) {
+            await tx
+                .update(table)
+                .set({ deletedAt })
+                .where(eq(table.userId, id));
+        }
+        await tx
+            .update(scheduleBookmarks)
+            .set({ deletedAt })
+            .where(eq(scheduleBookmarks.viewerId, id));
+        await tx
+            .update(users)
+            .set({ deletedAt, loginDeletionPending: true })
+            .where(eq(users.id, id));
 
         return affected.map((row) => ({
             courseId: row.course_id,
@@ -146,4 +179,11 @@ export async function deleteUser(
             userId: String(row.user_id),
         }));
     });
+}
+
+export async function markLoginDeleted(id: number): Promise<void> {
+    await db
+        .update(users)
+        .set({ loginDeletionPending: false })
+        .where(eq(users.id, id));
 }

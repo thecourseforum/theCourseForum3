@@ -59,10 +59,10 @@ export async function getReviewsForCourseInstructor(
             r.user_id
         FROM review r
         JOIN semester sem ON sem.id = r.semester_id
-        LEFT JOIN vote v ON v.review_id = r.id
+        LEFT JOIN vote v ON v.review_id = r.id AND v.deleted_at IS NULL
         WHERE r.course_id = ${courseId}
           AND r.instructor_id = ${instructorId}
-          AND r.hidden = false
+          AND r.hidden = false AND r.deleted_at IS NULL
           AND r.text != ''
         GROUP BY r.id, sem.season, sem.year
     `;
@@ -176,7 +176,7 @@ export async function getCourseInstructorReviewStats(
         FROM review
         WHERE course_id = ${courseId}
           AND instructor_id = ${instructorId}
-          AND hidden = false
+          AND hidden = false AND deleted_at IS NULL
     `);
 
     const average = (value: string | null | undefined) =>
@@ -228,7 +228,7 @@ export async function getPaginatedReviewsForCourseInstructor(
         FROM review
         WHERE course_id = ${courseId}
           AND instructor_id = ${instructorId}
-          AND hidden = false
+          AND hidden = false AND deleted_at IS NULL
           AND text != ''
     `);
     const total = parseInt(countRow?.cnt ?? "0", 10);
@@ -254,10 +254,10 @@ export async function getPaginatedReviewsForCourseInstructor(
             r.user_id
         FROM review r
         JOIN semester sem ON sem.id = r.semester_id
-        LEFT JOIN vote v ON v.review_id = r.id
+        LEFT JOIN vote v ON v.review_id = r.id AND v.deleted_at IS NULL
         WHERE r.course_id = ${courseId}
           AND r.instructor_id = ${instructorId}
-          AND r.hidden = false
+          AND r.hidden = false AND r.deleted_at IS NULL
           AND r.text != ''
         GROUP BY r.id, sem.season, sem.year
     `;
@@ -396,12 +396,12 @@ export async function getReviewsByUser(
         SELECT
             COUNT(*)::text AS total_reviews,
             COALESCE(
-                (SELECT SUM(v.value) FROM vote v JOIN review r2 ON r2.id = v.review_id WHERE r2.user_id = ${userId} AND v.value = 1),
+                (SELECT SUM(v.value) FROM vote v JOIN review r2 ON r2.id = v.review_id WHERE r2.user_id = ${userId} AND v.value = 1 AND v.deleted_at IS NULL AND r2.deleted_at IS NULL),
                 0
             )::text AS total_upvotes,
             AVG((r.instructor_rating + r.enjoyability + r.recommendability) / 3.0)::text AS avg_rating
         FROM review r
-        WHERE r.user_id = ${userId} AND r.hidden = false
+        WHERE r.user_id = ${userId} AND r.hidden = false AND r.deleted_at IS NULL
     `);
 
     const totalReviews = parseInt(stats?.total_reviews ?? "0", 10);
@@ -457,8 +457,8 @@ export async function getReviewsByUser(
         JOIN course c ON c.id = r.course_id
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
         JOIN instructor i ON i.id = r.instructor_id
-        LEFT JOIN vote v ON v.review_id = r.id
-        WHERE r.user_id = ${userId} AND r.hidden = false
+        LEFT JOIN vote v ON v.review_id = r.id AND v.deleted_at IS NULL
+        WHERE r.user_id = ${userId} AND r.hidden = false AND r.deleted_at IS NULL
         GROUP BY r.id, sem.season, sem.year, c.id, sd.mnemonic, c.number, c.title, i.id, i.full_name
         ORDER BY r.created DESC
         LIMIT ${pageSize} OFFSET ${offset}

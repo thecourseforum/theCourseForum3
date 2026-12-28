@@ -46,8 +46,9 @@
             </svg>
         </div>
         <p class="text-sm text-fg-muted">
-            <strong>This action cannot be undone.</strong> All of your reviews and
-            data will be permanently deleted.
+            <strong>This action cannot be undone.</strong> Your account and everything
+            you posted will be hidden, and you won't be able to use the account again.
+            We keep the records permanently.
         </p>
         <p class="mt-2 text-sm text-fg-muted">
             Are you sure you want to delete your profile?

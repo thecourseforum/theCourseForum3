@@ -70,6 +70,7 @@ export default defineConfig({
                     environment: "node",
                     include: ["src/lib/server/db/**/*.integration.test.ts"],
                     globalSetup: ["src/lib/server/db/integration.setup.ts"],
+                    fileParallelism: false,
                 },
             },
         ],

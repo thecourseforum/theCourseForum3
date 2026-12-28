@@ -1,13 +1,13 @@
-import { error, redirect, fail } from "@sveltejs/kit";
-import { eq } from "drizzle-orm";
+import { redirect, fail } from "@sveltejs/kit";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import type { PageServerLoad, Actions } from "./$types";
 import {
-    purgeTags,
+    purgeTagsWithRetry,
     setPrivateNoStore,
     tagsForReviewWrite,
 } from "$lib/server/cache";
-import { clearSession, deleteLogin } from "$lib/server/auth";
+import { clearSession, finishAccountDeletion } from "$lib/server/auth";
 import { db } from "$lib/server/db";
 import { deleteUser } from "$lib/server/db/queries/users";
 import { users } from "$lib/server/db/schema";
@@ -15,8 +15,6 @@ import { users } from "$lib/server/db/schema";
 // =============================================================================
 // Validation
 // =============================================================================
-
-const PURGE_BATCH_SIZE = 100;
 
 const profileSchema = z.object({
     firstName: z
@@ -120,7 +118,10 @@ export const actions: Actions = {
                 graduationYear === "" ? null : Number(graduationYear),
         };
 
-        await db.update(users).set(changes).where(eq(users.id, locals.user.id));
+        await db
+            .update(users)
+            .set(changes)
+            .where(and(eq(users.id, locals.user.id), isNull(users.deletedAt)));
 
         locals.user = { ...locals.user, ...changes };
 
@@ -144,28 +145,19 @@ export const actions: Actions = {
 
         setPrivateNoStore(setHeaders);
 
-        const accessToken = cookies.get("tcf_access_token");
-        const affectedReviews = await deleteUser(locals.user.id, async () => {
-            const result = accessToken
-                ? await deleteLogin(accessToken)
-                : undefined;
-            if (result?.ok || result?.code === "USER_NOT_FOUND") return;
-
+        const userId = locals.user.id;
+        const affectedReviews = await deleteUser(userId);
+        const [loginDeleted, purged] = await Promise.all([
+            finishAccountDeletion(userId, cookies.get("tcf_access_token")),
+            purgeTagsWithRetry(affectedReviews.flatMap(tagsForReviewWrite)),
+        ]);
+        if (!purged) {
             console.error(
-                "[profile] Cognito login not deleted:",
-                result?.code ?? "no access token",
+                "[profile] cached pages of a deleted account were not purged",
             );
-            error(
-                502,
-                "We couldn't delete your account, so nothing was removed. Please try again.",
-            );
-        });
-        const tags = [...new Set(affectedReviews.flatMap(tagsForReviewWrite))];
-        for (let i = 0; i < tags.length; i += PURGE_BATCH_SIZE) {
-            await purgeTags(tags.slice(i, i + PURGE_BATCH_SIZE));
         }
 
         clearSession(cookies);
-        redirect(303, "/");
+        redirect(303, loginDeleted ? "/" : "/auth/login?finishDeletion");
     },
 };

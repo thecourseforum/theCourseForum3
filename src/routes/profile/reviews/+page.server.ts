@@ -4,7 +4,7 @@ import { setPrivateNoStore } from "$lib/server/cache";
 import { getReviewsByUser } from "$lib/server/db/queries";
 import { db } from "$lib/server/db";
 import { reviews } from "$lib/server/db/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and, isNull } from "drizzle-orm";
 import { withReturnPath } from "$lib/utils/return-path";
 
 /**
@@ -68,6 +68,7 @@ export const actions: Actions = {
                 and(
                     eq(reviews.id, reviewId),
                     eq(reviews.userId, locals.user.id),
+                    isNull(reviews.deletedAt),
                 ),
             );
 

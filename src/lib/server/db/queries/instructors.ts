@@ -80,7 +80,7 @@ export async function getInstructorById(
             AVG(r.difficulty) AS avg_difficulty,
             COUNT(*)::text AS total_reviews
         FROM review r
-        WHERE r.instructor_id = ${id} AND r.hidden = false
+        WHERE r.instructor_id = ${id} AND r.hidden = false AND r.deleted_at IS NULL
     `);
 
     const [overallGpa] = await db.execute<{
@@ -175,12 +175,12 @@ export async function getInstructorById(
             (
                 SELECT AVG((r.instructor_rating + r.enjoyability + r.recommendability) / 3.0)
                 FROM review r
-                WHERE r.course_id = c.id AND r.instructor_id = ${id} AND r.hidden = false
+                WHERE r.course_id = c.id AND r.instructor_id = ${id} AND r.hidden = false AND r.deleted_at IS NULL
             ) AS avg_rating,
             (
                 SELECT AVG(r.difficulty)
                 FROM review r
-                WHERE r.course_id = c.id AND r.instructor_id = ${id} AND r.hidden = false
+                WHERE r.course_id = c.id AND r.instructor_id = ${id} AND r.hidden = false AND r.deleted_at IS NULL
             ) AS avg_difficulty,
             (
                 SELECT AVG(cig.average)
@@ -190,7 +190,7 @@ export async function getInstructorById(
             (
                 SELECT COUNT(*)::text
                 FROM review r
-                WHERE r.course_id = c.id AND r.instructor_id = ${id} AND r.hidden = false
+                WHERE r.course_id = c.id AND r.instructor_id = ${id} AND r.hidden = false AND r.deleted_at IS NULL
             ) AS review_count,
             latest_sem.season AS latest_semester_season,
             latest_sem.year AS latest_semester_year

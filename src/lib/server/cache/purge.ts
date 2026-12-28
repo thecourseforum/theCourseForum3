@@ -11,6 +11,7 @@
  */
 
 import { randomUUID } from "node:crypto";
+import { setTimeout } from "node:timers/promises";
 import {
     CloudFrontClient,
     CreateInvalidationCommand,
@@ -133,18 +134,42 @@ export function getPurger(): CachePurger {
  * await purgeTags(tagsForReviewWrite({ courseId, instructorId, subdeptMnemonic, deptId, userId }));
  * ```
  */
-export async function purgeTags(tags: string[]): Promise<void> {
+export async function purgeTags(tags: string[]): Promise<boolean> {
     // Deduplicate and filter empty/whitespace tags
     const cleaned = [...new Set(tags.filter((t) => t.trim().length > 0))];
 
-    if (cleaned.length === 0) return;
+    if (cleaned.length === 0) return true;
 
     try {
         const purger = getPurger();
         await purger.purge(cleaned);
+        return true;
     } catch (error) {
         // Best-effort: log the failure but never throw into the caller.
         // A write must succeed even if the cache cannot be purged.
         console.error("[cache] purge failed (best-effort, swallowed):", error);
+        return false;
     }
+}
+
+const PURGE_BATCH_SIZE = 100;
+const PURGE_RETRY_DELAYS_MS = [250, 750];
+
+export async function purgeTagsWithRetry(tags: string[]): Promise<boolean> {
+    const unique = [...new Set(tags)];
+    let batches: string[][] = [];
+    for (let i = 0; i < unique.length; i += PURGE_BATCH_SIZE) {
+        batches.push(unique.slice(i, i + PURGE_BATCH_SIZE));
+    }
+
+    for (const delay of [0, ...PURGE_RETRY_DELAYS_MS]) {
+        if (delay) await setTimeout(delay);
+        const failed: string[][] = [];
+        for (const batch of batches) {
+            if (!(await purgeTags(batch))) failed.push(batch);
+        }
+        batches = failed;
+        if (batches.length === 0) return true;
+    }
+    return false;
 }
