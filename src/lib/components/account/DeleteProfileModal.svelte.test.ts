@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import DeleteProfileModal from "./DeleteProfileModal.svelte";
 
 describe("DeleteProfileModal", () => {
@@ -95,5 +95,32 @@ describe("DeleteProfileModal", () => {
             .getByRole("button", { name: "Yes, Delete My Profile" })
             .click();
         expect(onConfirm).toHaveBeenCalledOnce();
+    });
+
+    it("moves focus into the dialog and closes on Escape", async () => {
+        let closed = 0;
+        await render(DeleteProfileModal, {
+            isOpen: true,
+            onClose: () => closed++,
+            onConfirm: () => {},
+        });
+
+        await expect.element(page.getByRole("dialog")).toHaveFocus();
+        await userEvent.keyboard("{Escape}");
+        expect(closed).toBe(1);
+    });
+
+    it("stays open on Escape while deleting", async () => {
+        let closed = 0;
+        await render(DeleteProfileModal, {
+            isOpen: true,
+            onClose: () => closed++,
+            onConfirm: () => {},
+            isDeleting: true,
+        });
+
+        await expect.element(page.getByRole("dialog")).toHaveFocus();
+        await userEvent.keyboard("{Escape}");
+        expect(closed).toBe(0);
     });
 });
