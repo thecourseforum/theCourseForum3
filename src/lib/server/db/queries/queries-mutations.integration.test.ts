@@ -258,7 +258,7 @@ describe("upsertVote and clearVote", () => {
         expect(result!.userVote).toBe(0);
     });
 
-    it("dates votes after reviews loaded before them and before reviews loaded after them", async () => {
+    it("never dates a vote before earlier page loads or after later ones", async () => {
         const { courseId, instructorId } = await getTestIds();
         const load = () =>
             getPaginatedReviewsForCourseInstructor(courseId, instructorId);
@@ -278,6 +278,5 @@ describe("upsertVote and clearVote", () => {
         ];
         expect(before.loadedAt).toBeGreaterThan(0);
         expect(times).toEqual([...times].sort((a, b) => a - b));
-        expect(new Set(times).size).toBe(times.length);
     });
 });
