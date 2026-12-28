@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import ModalTestWrapper from "./ModalTestWrapper.svelte";
 
 describe("Modal", () => {
@@ -124,5 +124,23 @@ describe("Modal", () => {
         const closeBtn = screen.container.querySelector("button.absolute");
         expect(closeBtn).not.toBeNull();
         expect(closeBtn!.getAttribute("aria-label")).toBe("Close dialog");
+    });
+
+    it("keeps Tab focus inside the dialog", async () => {
+        const outside = document.createElement("button");
+        document.body.appendChild(outside);
+        await render(ModalTestWrapper, { open: true, title: "Focus" });
+        const close = page.getByRole("button", { name: "Close dialog" });
+
+        await userEvent.keyboard("{Tab}");
+        await expect.element(close).toHaveFocus();
+        await userEvent.keyboard("{Tab}");
+        await expect.element(close).toHaveFocus();
+        await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+        await expect.element(close).toHaveFocus();
+        await page.getByText("Modal body content").click();
+        await userEvent.keyboard("{Tab}");
+        await expect.element(close).toHaveFocus();
+        outside.remove();
     });
 });
