@@ -1,10 +1,8 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page, userEvent } from "vitest/browser";
-import { goto } from "$app/navigation";
+import { page } from "vitest/browser";
 import AutocompleteDropdown from "./AutocompleteDropdown.svelte";
-
-vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
+import "../../../app.css";
 
 describe("AutocompleteDropdown", () => {
     it("renders nothing when visible is false", async () => {
@@ -45,7 +43,7 @@ describe("AutocompleteDropdown", () => {
             groups: [
                 {
                     label: "Courses",
-                    hint: "Tab to select",
+                    hint: "Arrow keys to select",
                     items: [
                         {
                             type: "course" as const,
@@ -76,7 +74,7 @@ describe("AutocompleteDropdown", () => {
 
         await expect.element(page.getByText("Courses")).toBeInTheDocument();
         await expect
-            .element(page.getByText("Tab to select"))
+            .element(page.getByText("Arrow keys to select"))
             .toBeInTheDocument();
         await expect.element(page.getByText("Instructors")).toBeInTheDocument();
         await expect.element(page.getByText("CS 1110")).toBeInTheDocument();
@@ -189,27 +187,24 @@ describe("AutocompleteDropdown", () => {
         expect(listbox!.getAttribute("aria-label")).toBe("Search suggestions");
     });
 
-    it("opens the highlighted item without a full page load on Enter", async () => {
+    it("marks and scrolls to the active item", async () => {
+        const items = Array.from({ length: 40 }, (_, i) => ({
+            type: "instructor" as const,
+            title: `Instructor ${i}`,
+            href: `/instructor/${i}`,
+        }));
         const screen = await render(AutocompleteDropdown, {
+            id: "list",
             visible: true,
-            items: [
-                {
-                    type: "course",
-                    code: "CS 1110",
-                    title: "Intro to Programming",
-                    href: "/CS/1110",
-                },
-            ],
+            items,
         });
+        const list = screen.container.querySelector("#list")!;
+        expect(list.querySelector('[aria-selected="true"]')).toBeNull();
 
-        screen.container
-            .querySelector<HTMLAnchorElement>('a[href="/CS/1110"]')!
-            .focus();
-        await userEvent.keyboard("{ArrowDown}{Enter}");
+        await screen.rerender({ activeIndex: 39 });
 
-        expect(goto).toHaveBeenCalledWith("/CS/1110");
-        await expect
-            .element(page.getByRole("option", { name: "CS 1110" }))
-            .toHaveAttribute("aria-selected", "false");
+        const active = list.querySelector('[aria-selected="true"]')!;
+        expect(active.id).toBe("list-opt-39");
+        expect(list.scrollTop).toBeGreaterThan(0);
     });
 });
