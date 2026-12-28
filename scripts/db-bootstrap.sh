@@ -1,73 +1,64 @@
 #!/usr/bin/env bash
-# =============================================================================
-# db-bootstrap.sh — Bootstrap the TCF database from a Django dump
-#
-# Usage:
-#   DATABASE_URL=postgres://user:pass@host:port/db ./scripts/db-bootstrap.sh [/path/to/latest.dump]
-#
-# Requires: psql, pg_restore (available in the Nix devshell)
-# =============================================================================
-
+# Import a TCF2 dump into an empty database before handing off to Drizzle.
 set -euo pipefail
 
-DATABASE_URL="${DATABASE_URL:?DATABASE_URL must be set (e.g. postgres://tcf:tcf@localhost:55432/tcf)}"
+: "${DATABASE_URL:?Set DATABASE_URL to an empty PostgreSQL database}"
 DUMP_PATH="${1:-./latest.dump}"
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-DRIZZLE_DIR="$PROJECT_DIR/drizzle"
+DRIZZLE_DIR="$(cd "$(dirname "$0")/../drizzle" && pwd)"
 
-if [ ! -f "$DUMP_PATH" ]; then
-    echo "ERROR: Dump file not found at $DUMP_PATH"
-    echo "Usage: $0 [/path/to/latest.dump]"
+if [[ ! -f "$DUMP_PATH" ]]; then
+    echo "Dump file not found: $DUMP_PATH" >&2
     exit 1
 fi
 
-echo "=== TCF Database Bootstrap ==="
-echo "DATABASE_URL: ${DATABASE_URL%%@*}@***"
-echo "DUMP_PATH:    $DUMP_PATH"
-echo ""
+# Only these migrations are part of the legacy import. Later ones run via db:migrate.
+MIGRATIONS=(0000_old_schema 0001_drop_django_infra 0002_rename_tables 0003_idiomatic_cleanup)
 
-# Step 1: Apply 0000_old_schema.sql (creates the old Django schema structure)
-echo "[1/4] Applying 0000_old_schema.sql (old Django schema)..."
-psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0000_old_schema.sql" --quiet
-echo "      Done."
+# Use the same file hashes and journal timestamps as drizzle-kit migrate.
+JOURNAL_SQL=$(node --input-type=module - "$DRIZZLE_DIR" "${MIGRATIONS[@]}" <<'JS'
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
-# Step 2: Load data from the dump (data-only, no ownership, triggers disabled)
-echo "[2/4] Loading data from dump (pg_restore --data-only)..."
-pg_restore --data-only --no-owner --disable-triggers -d "$DATABASE_URL" "$DUMP_PATH"
-echo "      Done."
+const [dir, ...tags] = process.argv.slice(2);
+const { entries } = JSON.parse(readFileSync(join(dir, "meta/_journal.json"), "utf8"));
+const rows = tags.map((tag, index) => {
+    const entry = entries[index];
+    if (entry?.tag !== tag || !Number.isSafeInteger(entry.when)) {
+        throw new Error(`Expected ${tag} at position ${index} in the Drizzle journal`);
+    }
+    const sql = readFileSync(join(dir, `${tag}.sql`), "utf8");
+    const hash = createHash("sha256").update(sql).digest("hex");
+    return `('${hash}', ${entry.when})`;
+});
 
-# Step 3: Apply transformation migrations (drop infra, rename tables, idiomatic cleanup)
-echo "[3/5] Applying 0001_drop_django_infra.sql..."
-psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0001_drop_django_infra.sql" --quiet
-echo "      Done."
-
-echo "[4/5] Applying 0002_rename_tables.sql..."
-psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0002_rename_tables.sql" --quiet
-echo "      Done."
-
-echo "[5/5] Applying 0003_idiomatic_cleanup.sql..."
-psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0003_idiomatic_cleanup.sql" --quiet
-echo "      Done."
-
-# Step 6: Record migrations in drizzle's journal table so drizzle-kit knows they're applied
-echo ""
-echo "=== Recording migrations in __drizzle_migrations ==="
-psql "$DATABASE_URL" --quiet <<'SQL'
-CREATE TABLE IF NOT EXISTS "__drizzle_migrations" (
+console.log(`
+CREATE SCHEMA IF NOT EXISTS drizzle;
+CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (
     id serial PRIMARY KEY,
     hash text NOT NULL,
     created_at bigint
 );
--- Insert records for each applied migration (hash = filename, created_at = epoch ms)
-INSERT INTO "__drizzle_migrations" (hash, created_at) VALUES
-    ('0000_old_schema', extract(epoch from now()) * 1000),
-    ('0001_drop_django_infra', extract(epoch from now()) * 1000),
-    ('0002_rename_tables', extract(epoch from now()) * 1000),
-    ('0003_idiomatic_cleanup', extract(epoch from now()) * 1000);
-SQL
-echo "      Done."
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES ${rows.join(",\n")};
+`);
+JS
+)
 
-echo ""
-echo "=== Bootstrap complete ==="
-echo "Verify with: psql \$DATABASE_URL -c \"SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename;\""
+PSQL=(psql -X --set=ON_ERROR_STOP=1 --quiet --single-transaction --dbname="$DATABASE_URL")
+
+echo "[bootstrap] Creating the Django schema..."
+"${PSQL[@]}" --file="$DRIZZLE_DIR/${MIGRATIONS[0]}.sql"
+
+echo "[bootstrap] Loading $DUMP_PATH..."
+pg_restore --single-transaction --data-only --no-owner --disable-triggers \
+    --dbname="$DATABASE_URL" "$DUMP_PATH"
+
+# Apply the transformations and record them together, or roll both back.
+echo "[bootstrap] Transforming the schema and recording migrations..."
+TRANSFORMS=()
+for tag in "${MIGRATIONS[@]:1}"; do
+    TRANSFORMS+=(--file="$DRIZZLE_DIR/$tag.sql")
+done
+"${PSQL[@]}" "${TRANSFORMS[@]}" --file=- <<< "$JOURNAL_SQL"
+
+echo "[bootstrap] Complete. Run pnpm db:migrate to apply any newer migrations."

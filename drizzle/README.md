@@ -14,11 +14,11 @@ need a fresh bootstrap or a separate forward migration; `db:migrate` will not re
 
 ## Bootstrap Procedure
 
-The migrations are **not** managed by `drizzle-kit migrate` in the normal way because
-the data must be loaded between migration 0000 and 0001. The bootstrap script handles this:
+For a TCF2 dump, the data must be loaded between `0000` and `0001`. Use the
+bootstrap script against an empty database:
 
 ```bash
-# From the project root, with psql and pg_restore on PATH (the Nix devshell provides both):
+# Requires Node, psql, and pg_restore:
 DATABASE_URL=postgres://user:pass@host:port/dbname ./scripts/db-bootstrap.sh /path/to/latest.dump
 ```
 
@@ -26,20 +26,15 @@ DATABASE_URL=postgres://user:pass@host:port/dbname ./scripts/db-bootstrap.sh /pa
 
 1. **Applies `0000_old_schema.sql`** via `psql` — creates the old Django table structure.
 2. **Loads data** via `pg_restore --data-only --no-owner --disable-triggers` from the dump file.
-3. **Applies `0001_drop_django_infra.sql`** via `psql` — removes Django-only tables.
-4. **Applies `0002_rename_tables.sql`** via `psql` — renames tables to idiomatic names.
-5. **Applies `0003_idiomatic_cleanup.sql`** via `psql` — cleans up columns, constraints, and indexes, then moves the `DS` subject under the School of Data Science without changing its ID.
+3. **Applies `0001`–`0003`** — drops Django-only tables, renames application tables,
+   cleans up the schema, and moves `DS` under the School of Data Science without changing its ID.
+4. **Records `0000`–`0003`** in `drizzle.__drizzle_migrations` with the hashes and
+   timestamps Drizzle expects, in the same transaction as step 3.
 
-6. **Records all migrations** in `__drizzle_migrations` so `drizzle-kit` considers them applied.
-
-### Why not `drizzle-kit migrate`?
-
-Drizzle-kit applies all pending migrations sequentially. We need to interleave a data load
-between migrations 0000 and 0001. The script applies migrations manually via `psql` and then
-inserts records into `__drizzle_migrations` so drizzle-kit's state is consistent.
-
-After bootstrap, any future migrations created by `drizzle-kit generate` will be applied
-normally via `pnpm run db:migrate` (which runs `drizzle-kit migrate`).
+Run `pnpm db:migrate` afterward to apply any newer migrations. Older versions of
+`db-bootstrap.sh` and `compose-init.sh` wrote to `public.__drizzle_migrations`;
+Drizzle does not recognize that table. For disposable databases initialized that
+way, start with a fresh database rather than running `db:migrate` over them.
 
 ## Schema Ownership
 
