@@ -2,7 +2,7 @@
  * Integration tests for mutation queries (review create/vote/delete).
  * Uses transactions or cleanup to keep the seeded DB consistent for other tests.
  */
-import { describe, it, expect, afterAll } from "vitest";
+import { describe, it, expect, afterAll, vi } from "vitest";
 import {
     createReview,
     checkDuplicateReview,
@@ -10,9 +10,19 @@ import {
     upsertVote,
     clearVote,
 } from "./mutations";
-import { getReviewsForCourseInstructor } from "./reviews";
+import {
+    getCourseInstructorReviewStats,
+    getReviewsForCourseInstructor,
+} from "./reviews";
 import { client, db } from "../test-client";
 import { sql } from "drizzle-orm";
+import { actions } from "../../../../routes/profile/reviews/+page.server";
+import { purgeTags, tagsForReviewWrite } from "$lib/server/cache";
+
+vi.mock("$lib/server/cache", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("$lib/server/cache")>()),
+    purgeTags: vi.fn(),
+}));
 
 afterAll(async () => {
     await client.end();
@@ -212,6 +222,93 @@ describe("upsertVote and clearVote", () => {
         const result = await clearVote(testReviewId, testUserId);
         expect(result).not.toBeNull();
         expect(result!.userVote).toBe(0);
+    });
+});
+
+describe("My Reviews deletion", () => {
+    it("retains votes and purges only when the owner hides a visible review", async () => {
+        const ids = await getTestIds();
+        const { courseId, instructorId, userId } = ids;
+        const [other] = await db.execute<{ id: number }>(sql`
+            SELECT id FROM users WHERE username = 'abc1de'
+        `);
+        const [course] = await db.execute<{ department_id: number }>(sql`
+            SELECT sd.department_id FROM course c
+            JOIN subdepartment sd ON sd.id = c.subdepartment_id
+            WHERE c.id = ${courseId}
+        `);
+        const stats = () =>
+            getCourseInstructorReviewStats(courseId, instructorId);
+        const original = await stats();
+        const { id } = await createReview({
+            ...ids,
+            text: "Temporary review for soft deletion",
+            instructorRating: 4,
+            difficulty: 3,
+            recommendability: 4,
+            enjoyability: 5,
+            hoursPerWeek: 8,
+            amountReading: 2,
+            amountWriting: 1,
+            amountGroup: 1,
+            amountHomework: 3,
+        });
+        const submit = (actor: number, reviewId = id) => {
+            const event = {
+                locals: { user: { id: actor } },
+                setHeaders: vi.fn(),
+                request: new Request(
+                    "http://localhost/profile/reviews?/delete",
+                    {
+                        method: "POST",
+                        body: new URLSearchParams({
+                            reviewId: String(reviewId),
+                        }),
+                    },
+                ),
+            };
+            return expect(
+                actions.delete(
+                    event as unknown as Parameters<typeof actions.delete>[0],
+                ),
+            ).rejects.toMatchObject({
+                status: 303,
+                location: "/profile/reviews#reviews",
+            });
+        };
+        try {
+            await upsertVote(id, other.id, 1);
+            await submit(userId, -1);
+            await submit(other.id);
+            expect(purgeTags).not.toHaveBeenCalled();
+            expect((await stats()).reviewCount).toBe(original.reviewCount + 1);
+
+            await submit(userId);
+            expect(purgeTags).toHaveBeenCalledWith(
+                tagsForReviewWrite({
+                    courseId,
+                    instructorId,
+                    subdeptMnemonic: "SYS",
+                    deptId: course.department_id,
+                    userId: String(userId),
+                }),
+            );
+            expect(await stats()).toEqual(original);
+            const visible = await getReviewsForCourseInstructor(
+                courseId,
+                instructorId,
+            );
+            expect(visible.some((review) => review.id === id)).toBe(false);
+            const [retained] = await db.execute(sql`
+                SELECT r.hidden, v.value FROM review r JOIN vote v ON v.review_id = r.id
+                WHERE r.id = ${id} AND v.user_id = ${other.id}
+            `);
+            expect(retained).toMatchObject({ hidden: true, value: 1 });
+            await submit(userId);
+            expect(purgeTags).toHaveBeenCalledTimes(1);
+        } finally {
+            await deleteReview(id, userId);
+        }
     });
 });
 
