@@ -29,6 +29,9 @@ describe("DeleteProfileModal", () => {
             .element(page.getByText(/cannot be undone/))
             .toBeInTheDocument();
         await expect
+            .element(page.getByText(/We keep the records permanently/))
+            .toBeInTheDocument();
+        await expect
             .element(page.getByRole("button", { name: "Cancel" }))
             .toBeInTheDocument();
         await expect

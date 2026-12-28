@@ -71,6 +71,7 @@ export const POST: RequestHandler = async ({ request, locals, setHeaders }) => {
         ...data,
         userId: locals.user.id,
     });
+    if (!created) error(401, "Authentication required");
 
     // Purge affected cache tags
     await purgeTags(

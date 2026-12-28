@@ -43,7 +43,7 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
             JOIN course c ON c.id = r.course_id
             JOIN subdepartment sd ON sd.id = c.subdepartment_id
             JOIN instructor i ON i.id = r.instructor_id
-            WHERE r.hidden = false
+            WHERE r.hidden = false AND r.deleted_at IS NULL
               AND r.text != ''
               AND LENGTH(r.text) >= 30
               AND c.number BETWEEN 1000 AND 9999

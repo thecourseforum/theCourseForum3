@@ -2,7 +2,7 @@
 # =============================================================================
 # compose-init.sh — Initialize DB schema + seed data for docker-compose
 #
-# Applies drizzle migrations (0000-0003 schema-only, no dump) then seeds
+# Applies drizzle migrations (0000-0004 schema-only, no dump) then seeds
 # with synthetic dev data. Idempotent — safe to re-run.
 #
 # Expects:
@@ -33,12 +33,13 @@ done
 
 # Check if migrations have already been applied (idempotent)
 MIGRATED=$(psql "$DATABASE_URL" -tAc "SELECT COUNT(*) FROM __drizzle_migrations" 2>/dev/null || echo "0")
-if [ "$MIGRATED" -ge "4" ]; then
+if [ "$MIGRATED" -ge "5" ]; then
     echo "Migrations already applied ($MIGRATED found). Skipping."
     echo "=== compose-init: Done (already initialized) ==="
     exit 0
 fi
 
+if [ "$MIGRATED" -lt "4" ]; then
 echo "[1/4] Applying 0000_old_schema.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0000_old_schema.sql" --quiet
 echo "      Done."
@@ -71,6 +72,18 @@ INSERT INTO "__drizzle_migrations" (hash, created_at) VALUES
     ('0003_idiomatic_cleanup', extract(epoch from now()) * 1000);
 SQL
 echo "      Done."
+fi
+
+echo "Applying 0004_soft_delete.sql..."
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction --quiet \
+    -f "$DRIZZLE_DIR/0004_soft_delete.sql" \
+    -c "INSERT INTO \"__drizzle_migrations\" (hash, created_at) VALUES ('0004_soft_delete', extract(epoch from now()) * 1000);"
+echo "      Done."
+
+if [ "$MIGRATED" -ge "4" ]; then
+    echo "=== compose-init: Done (updated an existing database) ==="
+    exit 0
+fi
 
 # Seed with synthetic dev data
 echo ""

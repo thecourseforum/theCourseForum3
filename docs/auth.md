@@ -9,7 +9,7 @@ Client (forms) → SvelteKit routes → src/lib/server/auth/** → AWS Cognito (
                                            ↕
                                      httpOnly cookies ← → browser
                                            ↕
-                                     local `users` table (names, profile; matched by computing ID)
+                                     local `users` table (names, profile; matched by Cognito `sub`)
 ```
 
 ## Auth Flows
@@ -19,7 +19,7 @@ Client (forms) → SvelteKit routes → src/lib/server/auth/** → AWS Cognito (
 1. Client POSTs email + password to a login route.
 2. Route calls `signIn(email, password)` → SDK `InitiateAuth` (USER_PASSWORD_AUTH).
 3. On success, route calls `setSession(cookies, tokens)` to set httpOnly cookies.
-4. The login route also creates the `users` row if there is none, using the name in Cognito for accounts that signed up before names moved to the database. Other requests never create one, and they reject a user who has never signed in, so an old token can't bring back a deleted account or skip email verification.
+4. The login route links the account to the Cognito user's `sub`, stored in `users.cognito_sub`. It also creates the `users` row if there is none, using the name in Cognito for accounts that signed up before names moved to the database. Other requests never create one, and they reject a user who has never signed in, so an old token can't bring back a deleted account or skip email verification.
 5. On challenge (e.g. NEW_PASSWORD_REQUIRED), route returns challenge info to client.
 
 ### Sign Up
@@ -46,10 +46,19 @@ Client (forms) → SvelteKit routes → src/lib/server/auth/** → AWS Cognito (
 
 ### Delete Account
 
-1. `deleteUser(id, beforeCommit)` deletes the `users` row and everything that belongs to it in one transaction.
-2. Before the transaction commits, `deleteLogin(accessToken)` deletes the Cognito user. If that fails, nothing is deleted and the user is asked to try again.
-3. The route purges the cached pages that showed the user's reviews or votes.
-4. Route calls `clearSession(cookies)` to delete cookies.
+Deleting an account hides it. Nothing is removed from the database, and the records are kept permanently.
+
+1. `deleteUser(id)` sets the same `deleted_at` on the `users` row and on the user's reviews, votes, saved courses, schedules, schedule bookmarks, questions, answers and their votes, in one transaction. It also sets `login_deletion_pending`. Other people's votes and answers are not changed.
+2. After that commits, `finishAccountDeletion(id, accessToken)` deletes the Cognito user and clears `login_deletion_pending`.
+3. If Cognito fails, the account is still deleted and can't be used. The user is sent to the login page and asked to sign in once more. Signing in with the old password deletes the Cognito user and signs nobody in, so it is safe to repeat.
+4. The route purges the cached pages that showed the user's reviews or votes, trying each batch up to three times. If that still fails it logs an error, and an old page can stay cached for up to 8 days.
+5. Route calls `clearSession(cookies)` to delete cookies.
+
+Every query that reads reviews or votes must leave out rows with `deleted_at` set. `review.hidden` is separate: it means the review itself was removed.
+
+Personal information that is kept: email, computing ID, username, first and last name, graduation year, sign-up date, last sign-in, Cognito subject, and everything the user wrote, voted on or saved. The Cognito user, which holds the email and password, is deleted.
+
+Signing up again with the same computing ID makes a new, empty account. To undo a deletion, set `deleted_at` back to null on the rows that share the account's timestamp. This only works if the computing ID hasn't signed up again.
 
 ## Cookie / Session Model
 
@@ -67,6 +76,14 @@ Public pages are cache-friendly (identical for all users). The `logged_in` hint 
 - Server renders anonymous page HTML (cacheable).
 - Client reads `logged_in` cookie — if "1", fetches `/api/me?reviewIds=...`.
 - Client hydrates auth header, vote buttons, "your review" controls.
+
+### Account Lookup
+
+The `sub` in the token decides which account a session belongs to:
+
+- A `sub` linked to a deleted or inactive account is always refused, even after signing up again.
+- An account with no `sub` yet is found by computing ID and linked the first time it is used.
+- An account linked to a different `sub` is refused. Only a new sign-in with the password can change the link, for example after moving to a new user pool.
 
 ### Refresh Behavior
 

@@ -19,6 +19,7 @@ vi.mock("$env/dynamic/private", () => {
 import {
     getPurger,
     purgeTags,
+    purgeTagsWithRetry,
     NoopPurger,
     VarnishXkeyPurger,
     CloudFrontCacheTagPurger,
@@ -156,27 +157,27 @@ describe("purgeTags", () => {
     it("resolves without throwing for valid tags", async () => {
         await expect(
             purgeTags(["course:1", "instructor:2", "search"]),
-        ).resolves.toBeUndefined();
+        ).resolves.toBe(true);
     });
 
     it("deduplicates tags before purging", async () => {
         await expect(
             purgeTags(["course:1", "course:1", "search", "search"]),
-        ).resolves.toBeUndefined();
+        ).resolves.toBe(true);
     });
 
     it("filters out empty and whitespace-only tags", async () => {
-        await expect(
-            purgeTags(["course:1", "", "  ", "search"]),
-        ).resolves.toBeUndefined();
+        await expect(purgeTags(["course:1", "", "  ", "search"])).resolves.toBe(
+            true,
+        );
     });
 
     it("returns early for all-empty tags without calling purger", async () => {
-        await expect(purgeTags(["", "  ", ""])).resolves.toBeUndefined();
+        await expect(purgeTags(["", "  ", ""])).resolves.toBe(true);
     });
 
     it("returns early for empty array", async () => {
-        await expect(purgeTags([])).resolves.toBeUndefined();
+        await expect(purgeTags([])).resolves.toBe(true);
     });
 
     it("swallows errors from a failing purger (best-effort guarantee)", async () => {
@@ -190,10 +191,42 @@ describe("purgeTags", () => {
             .mockImplementation(() => {});
 
         // The critical contract: purgeTags NEVER throws, even on failure
-        await expect(
-            purgeTags(["course:1", "search"]),
-        ).resolves.toBeUndefined();
+        await expect(purgeTags(["course:1", "search"])).resolves.toBe(false);
 
         consoleSpy.mockRestore();
+    });
+});
+
+describe("purgeTagsWithRetry", () => {
+    const purge = vi.spyOn(NoopPurger.prototype, "purge");
+
+    beforeEach(() => {
+        process.env.CACHE_PURGE_BACKEND = "none";
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        purge.mockReset().mockResolvedValue(undefined);
+    });
+
+    it("splits a large purge into batches", async () => {
+        const tags = Array.from({ length: 205 }, (_, i) => `course:${i}`);
+        expect(await purgeTagsWithRetry([...tags, "course:0"])).toBe(true);
+        expect(purge.mock.calls.map(([batch]) => batch.length)).toEqual([
+            100, 100, 5,
+        ]);
+        expect(purge.mock.calls.flatMap(([batch]) => batch)).toEqual(tags);
+    });
+
+    it("retries only the batches that failed", async () => {
+        const tags = Array.from({ length: 150 }, (_, i) => `course:${i}`);
+        purge.mockRejectedValueOnce(new Error("cache down"));
+        expect(await purgeTagsWithRetry(tags)).toBe(true);
+        expect(purge.mock.calls.map(([batch]) => batch.length)).toEqual([
+            100, 50, 100,
+        ]);
+    });
+
+    it("gives up after three tries", async () => {
+        purge.mockRejectedValue(new Error("cache down"));
+        expect(await purgeTagsWithRetry(["search"])).toBe(false);
+        expect(purge).toHaveBeenCalledTimes(3);
     });
 });

@@ -38,7 +38,7 @@ export interface CreatedReview {
  */
 export async function createReview(
     input: CreateReviewInput,
-): Promise<CreatedReview> {
+): Promise<CreatedReview | null> {
     const now = new Date().toISOString();
     const hoursPerWeek =
         input.amountReading +
@@ -59,14 +59,17 @@ export async function createReview(
                 hours_per_week, amount_reading, amount_writing, amount_group, amount_homework,
                 course_id, instructor_id, semester_id, user_id,
                 hidden, created, modified
-            ) VALUES (
+            )
+            SELECT
                 ${input.text}, ${input.instructorRating}, ${input.difficulty},
                 ${input.recommendability}, ${input.enjoyability},
                 ${hoursPerWeek}, ${input.amountReading}, ${input.amountWriting},
                 ${input.amountGroup}, ${input.amountHomework},
                 ${input.courseId}, ${input.instructorId}, ${input.semesterId}, ${input.userId},
                 false, ${now}, ${now}
-            )
+            FROM users
+            WHERE id = ${input.userId} AND deleted_at IS NULL
+            FOR KEY SHARE
             RETURNING id, course_id, instructor_id
         )
         SELECT
@@ -79,6 +82,8 @@ export async function createReview(
         JOIN course c ON c.id = inserted.course_id
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
     `);
+
+    if (!row) return null;
 
     return {
         id: row.id,
@@ -107,7 +112,7 @@ export async function checkDuplicateReview(
             WHERE user_id = ${userId}
               AND course_id = ${courseId}
               AND instructor_id = ${instructorId}
-              AND hidden = false
+              AND hidden = false AND deleted_at IS NULL
         ) AS exists
     `);
     return row?.exists ?? false;
@@ -140,11 +145,17 @@ export async function upsertVote(
     // Mutate first, in its own statement. A data-modifying CTE is NOT visible to
     // a SELECT that aggregates the same table in the same query (Postgres uses the
     // pre-mutation snapshot), so the upsert and the sum read must be separate.
-    await db.execute(sql`
+    const saved = await db.execute(sql`
         INSERT INTO vote (value, review_id, user_id)
-        VALUES (${value}, ${reviewId}, ${userId})
+        SELECT ${value}, r.id, u.id
+        FROM review r, users u
+        WHERE r.id = ${reviewId} AND r.deleted_at IS NULL
+          AND u.id = ${userId} AND u.deleted_at IS NULL
+        FOR KEY SHARE
         ON CONFLICT (user_id, review_id) DO UPDATE SET value = ${value}
+        RETURNING id
     `);
+    if (saved.length === 0) return null;
 
     const rows = await db.execute<{
         sum_votes: string;
@@ -166,8 +177,8 @@ export async function upsertVote(
         FROM review r
         JOIN course c ON c.id = r.course_id
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
-        LEFT JOIN vote v ON v.review_id = r.id
-        WHERE r.id = ${reviewId}
+        LEFT JOIN vote v ON v.review_id = r.id AND v.deleted_at IS NULL
+        WHERE r.id = ${reviewId} AND r.deleted_at IS NULL
         GROUP BY r.course_id, r.instructor_id, sd.mnemonic, sd.department_id, r.user_id
     `);
 
@@ -198,7 +209,8 @@ export async function clearVote(
     // read must not share a query with the data-modifying statement).
     await db.execute(sql`
         DELETE FROM vote
-        WHERE review_id = ${reviewId} AND user_id = ${userId}
+        WHERE review_id = ${reviewId} AND user_id = ${userId} AND deleted_at IS NULL
+          AND review_id IN (SELECT id FROM review WHERE deleted_at IS NULL)
     `);
 
     const rows = await db.execute<{
@@ -221,8 +233,8 @@ export async function clearVote(
         FROM review r
         JOIN course c ON c.id = r.course_id
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
-        LEFT JOIN vote v ON v.review_id = r.id
-        WHERE r.id = ${reviewId}
+        LEFT JOIN vote v ON v.review_id = r.id AND v.deleted_at IS NULL
+        WHERE r.id = ${reviewId} AND r.deleted_at IS NULL
         GROUP BY r.course_id, r.instructor_id, sd.mnemonic, sd.department_id, r.user_id
     `);
 

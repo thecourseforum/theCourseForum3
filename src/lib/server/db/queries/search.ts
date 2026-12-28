@@ -87,11 +87,11 @@ export async function searchCourses(
             sem.year AS semester_year,
             (
                 SELECT AVG((r.instructor_rating + r.enjoyability + r.recommendability) / 3.0)
-                FROM review r WHERE r.course_id = c.id AND r.hidden = false
+                FROM review r WHERE r.course_id = c.id AND r.hidden = false AND r.deleted_at IS NULL
             ) AS avg_rating,
             (
                 SELECT AVG(r.difficulty)
-                FROM review r WHERE r.course_id = c.id AND r.hidden = false
+                FROM review r WHERE r.course_id = c.id AND r.hidden = false AND r.deleted_at IS NULL
             ) AS avg_difficulty,
             (
                 SELECT AVG(cg.average)
@@ -164,11 +164,11 @@ export async function searchInstructors(
             i.full_name,
             (
                 SELECT AVG((r.instructor_rating + r.enjoyability + r.recommendability) / 3.0)
-                FROM review r WHERE r.instructor_id = i.id AND r.hidden = false
+                FROM review r WHERE r.instructor_id = i.id AND r.hidden = false AND r.deleted_at IS NULL
             ) AS avg_rating,
             (
                 SELECT AVG(r.difficulty)
-                FROM review r WHERE r.instructor_id = i.id AND r.hidden = false
+                FROM review r WHERE r.instructor_id = i.id AND r.hidden = false AND r.deleted_at IS NULL
             ) AS avg_difficulty,
             (
                 SELECT AVG(cig.average)
