@@ -3,6 +3,7 @@
 /.github/                  @gyoge0 @jackrhoa
 /.github/CODEOWNERS        @gyoge0 @jackrhoa
 /.github/workflows/ci.yml  @ArislanT
+/.policy.yml               @gyoge0 @jackrhoa
 /.pre-commit-config.yaml   @gyoge0
 /drizzle/            @gyoge0 @adityakhandelwal09 @jackrhoa
 /ops/                @gyoge0 @adityakhandelwal09 @jackrhoa
