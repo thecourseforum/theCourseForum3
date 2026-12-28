@@ -3,6 +3,7 @@ import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 import { goto } from "$app/navigation";
 import SearchBar from "./SearchBar.svelte";
+import "../../../app.css";
 
 vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
 
@@ -31,7 +32,7 @@ describe("SearchBar", () => {
         const screen = await render(SearchBar, {
             variant: "hero",
             placeholder: "Search for courses, instructors, or clubs...",
-            value: "",
+            value: "CS",
             action: "/search",
             mode: "courses",
         });
@@ -46,18 +47,19 @@ describe("SearchBar", () => {
         expect(input!.className).toContain("h-14");
     });
 
-    it("default variant does NOT render submit button", async () => {
-        const screen = await render(SearchBar, {
-            variant: "default",
-            placeholder: "Search...",
-            value: "",
-        });
+    it.each(["default", "hero"] as const)(
+        "%s variant shows the submit button once there is text",
+        async (variant) => {
+            const screen = await render(SearchBar, { variant });
+            const submit = screen.container.querySelector<HTMLElement>(
+                'button[type="submit"]',
+            );
 
-        const submitBtn = screen.container.querySelector(
-            'button[type="submit"]',
-        );
-        expect(submitBtn).toBeNull();
-    });
+            await expect.element(submit).not.toBeVisible();
+            await page.getByRole("combobox").fill("CS");
+            await expect.element(submit).toBeVisible();
+        },
+    );
 
     it("sets hidden mode input to the mode prop value", async () => {
         const screen = await render(SearchBar, {

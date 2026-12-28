@@ -43,7 +43,6 @@ describe("AutocompleteDropdown", () => {
             groups: [
                 {
                     label: "Courses",
-                    hint: "Arrow keys to select",
                     items: [
                         {
                             type: "course" as const,
@@ -73,9 +72,6 @@ describe("AutocompleteDropdown", () => {
         });
 
         await expect.element(page.getByText("Courses")).toBeInTheDocument();
-        await expect
-            .element(page.getByText("Arrow keys to select"))
-            .toBeInTheDocument();
         await expect.element(page.getByText("Instructors")).toBeInTheDocument();
         await expect.element(page.getByText("CS 1110")).toBeInTheDocument();
         await expect
@@ -84,6 +80,30 @@ describe("AutocompleteDropdown", () => {
         await expect
             .element(page.getByText("Mark Sherriff"))
             .toBeInTheDocument();
+    });
+
+    it("keeps a long title on one line next to its code", async () => {
+        const title = "A Very Long Course Title ".repeat(10).trim();
+        const screen = await render(AutocompleteDropdown, {
+            visible: true,
+            items: [
+                { type: "course", code: "CS 1110", title, href: "/CS/1110" },
+                { type: "course", code: "CS 2100", title: "Short", href: "/" },
+            ],
+        });
+        screen.container.style.cssText = "position: relative; width: 256px";
+
+        const code = page.getByText("CS 1110").element();
+        const text = page.getByText(title).element();
+        const [long, short] = screen.container.querySelectorAll("a");
+
+        expect(long.offsetHeight).toBe(short.offsetHeight);
+        expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
+        expect(getComputedStyle(text).textOverflow).toBe("ellipsis");
+        expect(text.getBoundingClientRect().left).toBeGreaterThan(
+            code.getBoundingClientRect().right,
+        );
+        expect(code.scrollWidth).toBeLessThanOrEqual(code.clientWidth);
     });
 
     it("auto-groups flat items by type", async () => {
