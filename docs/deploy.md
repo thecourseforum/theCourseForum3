@@ -62,11 +62,13 @@ Router's CloudFront distribution by cache tag.
 ### Quick Start (Development)
 
 ```bash
-# 1. Start the services
-docker compose up -d
+# 1. Start the services and wait for Postgres
+docker compose up -d --wait
 
-# 2. Wait for migrate service to complete (~10s)
-docker compose logs -f migrate
+# 2. Migrate from the host; seed only if you want synthetic dev data
+export DATABASE_URL=postgres://tcf:tcf@localhost:5432/tcf
+pnpm db:migrate
+pnpm db:seed # optional; replaces existing data in seeded tables
 
 # 3. Run the app on the host (--host so Varnish can reach it)
 pnpm dev --host
@@ -81,21 +83,16 @@ pnpm dev --host
 | Service         | Image                   | Port | Purpose                         |
 | --------------- | ----------------------- | ---- | ------------------------------- |
 | `db`            | postgres:18.1           | 5432 | PostgreSQL database             |
-| `migrate`       | node:22-slim            | —    | One-shot: migrations + seed     |
 | `cognito-local` | jagregory/cognito-local | 9229 | Cognito emulator for local auth |
 | `varnish`       | varnish:7.6             | 8080 | Cache layer with xkey purging   |
 
 ### Bootstrap Flow
 
-On `docker compose up`:
-
-1. `db` starts and becomes healthy (pg_isready).
-2. `migrate` runs `scripts/compose-init.sh`:
-    - Applies migrations 0000–0003 (schema-only, no production dump).
-    - Seeds with synthetic dev data (~25 courses, ~130 reviews).
-    - Idempotent — skips if already initialized.
-3. `varnish` and `cognito-local` start independently.
-4. Run the app on the host with `pnpm dev --host` once migrate completes.
+Compose starts the services but does not modify the database. `pnpm db:migrate`
+applies pending migrations, including `pg_trgm` on a fresh database. Run
+`pnpm db:seed` only when you want to replace the local data with synthetic fixtures.
+For a TCF2 dump, use the [dump bootstrap](../drizzle/README.md#bootstrap-procedure)
+instead of migrating an empty database first.
 
 ### Cognito Setup (Post-Start)
 

@@ -23,29 +23,6 @@ services:
             timeout: 3s
             retries: 10
 
-    # ─── DB migration + seed (one-shot init) ────────────────────────────────
-    migrate:
-        image: node:22-slim
-        depends_on:
-            db:
-                condition: service_healthy
-        environment:
-            DATABASE_URL: postgres://tcf:tcf@db:5432/tcf
-        volumes:
-            - ./drizzle:/app/drizzle:ro
-            - ./scripts:/app/scripts:ro
-            - ./src:/app/src:ro
-            - ./package.json:/app/package.json:ro
-            - ./node_modules:/app/node_modules:ro
-            - ./tsconfig.json:/app/tsconfig.json:ro
-            - ./drizzle.config.ts:/app/drizzle.config.ts:ro
-        working_dir: /app
-        entrypoint: ["bash", "-c"]
-        command:
-            - |
-                apt-get update -qq && apt-get install -y -qq postgresql-client > /dev/null 2>&1
-                bash /app/scripts/compose-init.sh
-
     # ─── cognito-local (Cognito emulator) ───────────────────────────────────
     cognito-local:
         image: jagregory/cognito-local
