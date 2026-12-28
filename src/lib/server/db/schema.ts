@@ -8,6 +8,7 @@ import {
     smallint,
     timestamp,
     unique,
+    uniqueIndex,
     text,
     boolean,
     doublePrecision,
@@ -20,21 +21,35 @@ import { sql } from "drizzle-orm";
 // CORE TABLES (in-scope for app features)
 // =============================================================================
 
-export const users = pgTable("users", {
-    id: serial().primaryKey(),
-    password: varchar({ length: 128 }).notNull(),
-    lastLogin: timestamp({ withTimezone: true, mode: "string" }),
-    isSuperuser: boolean().notNull(),
-    username: varchar({ length: 150 }).notNull().unique(),
-    firstName: varchar({ length: 150 }).notNull(),
-    lastName: varchar({ length: 150 }).notNull(),
-    email: varchar({ length: 254 }).notNull(),
-    isStaff: boolean().notNull(),
-    isActive: boolean().notNull(),
-    dateJoined: timestamp({ withTimezone: true, mode: "string" }).notNull(),
-    computingId: varchar({ length: 20 }).notNull().unique(),
-    graduationYear: integer(),
-});
+export const users = pgTable(
+    "users",
+    {
+        id: serial().primaryKey(),
+        password: varchar({ length: 128 }).notNull(),
+        lastLogin: timestamp({ withTimezone: true, mode: "string" }),
+        isSuperuser: boolean().notNull(),
+        username: varchar({ length: 150 }).notNull(),
+        firstName: varchar({ length: 150 }).notNull(),
+        lastName: varchar({ length: 150 }).notNull(),
+        email: varchar({ length: 254 }).notNull(),
+        isStaff: boolean().notNull(),
+        isActive: boolean().notNull(),
+        dateJoined: timestamp({ withTimezone: true, mode: "string" }).notNull(),
+        computingId: varchar({ length: 20 }).notNull(),
+        graduationYear: integer(),
+        cognitoSub: varchar({ length: 255 }).unique(),
+        deletedAt: timestamp({ withTimezone: true, mode: "string" }),
+        loginDeletionPending: boolean().notNull().default(false),
+    },
+    (table) => [
+        uniqueIndex("users_username_active_idx")
+            .on(table.username)
+            .where(sql`deleted_at IS NULL`),
+        uniqueIndex("users_computing_id_active_idx")
+            .on(table.computingId)
+            .where(sql`deleted_at IS NULL`),
+    ],
+);
 
 export const schools = pgTable("school", {
     id: serial().primaryKey(),
@@ -248,6 +263,7 @@ export const reviews = pgTable(
         userId: integer()
             .notNull()
             .references(() => users.id),
+        deletedAt: timestamp({ withTimezone: true, mode: "string" }),
         hidden: boolean().notNull(),
         email: varchar(),
         clubId: integer().references(() => clubs.id),
@@ -306,6 +322,7 @@ export const votes = pgTable(
         userId: integer()
             .notNull()
             .references(() => users.id),
+        deletedAt: timestamp({ withTimezone: true, mode: "string" }),
     },
     (table) => [
         index("vote_review_id_idx").on(table.reviewId),
@@ -377,6 +394,7 @@ export const savedCourses = pgTable(
         userId: integer()
             .notNull()
             .references(() => users.id),
+        deletedAt: timestamp({ withTimezone: true, mode: "string" }),
     },
     (table) => [
         index("saved_course_rank_idx").on(table.rank),
@@ -420,6 +438,7 @@ export const questions = pgTable("question", {
     userId: integer()
         .notNull()
         .references(() => users.id),
+    deletedAt: timestamp({ withTimezone: true, mode: "string" }),
     instructorId: integer()
         .notNull()
         .references(() => instructors.id),
@@ -437,6 +456,7 @@ export const answers = pgTable(
         userId: integer()
             .notNull()
             .references(() => users.id),
+        deletedAt: timestamp({ withTimezone: true, mode: "string" }),
         semesterId: integer()
             .notNull()
             .references(() => semesters.id),
@@ -455,6 +475,7 @@ export const voteAnswers = pgTable(
         userId: integer()
             .notNull()
             .references(() => users.id),
+        deletedAt: timestamp({ withTimezone: true, mode: "string" }),
     },
     (table) => [unique().on(table.userId, table.answerId)],
 );
@@ -470,6 +491,7 @@ export const voteQuestions = pgTable(
         userId: integer()
             .notNull()
             .references(() => users.id),
+        deletedAt: timestamp({ withTimezone: true, mode: "string" }),
     },
     (table) => [unique().on(table.userId, table.questionId)],
 );
@@ -492,6 +514,7 @@ export const schedules = pgTable("schedule", {
     userId: integer()
         .notNull()
         .references(() => users.id),
+    deletedAt: timestamp({ withTimezone: true, mode: "string" }),
     semesterId: integer()
         .notNull()
         .references(() => semesters.id),
@@ -508,6 +531,7 @@ export const scheduleBookmarks = pgTable(
         viewerId: integer()
             .notNull()
             .references(() => users.id),
+        deletedAt: timestamp({ withTimezone: true, mode: "string" }),
     },
     (table) => [unique().on(table.viewerId, table.scheduleId)],
 );

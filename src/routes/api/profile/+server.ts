@@ -1,7 +1,7 @@
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { z } from "zod";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import {
     setPrivateNoStore,
     purgeTags,
@@ -79,7 +79,10 @@ export const POST: RequestHandler = async ({ locals, request, setHeaders }) => {
         );
     }
 
-    await db.update(users).set(updates).where(eq(users.id, locals.user.id));
+    await db
+        .update(users)
+        .set(updates)
+        .where(and(eq(users.id, locals.user.id), isNull(users.deletedAt)));
 
     // Purge user reviews tag since profile info may appear alongside reviews
     await purgeTags([userReviewsTag(String(locals.user.id))]);

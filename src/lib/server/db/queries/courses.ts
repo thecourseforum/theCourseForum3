@@ -14,7 +14,7 @@ import {
     disciplines,
     reviewLlmSummaries,
 } from "../schema";
-import { eq, and, sql, count } from "drizzle-orm";
+import { eq, and, isNull, sql, count } from "drizzle-orm";
 import { formatSemesterLabel, paginate, type PaginatedResult } from "./helpers";
 
 // =============================================================================
@@ -101,7 +101,13 @@ export async function getCourseByMnemonicNumber(
             reviewCount: count(),
         })
         .from(reviews)
-        .where(and(eq(reviews.courseId, row.id), eq(reviews.hidden, false)));
+        .where(
+            and(
+                eq(reviews.courseId, row.id),
+                eq(reviews.hidden, false),
+                isNull(reviews.deletedAt),
+            ),
+        );
 
     // GPA from course_grade
     const [gpaRow] = await db
@@ -253,7 +259,7 @@ export async function getCourseInstructors(
                 AVG(r.difficulty) AS avg_difficulty
             FROM review r
             WHERE r.course_id = ${courseId}
-              AND r.hidden = false
+              AND r.hidden = false AND r.deleted_at IS NULL
             GROUP BY r.instructor_id
         ),
         instructor_gpa AS (
@@ -370,11 +376,11 @@ export async function listCoursesBySubdepartment(
             sem.year AS semester_year,
             (
                 SELECT AVG((r.instructor_rating + r.enjoyability + r.recommendability) / 3.0)
-                FROM review r WHERE r.course_id = c.id AND r.hidden = false
+                FROM review r WHERE r.course_id = c.id AND r.hidden = false AND r.deleted_at IS NULL
             ) AS avg_rating,
             (
                 SELECT AVG(r.difficulty)
-                FROM review r WHERE r.course_id = c.id AND r.hidden = false
+                FROM review r WHERE r.course_id = c.id AND r.hidden = false AND r.deleted_at IS NULL
             ) AS avg_difficulty,
             (
                 SELECT AVG(cg.average)

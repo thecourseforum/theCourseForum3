@@ -26,6 +26,11 @@
     {#snippet status()}
         {#if form?.error}
             <Alert variant="danger" description={form.error} />
+        {:else if page.url.searchParams.has("finishDeletion")}
+            <Alert
+                variant="warning"
+                description="Your account was deleted, but we couldn't remove your sign-in details. Sign in once more to finish."
+            />
         {/if}
     {/snippet}
 

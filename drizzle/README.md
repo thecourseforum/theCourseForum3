@@ -8,6 +8,7 @@
 | `0001_drop_django_infra.sql` | Drops pure-Django infrastructure tables (silk_*, django_admin_log, django_content_type, django_migrations, django_session, auth_group/permission, social_auth_*, user_groups/permissions M2M). |
 | `0002_rename_tables.sql` | Renames all `tcf_website_*` tables to idiomatic names (no prefix), renames sequences, PKs, unique constraints, and GIN trigram indexes. |
 | `0003_idiomatic_cleanup.sql` | Drops `review.toxicity_category`/`toxicity_rating`, replaces all Django-named FK/CHECK constraints with drizzle-default names, drops ALL inherited Django indexes and rebuilds a minimal justified set. |
+| `0004_soft_delete.sql` | Adds `deleted_at` to `users` and to the content users own, plus `users.cognito_sub` and `users.login_deletion_pending`. `username` and `computing_id` are now unique only among accounts that aren't deleted. |
 
 ## Bootstrap Procedure
 
@@ -26,7 +27,8 @@ DATABASE_URL=postgres://user:pass@host:port/dbname ./scripts/db-bootstrap.sh /pa
 3. **Applies `0001_drop_django_infra.sql`** via `psql` — removes Django-only tables.
 4. **Applies `0002_rename_tables.sql`** via `psql` — renames tables to idiomatic names.
 5. **Applies `0003_idiomatic_cleanup.sql`** via `psql` — drops toxicity columns, renames FK/CHECK constraints to drizzle-default, rebuilds indexes.
-6. **Records all migrations** in `__drizzle_migrations` so `drizzle-kit` considers them applied.
+6. **Applies `0004_soft_delete.sql`** via `psql` — adds the account deletion columns.
+7. **Records all migrations** in `__drizzle_migrations` so `drizzle-kit` considers them applied.
 
 ### Why not `drizzle-kit migrate`?
 
@@ -39,7 +41,7 @@ normally via `pnpm run db:migrate` (which runs `drizzle-kit migrate`).
 
 ## Schema Ownership
 
-- `schema.ts` reflects the **final** migrated state (post-0003 idiomatic cleanup).
+- `schema.ts` reflects the **final** migrated state (post-0004).
 - Use `pnpm run db:generate` to check for drift between schema.ts and the live DB.
 - The `casing: "snake_case"` option in `drizzle.config.ts` means camelCase TS field names
   map to snake_case DB column names automatically.

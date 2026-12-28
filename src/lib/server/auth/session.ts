@@ -11,12 +11,14 @@
  * On each request, hooks call getSessionUser():
  *   1. Read id_token cookie → verify → extract claims.
  *   2. If expired but refresh_token present → refresh tokens → re-set cookies.
- *   3. Look up the users row by email/computingId.
+ *   3. Look up the users row.
  *   4. Return AppUser or null.
  */
 import type { Cookies } from "@sveltejs/kit";
 import {
+    findUserByCognitoSub,
     findUserByComputingId,
+    markLoginDeleted,
     updateUser,
     createUser,
     type UserUpdate,
@@ -25,7 +27,7 @@ import type { AppUser } from "$lib/types/index.js";
 import { getAuthConfig } from "./config.js";
 import { parseUvaEmail } from "./email.js";
 import { verifyIdToken, type CognitoIdTokenPayload } from "./verify.js";
-import { refresh as refreshTokens } from "./cognito.js";
+import { deleteLogin, refresh as refreshTokens } from "./cognito.js";
 import type { AuthTokens } from "./cognito.js";
 
 // ---------------------------------------------------------------------------
@@ -166,7 +168,6 @@ export async function getSessionUser(
 
 /**
  * Ensure a `users` row exists for the authenticated Cognito user.
- * Finds by computing_id, the local part of the user's @virginia.edu email.
  * Creates a minimal row if missing; updates attributes if changed.
  * Returns the AppUser, or null when the token's email is not a verified UVA
  * address: any other domain could claim a UVA user's row by computing ID.
@@ -184,22 +185,32 @@ export async function syncUserFromClaims(
     const firstName = (claims.given_name as string | undefined) ?? "";
     const lastName = (claims.family_name as string | undefined) ?? "";
 
-    // Try to find existing user by computing_id (canonical identifier)
-    const user = await findUserByComputingId(computingId);
+    const { sub } = claims;
+    const linked = await findUserByCognitoSub(sub);
+    if (linked && (linked.deletedAt || !linked.isActive)) return null;
+    const user = linked ?? (await findUserByComputingId(computingId));
 
     if (user) {
-        if (!createMissing && !user.lastLogin) return null;
+        if (!user.isActive) return null;
+        if (!createMissing && !linked && (user.cognitoSub || !user.lastLogin)) {
+            return null;
+        }
 
         // Update attributes if they've changed
-        const updates: UserUpdate = {};
+        const updates: UserUpdate = {
+            cognitoSub: sub,
+            lastLogin: new Date().toISOString(),
+        };
         if (user.email !== email) updates.email = email;
         if (firstName && !user.firstName) updates.firstName = firstName;
         if (lastName && !user.lastName) updates.lastName = lastName;
-        updates.lastLogin = new Date().toISOString();
 
-        if (Object.keys(updates).length > 0) {
-            await updateUser(user.id, updates);
-        }
+        const updated = await updateUser(
+            user.id,
+            updates,
+            createMissing ? undefined : sub,
+        );
+        if (!updated) return null;
 
         return {
             id: user.id,
@@ -220,6 +231,7 @@ export async function syncUserFromClaims(
         computingId,
         firstName,
         lastName,
+        cognitoSub: sub,
     });
 
     if (!newUser) return null;
@@ -233,6 +245,27 @@ export async function syncUserFromClaims(
         graduationYear: newUser.graduationYear,
         computingId: newUser.computingId,
     };
+}
+
+export async function finishAccountDeletion(
+    userId: number,
+    accessToken: string | undefined,
+): Promise<boolean> {
+    const result = accessToken ? await deleteLogin(accessToken) : undefined;
+    if (!result?.ok && result?.code !== "USER_NOT_FOUND") {
+        console.error(
+            "[auth] Cognito login of a deleted account not deleted:",
+            result?.code ?? "no access token",
+        );
+        return false;
+    }
+
+    try {
+        await markLoginDeleted(userId);
+    } catch {
+        console.error("[auth] could not record a finished Cognito deletion");
+    }
+    return true;
 }
 
 // ---------------------------------------------------------------------------

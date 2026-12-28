@@ -72,6 +72,7 @@ export type { PublicCacheOptions } from "./headers";
 // Purge system
 export {
     purgeTags,
+    purgeTagsWithRetry,
     getPurger,
     NoopPurger,
     VarnishXkeyPurger,

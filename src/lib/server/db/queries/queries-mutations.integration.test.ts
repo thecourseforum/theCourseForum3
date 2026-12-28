@@ -60,7 +60,7 @@ describe("createReview + getReviewsForCourseInstructor integration", () => {
         const countBefore = beforeReviews.length;
 
         // Create a new review
-        const result = await createReview({
+        const result = (await createReview({
             text: "Integration test review - excellent course!",
             instructorRating: 4,
             difficulty: 3,
@@ -74,7 +74,7 @@ describe("createReview + getReviewsForCourseInstructor integration", () => {
             instructorId: testIds.instructorId,
             semesterId: testIds.semesterId,
             userId: testIds.userId,
-        });
+        }))!;
 
         createdReviewId = result.id;
         expect(result.id).toBeGreaterThan(0);

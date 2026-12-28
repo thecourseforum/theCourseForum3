@@ -45,7 +45,7 @@ export async function getMePersonalization(
     }>(sql`
         SELECT id, first_name, last_name, email, graduation_year
         FROM users
-        WHERE id = ${userId} AND is_active = true
+        WHERE id = ${userId} AND is_active = true AND deleted_at IS NULL
         LIMIT 1
     `);
 
