@@ -361,6 +361,35 @@ export const courseInstructorGrades = pgTable(
     ],
 );
 
+export const courseInstructorSemesterGrades = pgTable(
+    "course_instructor_semester_grade",
+    {
+        id: integer().primaryKey().generatedByDefaultAsIdentity(),
+        average: doublePrecision(),
+        aPlus: integer().notNull(),
+        a: integer().notNull(),
+        aMinus: integer().notNull(),
+        bPlus: integer().notNull(),
+        b: integer().notNull(),
+        bMinus: integer().notNull(),
+        cPlus: integer().notNull(),
+        c: integer().notNull(),
+        cMinus: integer().notNull(),
+        dfw: integer().notNull(),
+        totalEnrolled: integer().notNull(),
+        courseId: integer().references(() => courses.id),
+        instructorId: integer().references(() => instructors.id),
+        semesterId: integer().references(() => semesters.id),
+    },
+    (table) => [
+        index("course_instructor_semester_grade_lookup_idx").on(
+            table.courseId,
+            table.instructorId,
+            table.semesterId,
+        ),
+    ],
+);
+
 export const savedCourses = pgTable(
     "saved_course",
     {

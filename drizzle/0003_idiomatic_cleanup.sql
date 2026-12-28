@@ -2,7 +2,8 @@
 --
 -- 1. Drop review.toxicity_category and review.toxicity_rating columns
 -- 2. Drop all Django-named FK constraints and CHECK constraints, recreate with drizzle-default names
--- 3. Drop ALL inherited Django indexes, recreate only the minimal needed set
+-- 3. Drop inherited Django indexes aside from the semester-grade lookup index, recreate only the minimal needed set
+-- 4. Apply the Django 0029 Data Science catalog repair after the dump has loaded
 --
 -- This migration runs AFTER 0002_rename_tables.sql on a database with data loaded.
 
@@ -50,6 +51,14 @@ ALTER TABLE course_instructor_grade DROP CONSTRAINT tcf_website_coursein_course_
 ALTER TABLE course_instructor_grade DROP CONSTRAINT tcf_website_coursein_instructor_id_737a39c0_fk_tcf_websi;
 ALTER TABLE course_instructor_grade ADD CONSTRAINT course_instructor_grade_course_id_course_id_fk FOREIGN KEY (course_id) REFERENCES course(id);
 ALTER TABLE course_instructor_grade ADD CONSTRAINT course_instructor_grade_instructor_id_instructor_id_fk FOREIGN KEY (instructor_id) REFERENCES instructor(id);
+
+-- --- course_instructor_semester_grade ---
+ALTER TABLE course_instructor_semester_grade DROP CONSTRAINT tcf_website_coursein_course_id_9e0e44f8_fk_tcf_websi;
+ALTER TABLE course_instructor_semester_grade DROP CONSTRAINT tcf_website_coursein_instructor_id_3a93d248_fk_tcf_websi;
+ALTER TABLE course_instructor_semester_grade DROP CONSTRAINT tcf_website_coursein_semester_id_5aedb291_fk_tcf_websi;
+ALTER TABLE course_instructor_semester_grade ADD CONSTRAINT course_instructor_semester_grade_course_id_course_id_fk FOREIGN KEY (course_id) REFERENCES course(id);
+ALTER TABLE course_instructor_semester_grade ADD CONSTRAINT course_instructor_semester_grade_instructor_id_instructor_id_fk FOREIGN KEY (instructor_id) REFERENCES instructor(id);
+ALTER TABLE course_instructor_semester_grade ADD CONSTRAINT course_instructor_semester_grade_semester_id_semester_id_fk FOREIGN KEY (semester_id) REFERENCES semester(id);
 
 -- --- department ---
 ALTER TABLE department DROP CONSTRAINT tcf_website_departme_school_id_cf44a32b_fk_tcf_websi;
@@ -202,6 +211,9 @@ DROP INDEX IF EXISTS tcf_website_course_subdepartment_id_fb9cd3cb;
 DROP INDEX IF EXISTS tcf_website_coursegrade_course_id_884d34ff;
 DROP INDEX IF EXISTS tcf_website_courseinstructorgrade_course_id_ff5b666c;
 DROP INDEX IF EXISTS tcf_website_courseinstructorgrade_instructor_id_737a39c0;
+DROP INDEX IF EXISTS tcf_website_courseinstructorsemestergrade_course_id_9e0e44f8;
+DROP INDEX IF EXISTS tcf_website_courseinstruct_instructor_id_3a93d248;
+DROP INDEX IF EXISTS tcf_website_courseinstructorsemestergrade_semester_id_5aedb291;
 DROP INDEX IF EXISTS tcf_website_departm_85d335_idx;
 DROP INDEX IF EXISTS tcf_website_department_school_id_cf44a32b;
 DROP INDEX IF EXISTS tcf_website_discipline_name_dae30cb8_like;
@@ -314,3 +326,26 @@ CREATE INDEX vote_review_id_idx ON vote (review_id);
 CREATE INDEX saved_course_rank_idx ON saved_course (rank);
 -- semester(year, season): semester lookup by year+season
 CREATE INDEX semester_year_season_idx ON semester (year, season);
+
+-- =============================================================================
+-- PART 5: REPAIR THE DATA SCIENCE CATALOG (DJANGO 0029)
+-- =============================================================================
+
+INSERT INTO school (name, description, website)
+VALUES ('School of Data Science', '', '')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO department (name, description, website, school_id)
+SELECT 'Data Science', '', '', id
+FROM school WHERE name = 'School of Data Science'
+ON CONFLICT (name, school_id) DO NOTHING;
+
+-- Move DS in place so existing courses retain their subject ID.
+INSERT INTO subdepartment (mnemonic, name, description, department_id)
+SELECT 'DS', 'Data Science', '', department.id
+FROM department JOIN school ON school.id = department.school_id
+WHERE school.name = 'School of Data Science' AND department.name = 'Data Science'
+ON CONFLICT (mnemonic) DO UPDATE SET
+    department_id = EXCLUDED.department_id,
+    name = COALESCE(NULLIF(subdepartment.name, ''), EXCLUDED.name)
+WHERE subdepartment.department_id <> EXCLUDED.department_id OR subdepartment.name = '';
