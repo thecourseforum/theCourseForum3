@@ -63,8 +63,6 @@
             export PNPM_HOME="$PWD/.pnpm-home"
             export PATH="$PNPM_HOME:$PATH"
             export COREPACK_ENABLE_STRICT=0
-            # Default local dev database URL (overridden by .env / docker-compose).
-            export DATABASE_URL="''${DATABASE_URL:-postgres://tcf:tcf@localhost:5432/tcf}"
             export NODE_ENV="''${NODE_ENV:-development}"
 
             # Playwright: use Nix-provided browsers instead of downloading

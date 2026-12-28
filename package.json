@@ -23,7 +23,7 @@
         "test:components": "vitest run --project components",
         "test:integration": "vitest run --project integration",
         "test:watch": "vitest",
-        "db:start": "docker compose up",
+        "db:start": "docker compose up -d --wait db",
         "db:push": "drizzle-kit push",
         "db:generate": "drizzle-kit generate",
         "db:migrate": "drizzle-kit migrate",

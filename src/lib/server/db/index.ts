@@ -4,12 +4,21 @@ import * as schema from "./schema";
 import * as relations from "./relations";
 import { env } from "$env/dynamic/private";
 import { Resource } from "sst";
+import { LOCAL_DATABASE_URL } from "./dev-url";
 
 function connectionString() {
     if (env.DATABASE_URL) return env.DATABASE_URL;
 
-    // SST links the RDS connection fields into the Lambda environment through
-    // Resource. Keeping this fallback here preserves local Docker and test use.
+    if (!("Database" in Resource)) {
+        if (import.meta.env.DEV && import.meta.env.MODE !== "test") {
+            return LOCAL_DATABASE_URL;
+        }
+        throw new Error(
+            "DATABASE_URL is not set and SST Database is not linked",
+        );
+    }
+
+    // Use linked RDS credentials (including in sst dev) before any local fallback.
     const resource = (
         Resource as unknown as Record<
             string,

@@ -4,16 +4,13 @@
  * Populates a freshly-migrated database with a small, deterministic, synthetic
  * dataset so the app is browsable in development without the 21MB production dump.
  *
- * Usage:
- *   DATABASE_URL=postgres://tcf:tcf@localhost:55433/tcf node --experimental-strip-types scripts/seed.ts
- *
- * Or via the package.json script:
- *   DATABASE_URL=... pnpm run db:seed
+ * Usage: pnpm db:seed (set DATABASE_URL to override the local dev database).
  */
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { sql } from "drizzle-orm";
+import { databaseUrlForTool } from "../src/lib/server/db/dev-url.ts";
 import {
     users,
     schools,
@@ -40,13 +37,10 @@ import {
 // DB connection
 // ---------------------------------------------------------------------------
 
-const DATABASE_URL = process.env.DATABASE_URL;
-if (!DATABASE_URL) {
-    console.error("ERROR: DATABASE_URL environment variable is not set.");
-    process.exit(1);
+if (process.env.NODE_ENV === "production") {
+    throw new Error("Do not run the synthetic seed in production.");
 }
-
-const client = postgres(DATABASE_URL);
+const client = postgres(databaseUrlForTool(process.env));
 const db = drizzle(client, { casing: "snake_case" });
 
 // ---------------------------------------------------------------------------
