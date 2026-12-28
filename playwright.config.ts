@@ -6,9 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
  * Target environment: (A) Built node server + ephemeral seeded PG.
  * Browser: Nix-provided Chromium via PLAYWRIGHT_BROWSERS_PATH (no downloads).
  *
- * The webServer command (scripts/e2e-server.sh) starts the ephemeral test DB
- * and then launches `node build/index.js`. Playwright kills the process tree
- * when tests finish. globalTeardown stops the DB container.
+ * Playwright starts the test DB before launching the built app. It stops the
+ * app after the tests, and globalTeardown removes the DB container.
  *
  * Prerequisites:
  *   1. `pnpm build` (produces build/index.js)
@@ -38,7 +37,7 @@ export default defineConfig({
     ],
 
     webServer: {
-        command: "bash scripts/e2e-server.sh",
+        command: "bash scripts/test-db.sh && exec node build/index.js",
         port: 4173,
         reuseExistingServer: !process.env.CI,
         env: {
