@@ -120,6 +120,37 @@ describe("ReviewList voting", () => {
             .toBeInTheDocument();
     });
 
+    it("keeps the vote when returning to a sort order loaded before it", async () => {
+        respondWith(200, { sumVotes: 4, userVote: 1, savedAt: SAVED_AT });
+        const votes: MeContext["me"]["votes"] = {};
+        setVote.mockImplementationOnce((id: string) => {
+            votes[id] = 1;
+        });
+        const screen = await renderList(votes);
+
+        await upvote().click();
+        await expect
+            .element(page.getByLabelText("4 votes"))
+            .toBeInTheDocument();
+
+        await screen.rerender({
+            reviews: [
+                { ...review, id: "43", sumVotes: 7 },
+                { ...review, sumVotes: 5 },
+            ],
+            loadedAt: SAVED_AT + 1,
+        });
+        await expect
+            .element(upvote().nth(1).getByLabelText("5 votes"))
+            .toBeInTheDocument();
+
+        await screen.rerender({ reviews: [review], loadedAt: LOADED_AT });
+        await expect
+            .element(upvote().getByLabelText("4 votes"))
+            .toBeInTheDocument();
+        await expect.element(upvote()).toHaveAttribute("aria-pressed", "true");
+    });
+
     it("clears the vote when the active button is clicked again", async () => {
         const fetchMock = respondWith(200, {
             sumVotes: 2,
