@@ -57,7 +57,7 @@
         "eslint-config-prettier": "^10.2.0",
         "eslint-plugin-storybook": "^10.6.11",
         "eslint-plugin-svelte": "^3.17.0",
-        "globals": "^17.15.0",
+        "globals": "^17.15.1",
         "playwright": "1.66.1",
         "prettier": "^3.8.1",
         "prettier-plugin-svelte": "^3.5.1",
