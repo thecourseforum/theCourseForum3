@@ -50,6 +50,15 @@ echo "[5/5] Applying 0003_idiomatic_cleanup.sql..."
 psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0003_idiomatic_cleanup.sql" --quiet
 echo "      Done."
 
+# 0004-0006: let review.user_id be null, hide legacy duplicates, then add the
+# unique index. ON_ERROR_STOP stops before anything is recorded if one fails.
+for tag in 0004_review_user_nullable 0005_hide_duplicate_reviews 0006_review_one_per_course_instructor; do
+    echo "Applying $tag.sql..."
+    psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction --quiet \
+        -f "$DRIZZLE_DIR/$tag.sql"
+    echo "      Done."
+done
+
 # Step 6: Record migrations in drizzle's journal table so drizzle-kit knows they're applied
 echo ""
 echo "=== Recording migrations in __drizzle_migrations ==="
@@ -64,7 +73,10 @@ INSERT INTO "__drizzle_migrations" (hash, created_at) VALUES
     ('0000_old_schema', extract(epoch from now()) * 1000),
     ('0001_drop_django_infra', extract(epoch from now()) * 1000),
     ('0002_rename_tables', extract(epoch from now()) * 1000),
-    ('0003_idiomatic_cleanup', extract(epoch from now()) * 1000);
+    ('0003_idiomatic_cleanup', extract(epoch from now()) * 1000),
+    ('0004_review_user_nullable', extract(epoch from now()) * 1000),
+    ('0005_hide_duplicate_reviews', extract(epoch from now()) * 1000),
+    ('0006_review_one_per_course_instructor', extract(epoch from now()) * 1000);
 SQL
 echo "      Done."
 

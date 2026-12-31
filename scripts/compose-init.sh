@@ -2,7 +2,7 @@
 # =============================================================================
 # compose-init.sh — Initialize DB schema + seed data for docker-compose
 #
-# Applies drizzle migrations (0000-0003 schema-only, no dump) then seeds
+# Applies all drizzle migrations (schema-only, no dump) then seeds
 # with synthetic dev data. Idempotent — safe to re-run.
 #
 # Expects:
@@ -31,10 +31,31 @@ for i in $(seq 1 30); do
     sleep 1
 done
 
+# Migrations after the 0000-0003 bootstrap chain, in order. Add each new
+# migration's tag here so fresh and already-initialized databases get it.
+LATER_MIGRATIONS="0004_review_user_nullable 0005_hide_duplicate_reviews 0006_review_one_per_course_instructor"
+
+# Apply each later migration not yet in __drizzle_migrations and record it, in
+# one transaction with ON_ERROR_STOP so a failure leaves it unrecorded and exits
+# non-zero.
+apply_later_migrations() {
+    local tag applied
+    for tag in $LATER_MIGRATIONS; do
+        applied=$(psql "$DATABASE_URL" -tAc "SELECT COUNT(*) FROM __drizzle_migrations WHERE hash = '$tag'")
+        [ "$applied" -ge "1" ] && continue
+        echo "Applying $tag.sql..."
+        psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction --quiet \
+            -f "$DRIZZLE_DIR/$tag.sql" \
+            -c "INSERT INTO __drizzle_migrations (hash, created_at) VALUES ('$tag', extract(epoch from now()) * 1000);"
+        echo "      Done."
+    done
+}
+
 # Check if migrations have already been applied (idempotent)
 MIGRATED=$(psql "$DATABASE_URL" -tAc "SELECT COUNT(*) FROM __drizzle_migrations" 2>/dev/null || echo "0")
 if [ "$MIGRATED" -ge "4" ]; then
-    echo "Migrations already applied ($MIGRATED found). Skipping."
+    echo "Bootstrap migrations already applied ($MIGRATED found)."
+    apply_later_migrations
     echo "=== compose-init: Done (already initialized) ==="
     exit 0
 fi
@@ -71,6 +92,9 @@ INSERT INTO "__drizzle_migrations" (hash, created_at) VALUES
     ('0003_idiomatic_cleanup', extract(epoch from now()) * 1000);
 SQL
 echo "      Done."
+
+echo ""
+apply_later_migrations
 
 # Seed with synthetic dev data
 echo ""

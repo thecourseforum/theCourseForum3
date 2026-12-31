@@ -226,7 +226,18 @@ describe("getCourseInstructorReviewStats", () => {
             const [department] = await tx`SELECT id FROM department LIMIT 1`;
             const [semester] =
                 await tx`SELECT id FROM semester ORDER BY number DESC LIMIT 1`;
-            const [user] = await tx`SELECT id FROM users LIMIT 1`;
+            // One reviewer per review: a user may have only one visible
+            // review per course-instructor (unique index).
+            await tx`
+                INSERT INTO users (
+                    password, is_superuser, username, first_name, last_name,
+                    email, is_staff, is_active, date_joined, computing_id
+                )
+                SELECT
+                    'fixture', false, 'rsta' || n, 'Review', 'Fixture ' || n,
+                    'rsta' || n || '@example.edu', false, true, now(), 'rsta' || n
+                FROM generate_series(1, 13) AS n
+            `;
             const [subdepartment] = await tx`
                 INSERT INTO subdepartment (name, description, mnemonic, department_id)
                 VALUES ('Review Stats Fixture', '', 'RSTA', ${department.id})
@@ -260,9 +271,10 @@ describe("getCourseInstructorReviewStats", () => {
                     4, 2, 2, 2, 2,
                     '2025-01-01'::timestamptz + n * interval '1 day',
                     '2025-01-01'::timestamptz + n * interval '1 day',
-                    ${course.id}, ${instructor.id}, ${semester.id}, ${user.id},
+                    ${course.id}, ${instructor.id}, ${semester.id}, u.id,
                     n = 13
                 FROM generate_series(1, 13) AS n
+                JOIN users u ON u.username = 'rsta' || n
             `;
             return {
                 courseId: course.id as number,
@@ -309,6 +321,7 @@ describe("getCourseInstructorReviewStats", () => {
                 await tx`DELETE FROM course WHERE id = ${fixture.courseId}`;
                 await tx`DELETE FROM instructor WHERE id = ${fixture.instructorId}`;
                 await tx`DELETE FROM subdepartment WHERE id = ${fixture.subdepartmentId}`;
+                await tx`DELETE FROM users WHERE username LIKE 'rsta%'`;
             });
         }
     });
@@ -323,14 +336,14 @@ describe("getReviewsByUser", () => {
 
         const result = await getReviewsByUser(alice.id);
 
-        // Alice (userIdx=0) has 26 reviews from the seed
-        expect(result.total).toBe(26);
+        // Alice (userIdx=0) has 23 reviews from the seed
+        expect(result.total).toBe(23);
         expect(result.items.length).toBeLessThanOrEqual(result.pageSize);
         expect(result.page).toBe(1);
-        expect(result.totalPages).toBe(Math.ceil(26 / 20));
+        expect(result.totalPages).toBe(Math.ceil(23 / 20));
 
         // Summary stats
-        expect(result.summaryStats.totalReviews).toBe(26);
+        expect(result.summaryStats.totalReviews).toBe(23);
         expect(result.summaryStats.totalUpvotes).toBeGreaterThanOrEqual(0);
         expect(result.summaryStats.averageRating).not.toBeNull();
 
@@ -360,7 +373,7 @@ describe("getReviewsByUser", () => {
 
         expect(page1.items.length).toBe(5);
         expect(page2.items.length).toBe(5);
-        expect(page1.total).toBe(26);
+        expect(page1.total).toBe(23);
 
         // No overlap
         const ids1 = page1.items.map((i) => i.id);

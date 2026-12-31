@@ -13,7 +13,7 @@ corepack enable             # provides the pinned pnpm
 pnpm install
 pnpm exec playwright install  # browsers for e2e tests
 docker compose up -d db     # local Postgres
-pnpm run db:migrate         # apply migrations 0000→0003 (idiomatic schema)
+pnpm run db:migrate         # apply all migrations (idiomatic schema)
 pnpm run db:seed            # small synthetic dev dataset (no 21MB dump needed)
 pnpm run dev                # http://localhost:5173
 pnpm run storybook          # component library, http://localhost:6006
