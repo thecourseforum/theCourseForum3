@@ -246,9 +246,9 @@ export const reviews = pgTable(
         semesterId: integer()
             .notNull()
             .references(() => semesters.id),
-        // Null for reviews not tied to an account, such as review drive
-        // imports. The unique index below ignores them.
-        userId: integer().references(() => users.id),
+        userId: integer()
+            .notNull()
+            .references(() => users.id),
         hidden: boolean().notNull(),
         email: varchar(),
         clubId: integer().references(() => clubs.id),
